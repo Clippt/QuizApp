@@ -1,0 +1,37 @@
+// Checks site/hiragana.json so that a typo can't break the live quiz.
+import { readFileSync } from 'node:fs';
+
+const data = JSON.parse(readFileSync(new URL('../site/hiragana.json', import.meta.url), 'utf8'));
+const problems = [];
+const isText = value => typeof value === 'string' && value.trim() !== '';
+
+if (!isText(data.title)) problems.push('"title" is missing');
+for (const key of ['questionsPerRound', 'secondsPerQuestion']) {
+  if (!Number.isInteger(data[key]) || data[key] < 1) problems.push(`"${key}" must be a whole number above 0`);
+}
+if (!Array.isArray(data.lookAlikes) || !data.lookAlikes.every(isText)) problems.push('"lookAlikes" must be a list of texts');
+if (!Array.isArray(data.sets) || !data.sets.length) problems.push('"sets" is empty');
+
+const ids = new Set(['all']);
+const seen = new Set();
+for (const { id, name, letters } of data.sets ?? []) {
+  if (!/^[a-z0-9]+$/.test(id ?? '')) problems.push(`set id "${id}" must be lowercase letters and digits`);
+  if (ids.has(id)) problems.push(`set id "${id}" is already used`);
+  ids.add(id);
+  if (!isText(name)) problems.push(`set "${id}" has no name`);
+  for (const letter of letters ?? []) {
+    if (!Array.isArray(letter) || letter.length !== 2 || !letter.every(isText)) {
+      problems.push(`${id}: ${JSON.stringify(letter)} must look like ["あ", "a"]`);
+      continue;
+    }
+    if (seen.has(letter[0])) problems.push(`${id}: ${letter[0]} is there twice`);
+    seen.add(letter[0]);
+  }
+  if (new Set((letters ?? []).map(l => l?.[1])).size < 4) problems.push(`set "${id}" needs at least 4 different readings`);
+}
+
+if (problems.length) {
+  console.error(problems.join('\n'));
+  process.exit(1);
+}
+console.log(`${seen.size} letters in ${data.sets.length} sets look good.`);

@@ -1,4 +1,5 @@
-'use strict';
+import { Game, lettersIn } from './game.js';
+import { openRoom, joinRoom, cleanCode } from './net.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => {
@@ -14,246 +15,384 @@ const store = {
   set(key, value) { try { localStorage.setItem('quiz-' + key, value); } catch { /* not saved */ } },
 };
 
-let data;       // questions.json
-let round;      // the round being played
-let challenge;  // { category, seed, score } when opened from a challenge link
+const HOST = 'host'; // the host's player id; guests use their connection id
+
+let data;     // hiragana.json
+let myName = '';
+let myId;     // which player on the board is me
+let game;     // set only while hosting
+let room;     // network connection, when there is one
+let gameCode; // set once a hosted game can be joined
+let current;  // the question on screen
+let lamps = [];
+let missed = []; // letters I got wrong this round
 let ticker;
 
-// The same seed always gives the same round, which is what makes challenge links fair.
-function randomFrom(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const hosting = () => Boolean(game);
+const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
+const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), timed: $('timed').checked });
+const bestKey = ({ set, direction }) => `best-${set}-${direction}`;
 
-function shuffle(list, random) {
-  const copy = [...list];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
-
-const questionsIn = id => id === 'mixed'
-  ? data.categories.flatMap(c => c.questions)
-  : data.categories.find(c => c.id === id).questions;
-
-const chosenCategory = () => document.querySelector('[name=category]:checked').value;
+const directions = [
+  { id: 'read', name: 'Hiragana to romaji' },
+  { id: 'write', name: 'Romaji to hiragana' },
+  { id: 'both', name: 'Both ways' },
+];
+const allSets = () => [...data.sets, { id: 'all', name: 'Everything' }];
+const nameOf = (list, id) => list.find(item => item.id === id)?.name;
+const invited = () => /^#join-([a-z]+)$/.exec(location.hash)?.[1];
 
 function show(id) {
-  for (const section of ['home', 'play', 'done']) $(section).hidden = section !== id;
+  if (id !== 'play') clearInterval(ticker);
+  if (!$(id).hidden) return;
+  for (const section of document.querySelectorAll('main > section')) section.hidden = section.id !== id;
   scrollTo(0, 0);
 }
 
-// Challenge links look like #science-48213-7: category, seed, score to beat.
-function readChallenge() {
-  const match = /^#([a-z0-9]+)-(\d{1,9})-(\d{1,3})$/.exec(location.hash);
-  if (!match) return null;
-  const [, category, seed, score] = match;
-  if (category !== 'mixed' && !data.categories.some(c => c.id === category)) return null;
-  const length = Math.min(data.questionsPerRound, questionsIn(category).length);
-  return Number(score) <= length ? { category, seed: Number(seed), score: Number(score) } : null;
+function podium(name, note) {
+  const svg = $('podium').content.firstElementChild.cloneNode(true);
+  setPlate(svg, name, note);
+  return svg;
 }
 
-function clearChallenge() {
-  challenge = null;
+function setPlate(svg, name, note = '') {
+  svg.querySelector('.plate').textContent = name.length > 11 ? name.slice(0, 10) + '…' : name;
+  svg.querySelector('.note').textContent = note;
+}
+
+function drawPodiums(target, players, note) {
+  target.replaceChildren(...players.map((player, i) => {
+    const item = el('li', undefined, player.id === myId ? 'me' : '');
+    item.append(podium(player.name, note(player, i)), el('span', `${player.name}, ${note(player, i)}`, 'sr'));
+    return item;
+  }));
+}
+
+/* Name screen */
+
+function showName() {
+  $('nameLead').textContent = invited()
+    ? 'You have been invited to a game. Put your name on a podium to join.'
+    : 'Put your name on a podium to play.';
+  $('nameSubmit').textContent = invited() ? 'Join the game' : 'Continue';
+  $('playerName').value = myName;
+  drawMyPlate();
+  show('name');
+}
+
+function drawMyPlate() {
+  setPlate($('myPodium').firstElementChild, $('playerName').value.trim() || 'Your name');
+}
+
+function submitName(event) {
+  event.preventDefault();
+  const name = $('playerName').value.trim();
+  $('nameError').textContent = name ? '' : 'Enter a name so others know who you are.';
+  if (!name) { $('playerName').focus(); return; }
+  myName = name;
+  store.set('name', name);
+  if (invited()) join(invited()); else showHome();
+}
+
+/* Home screen */
+
+function showHome(message = '') {
+  leave();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-}
-
-function showHome() {
-  clearInterval(ticker);
-  const id = chosenCategory();
-  const length = Math.min(data.questionsPerRound, questionsIn(id).length);
-  $('dare').textContent = challenge
-    ? `You've been challenged: beat ${challenge.score} out of ${length} on the same questions.`
-    : `${length} questions. Pick a category and hit the buzzer.`;
-  const best = store.get('best-' + id);
-  $('best').textContent = best === null ? '' : `Your best here: ${best} out of ${length}`;
+  $('player').textContent = `Playing as ${myName}`;
+  $('homeError').textContent = message;
   show('home');
 }
 
-function startRound() {
-  const category = chosenCategory();
-  const seed = challenge ? challenge.seed : Math.floor(Math.random() * 1e9);
-  const random = randomFrom(seed);
-  round = {
-    category,
-    seed,
-    target: challenge ? challenge.score : null,
-    timed: $('timed').checked,
-    questions: shuffle(questionsIn(category), random)
-      .slice(0, data.questionsPerRound)
-      .map(item => ({ ...item, options: shuffle(item.options, random) })),
-    picks: [],
-  };
-  clearChallenge();
-  show('play');
-  showQuestion();
+function leave() {
+  game?.stop();
+  room?.close();
+  game = room = gameCode = current = undefined;
+  $('joinSubmit').disabled = false;
+  $('joinSubmit').textContent = 'Join';
 }
 
-const isRight = i => round.picks[i] === round.questions[i].answer;
-const score = () => round.picks.filter((_, i) => isRight(i)).length;
+function host() {
+  leave();
+  myId = HOST;
+  game = new Game(data, {
+    send: (id, message) => (id === HOST ? receive(message) : room?.send(id, message)),
+    broadcast: message => { room?.broadcast(message); receive(message); },
+  });
+  $('code').textContent = '…';
+  $('invite').hidden = true;
+  $('roomStatus').textContent = 'Getting a game code. You can already start on your own.';
+  game.add(HOST, myName);
+  game.setup(chosenSetup());
+  try {
+    room = openRoom({
+      onOpen(code) {
+        if (gameCode === code) return;
+        gameCode = code;
+        $('code').textContent = code.toUpperCase();
+        $('invite').hidden = false;
+        $('roomStatus').textContent = 'Share the code or the link. Keep this page open while you play.';
+      },
+      onMessage(id, message) {
+        if (message.type === 'hello') {
+          const refusal = game.add(id, message.name);
+          if (refusal) room.send(id, { type: 'refused', reason: refusal });
+          else room.send(id, { type: 'you', id });
+        } else if (message.type === 'pick') {
+          game.pick(id, message.index, message.option);
+        }
+      },
+      onLeave: id => game?.remove(id),
+      onError: noRoom,
+    });
+  } catch { noRoom(); }
+}
 
-function drawLamps() {
+function noRoom() {
+  if (gameCode) return;
+  $('code').textContent = 'Solo';
+  $('roomStatus').textContent = "Couldn't open the game to other players. You can still play on your own.";
+}
+
+function join(text) {
+  const code = cleanCode(text);
+  if (!code) { showHome('Enter the code the host gave you.'); return; }
+  leave();
+  showHome();
+  $('joinCode').value = code.toUpperCase();
+  $('joinSubmit').disabled = true;
+  $('joinSubmit').textContent = 'Joining…';
+  const fail = reason => { room = undefined; showHome(reason); };
+  try {
+    room = joinRoom(code, {
+      onOpen: () => room.send({ type: 'hello', name: myName }),
+      onMessage: message => (message.type === 'refused' ? fail(message.reason, room.close()) : receive(message)),
+      onClose: fail,
+    });
+  } catch { fail("This browser can't connect to other players."); }
+}
+
+/* Messages from the host, which the host's own page receives too */
+
+function receive(message) {
+  ({
+    you() { myId = message.id; },
+    lobby: showLobby,
+    question: showQuestion,
+    waiting: showWaiting,
+    reveal: showAnswer,
+    done: showResult,
+  })[message.type]?.(message);
+}
+
+function showLobby({ players, set, direction, timed }) {
+  for (const node of document.querySelectorAll('.hostOnly')) node.hidden = !hosting();
+  $('guestSetup').hidden = hosting();
+  $('guestSetup').textContent = `${nameOf(directions, direction)}. Letters: ${nameOf(allSets(), set)}. ${timed ? 'Against the clock' : 'No timer'}. The host starts the game.`;
+  $('lobbyTitle').textContent = hosting() ? 'Your game' : "You're in";
+  $('lobbyCount').textContent = players.length === 1 ? '1 player' : `${players.length} players`;
+  drawPodiums($('lobbyPodiums'), players, player => (player.id === HOST ? 'Host' : 'Ready'));
+  for (const input of document.querySelectorAll('[name=set]')) {
+    const best = store.get(bestKey({ set: input.value, direction }));
+    input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} letters${best === null ? '' : `, best ${best}`}`;
+  }
+  $('start').textContent = players.length === 1 ? 'Start alone' : 'Start game';
+  show('lobby');
+}
+
+function drawLamps(total) {
   for (const list of document.querySelectorAll('.lamps')) {
-    list.replaceChildren(...round.questions.map((_, i) => el('li', undefined,
-      i < round.picks.length ? (isRight(i) ? 'hit' : 'miss') : i === round.picks.length ? 'now' : '')));
+    list.replaceChildren(...Array.from({ length: total }, (_, i) =>
+      el('li', undefined, lamps[i] ?? (i === lamps.length ? 'now' : ''))));
   }
 }
 
-function showQuestion() {
-  const index = round.picks.length;
-  const item = round.questions[index];
-  $('count').textContent = `Question ${index + 1} of ${round.questions.length}`;
-  $('score').textContent = `Score ${score()}`;
-  $('question').textContent = item.q;
-  $('verdict').textContent = '';
-  $('next').hidden = true;
-  $('options').replaceChildren(...item.options.map((option, i) => {
-    const button = el('button');
-    button.append(el('b', i + 1), el('span', option));
-    button.addEventListener('click', () => answer(option));
-    return button;
+function drawBoard(players, waiting) {
+  $('board').hidden = players.length < 2;
+  $('board').replaceChildren(...players.map(player => {
+    const item = el('li', undefined, player.id === myId ? 'me' : '');
+    item.append(el('span', player.name), el('strong', player.score));
+    if (waiting) item.append(el('small', waiting.includes(player.id) ? 'Thinking' : 'Answered'));
+    return item;
   }));
-  drawLamps();
-  $('question').focus({ preventScroll: true });
-  startClock();
 }
 
-function startClock() {
+function showQuestion(message) {
+  if (message.index === 0) { lamps = []; missed = []; }
+  current = { ...message, pick: null };
+  $('count').textContent = `Question ${message.index + 1} of ${message.total}`;
+  $('ask').textContent = message.toRomaji ? 'How do you read this?' : 'Which hiragana is this?';
+  $('prompt').textContent = message.prompt;
+  $('prompt').lang = message.toRomaji ? 'ja' : 'en';
+  $('options').lang = message.toRomaji ? 'en' : 'ja';
+  $('verdict').textContent = '';
+  $('next').hidden = true;
+  $('options').replaceChildren(...message.options.map((option, i) => {
+    const button = el('button');
+    button.append(el('b', i + 1), el('span', option));
+    button.addEventListener('click', () => pick(option, button));
+    return button;
+  }));
+  drawLamps(message.total);
+  drawBoard(message.players, message.players.map(p => p.id));
+  show('play');
+  $('question').focus({ preventScroll: true });
+  startClock(message.seconds);
+}
+
+function startClock(seconds) {
   clearInterval(ticker);
-  $('clock').hidden = !round.timed;
-  if (!round.timed) return;
-  const total = data.secondsPerQuestion * 1000;
-  const ends = Date.now() + total;
+  $('clock').hidden = !seconds;
+  if (!seconds) return;
+  const ends = Date.now() + seconds * 1000;
   const tick = () => {
     const left = Math.max(0, ends - Date.now());
-    $('clock').firstElementChild.style.transform = `scaleX(${left / total})`;
+    $('clock').firstElementChild.style.transform = `scaleX(${left / (seconds * 1000)})`;
     $('clock').classList.toggle('low', left < 5000);
-    if (left === 0) answer(null);
+    if (left === 0) {
+      clearInterval(ticker);
+      for (const button of $('options').children) button.disabled = true;
+    }
   };
   tick();
   ticker = setInterval(tick, 100);
 }
 
-// pick is the option's text, or null when time ran out.
-function answer(pick) {
+function pick(option, button) {
+  current.pick = option;
+  for (const other of $('options').children) other.disabled = true;
+  button.classList.add('picked');
+  if (hosting()) game.pick(HOST, current.index, option);
+  else room.send({ type: 'pick', index: current.index, option });
+}
+
+function showWaiting({ waiting }) {
+  drawBoard(current.players, waiting);
+  if (waiting.includes(myId)) return;
+  $('verdict').textContent = waiting.length === 1 ? 'Waiting for 1 more player.' : `Waiting for ${waiting.length} more players.`;
+  if (hosting()) {
+    $('next').textContent = 'Show the answer';
+    $('next').hidden = false;
+  }
+}
+
+function showAnswer({ answer, letter, picks, players, last }) {
   clearInterval(ticker);
-  const index = round.picks.length;
-  const item = round.questions[index];
-  round.picks.push(pick);
+  const mine = picks[myId];
+  if (mine !== answer) missed.push(letter);
+  lamps[current.index] = mine === answer ? 'hit' : 'miss';
   [...$('options').children].forEach((button, i) => {
-    const option = item.options[i];
+    const option = current.options[i];
     button.disabled = true;
-    if (option === item.answer) {
-      button.classList.add('right');
-      button.append(el('em', 'Correct'));
-    } else if (option === pick) {
-      button.classList.add('wrong');
-      button.append(el('em', 'Your pick'));
-    }
+    button.classList.remove('picked');
+    if (option === answer) button.classList.add('right');
+    else if (option === mine) button.classList.add('wrong');
+    const others = players.filter(p => p.id !== myId && picks[p.id] === option).map(p => p.name);
+    const names = option === mine ? ['You', ...others] : others;
+    const label = players.length > 1 ? names.join(', ') : option === answer ? 'Correct' : option === mine ? 'Your pick' : '';
+    if (label) button.append(el('em', label));
   });
-  const opening = pick === null ? `Time's up. The answer is ${item.answer}.`
-    : isRight(index) ? 'Correct!' : `Not this time. The answer is ${item.answer}.`;
-  $('verdict').textContent = `${opening} ${item.why || ''}`;
-  $('score').textContent = `Score ${score()}`;
-  drawLamps();
-  $('next').textContent = round.picks.length < round.questions.length ? 'Next question' : 'See your score';
-  $('next').hidden = false;
-  $('next').focus({ preventScroll: true });
+  const opening = mine === answer ? 'Correct!' : mine === undefined ? "Time's up." : 'Not this time.';
+  $('verdict').textContent = `${opening} ${letter[0]} is ${letter[1]}.${hosting() ? '' : ' The host goes on when ready.'}`;
+  drawLamps(current.total);
+  drawBoard(players);
+  $('next').hidden = !hosting();
+  if (hosting()) {
+    $('next').textContent = last ? 'See the scores' : 'Next question';
+    $('next').focus({ preventScroll: true });
+  }
   $('feedback').scrollIntoView({ block: 'nearest' });
 }
 
-function showResult() {
-  const total = round.questions.length;
-  const got = score();
-  const previous = store.get('best-' + round.category);
-  const isBest = previous === null || got > Number(previous);
-  if (isBest) store.set('best-' + round.category, got);
-
-  $('result').textContent = `You got ${got} out of ${total}`;
-  $('remark').textContent = round.target !== null
-    ? got > round.target ? `You beat the challenge score of ${round.target}.`
-      : got === round.target ? `You tied the challenge score of ${round.target}.`
-        : `The score to beat was ${round.target}.`
-    : got === total ? 'A perfect round.'
-      : isBest && previous !== null ? `A new best. Your old one was ${previous}.`
-        : previous !== null ? `Your best here is ${Math.max(got, Number(previous))}.`
-          : 'That is your first score in this category.';
-  $('shared').textContent = '';
-  $('review').replaceChildren(...round.questions.map((item, i) => {
-    const row = el('li');
-    row.append(el('strong', item.q), el('span', item.answer));
-    if (!isRight(i)) {
-      row.append(el('br'), el('span', round.picks[i] === null ? 'You ran out of time' : `You said ${round.picks[i]}`, 'bad'));
-    }
-    return row;
+function showResult({ players, total }) {
+  const place = players.findIndex(p => p.id === myId);
+  const { score } = players[place];
+  if (players.length === 1) {
+    $('result').textContent = `You got ${score} out of ${total}`;
+    $('remark').textContent = score === total ? 'A perfect round.' : 'Invite someone next time and see who wins.';
+  } else {
+    $('result').textContent = place === 0 ? 'You win!' : `${players[0].name} wins`;
+    $('remark').textContent = `You got ${score} out of ${total}.`
+      + (players[0].score === players[1].score ? ' The tie at the top went to the quicker player.' : '');
+  }
+  if (hosting()) {
+    const key = bestKey(game);
+    if (score > Number(store.get(key) ?? -1)) store.set(key, score);
+  }
+  drawLamps(total);
+  drawPodiums($('finalPodiums'), players, (player, i) => `${i + 1}. ${player.score} of ${total}`);
+  $('practice').hidden = !missed.length;
+  $('missed').replaceChildren(...missed.map(([kana, romaji]) => {
+    const item = el('li');
+    const letter = el('b', kana);
+    letter.lang = 'ja';
+    item.append(letter, romaji);
+    return item;
   }));
-  drawLamps();
+  $('again').hidden = !hosting();
+  $('guestAgain').hidden = hosting();
   show('done');
   $('result').focus({ preventScroll: true });
 }
 
-async function shareChallenge() {
-  const link = `${location.origin}${location.pathname}#${round.category}-${round.seed}-${score()}`;
+async function copyInvite() {
+  const link = `${location.origin}${location.pathname}#join-${gameCode}`;
   try {
     await navigator.clipboard.writeText(link);
-    $('shared').textContent = 'Link copied. Whoever opens it gets these same questions.';
+    $('roomStatus').textContent = 'Link copied. Send it to anyone you want to play with.';
   } catch {
-    $('shared').textContent = `Copy this link: ${link}`;
+    $('roomStatus').textContent = `Copy this link: ${link}`;
   }
 }
 
-function openLink() {
-  challenge = readChallenge();
-  if (challenge) document.querySelector(`[name=category][value="${challenge.category}"]`).checked = true;
-  showHome();
+function choices(group, list) {
+  return list.map(({ id, name }, i) => {
+    const label = el('label');
+    const input = el('input');
+    Object.assign(input, { type: 'radio', name: group, value: id, id: `${group}-${id}`, checked: i === 0 });
+    const face = el('span', name);
+    if (group === 'set') face.append(el('small'));
+    label.append(input, face);
+    return label;
+  });
 }
 
 async function boot() {
-  const response = await fetch('questions.json', { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`questions.json returned ${response.status}`);
+  const response = await fetch('hiragana.json', { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`hiragana.json returned ${response.status}`);
   data = await response.json();
-  $('title').textContent = data.title;
+  for (const heading of document.querySelectorAll('.title')) heading.textContent = data.title;
   $('timedLabel').textContent = `${data.secondsPerQuestion} seconds per question`;
-  $('timed').checked = store.get('timed') !== 'off';
+  $('myPodium').append(podium('Your name'));
+  myName = store.get('name') ?? '';
 
-  const choices = [{ id: 'mixed', name: 'Mixed' }, ...data.categories];
-  $('cats').append(...choices.map(({ id, name }, i) => {
-    const label = el('label');
-    const input = el('input');
-    Object.assign(input, { type: 'radio', name: 'category', value: id, id: 'cat-' + id, checked: i === 0 });
-    label.append(input, el('span', name));
-    return label;
-  }));
+  $('directions').append(...choices('direction', directions));
+  $('sets').append(...choices('set', allSets()));
 
-  $('cats').addEventListener('change', () => { clearChallenge(); showHome(); });
-  $('timed').addEventListener('change', () => store.set('timed', $('timed').checked ? 'on' : 'off'));
-  $('start').addEventListener('click', startRound);
-  $('next').addEventListener('click', () =>
-    round.picks.length < round.questions.length ? showQuestion() : showResult());
-  $('quit').addEventListener('click', showHome);
-  $('change').addEventListener('click', showHome);
-  $('again').addEventListener('click', startRound);
-  $('share').addEventListener('click', shareChallenge);
-  $('share').hidden = window.self !== window.top; // an embedded copy has no link of its own to share
-  addEventListener('hashchange', openLink);
+  const on = (id, type, handler) => $(id).addEventListener(type, handler);
+  on('nameForm', 'submit', submitName);
+  on('playerName', 'input', drawMyPlate);
+  on('rename', 'click', showName);
+  on('buzzer', 'click', host);
+  on('joinForm', 'submit', event => { event.preventDefault(); join($('joinCode').value); });
+  on('invite', 'click', copyInvite);
+  on('setup', 'change', () => game.setup(chosenSetup()));
+  on('start', 'click', () => game.start());
+  on('next', 'click', () => (game.phase === 'question' ? game.reveal() : game.next()));
+  on('again', 'click', () => game.backToLobby());
+  for (const button of document.querySelectorAll('.leave')) button.addEventListener('click', () => showHome());
+  addEventListener('hashchange', () => { if (invited()) { leave(); showName(); } });
+  addEventListener('pagehide', () => room?.close());
   addEventListener('keydown', event => {
     if ($('play').hidden || event.ctrlKey || event.metaKey || event.altKey) return;
     const button = $('options').children[Number(event.key) - 1];
     if (button && !button.disabled) button.click();
   });
-  $('start').disabled = false;
-  openLink();
+  if (myName && !invited()) showHome(); else showName();
 }
 
 boot().catch(error => {
   console.error(error);
-  $('home').hidden = true;
   $('error').hidden = false;
-  $('error').textContent = 'The questions could not be loaded. Check your connection and reload the page.';
+  $('error').textContent = 'The letters could not be loaded. Check your connection and reload the page.';
 });

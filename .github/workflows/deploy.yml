@@ -22,11 +22,9 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - name: Check the questions
-        run: node scripts/check-questions.mjs
+      - name: Check the letters
+        run: node scripts/check-letters.mjs
       - uses: actions/configure-pages@v6
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

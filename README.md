@@ -1,21 +1,24 @@
-# Quiz app
+# Hiragana quiz
 
-A quiz game that runs in the browser: pick a category, press the buzzer, answer ten questions.
-At the end you can copy a challenge link that gives a friend the same questions and your score to beat.
+A multiplayer browser game for learning to read hiragana. Put your name on a podium, hit the buzzer to open a game,
+and share the code or link. Everyone gets the same ten questions, hiragana to romaji, romaji to hiragana, or both.
+You can also play alone. There are no accounts.
 
-## Change the questions
+## How multiplayer works
 
-Edit [`site/questions.json`](site/questions.json), on GitHub if you like. Each question looks like this:
+The host's browser runs the game and the other players connect to it directly (WebRTC, using [PeerJS](https://peerjs.com)).
+PeerJS's free public server introduces players to each other, so there is no server or key to set up.
+The host has to keep the page open during the game. Some strict office or school networks may block these connections.
 
-```json
-{ "q": "What is the capital of Japan?", "options": ["Tokyo", "Kyoto", "Osaka", "Sapporo"], "answer": "Tokyo", "why": "Shown after answering." }
-```
+- `site/game.js`: the rules and scoring, run by the host
+- `site/net.js`: connecting players
+- `site/app.js`: the screens
 
-`answer` must match one of the options exactly. The app shuffles questions and options for you.
-`title`, `questionsPerRound` and `secondsPerQuestion` are at the top of the same file.
-Changing the questions also changes what older challenge links show.
+## Change the letters
 
-Check the file with `node scripts/check-questions.mjs`.
+Everything is in [`site/hiragana.json`](site/hiragana.json): the title, questions per round, seconds per question,
+the letter sets, and which letters look alike. Look-alike letters are used as wrong options.
+Check the file with `node scripts/check-letters.mjs`. A mistake there stops the site from being updated.
 
 ## Run it on your computer
 
@@ -23,4 +26,6 @@ Check the file with `node scripts/check-questions.mjs`.
 npx serve site
 ```
 
-The font is Archivo, under the licence in `site/archivo-LICENSE.txt`.
+Every push to `main` publishes the `site` folder to GitHub Pages.
+
+Licences: Archivo font in `site/archivo-LICENSE.txt`, PeerJS in `site/peerjs-LICENSE.txt`.

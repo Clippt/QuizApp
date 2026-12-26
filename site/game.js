@@ -1,0 +1,146 @@
+// The rules of the game. This runs only in the host's browser and knows nothing about the page
+// or the network: it is told what players do, and sends out messages through send(playerId, message)
+// and broadcast(message).
+
+const MAX_PLAYERS = 12;
+const TIMER_GRACE = 500; // ms, so an answer sent at the last moment still arrives in time
+
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export const lettersIn = (data, set) => (set === 'all'
+  ? data.sets.flatMap(s => s.letters)
+  : data.sets.find(s => s.id === set).letters);
+
+// A letter is a [hiragana, romaji] pair. Wrong options are other letters from the same set,
+// with up to two that are easy to confuse with the right one.
+function makeQuestion(letter, letters, toRomaji, lookAlikes) {
+  const [kana, romaji] = letter;
+  const similar = lookAlikes.filter(group => group.includes(kana)).join('');
+  // じ and ぢ are both "ji", and ず and づ are both "zu", so they are never offered against each other.
+  const others = shuffle(letters).filter(other => other[1] !== romaji);
+  const confusing = others.filter(other => similar.includes(other[0])).slice(0, 2);
+  const wrong = [];
+  for (const other of [...confusing, ...others]) {
+    if (wrong.length < 3 && !wrong.some(w => w[1] === other[1])) wrong.push(other);
+  }
+  const side = toRomaji ? 1 : 0;
+  return { letter, toRomaji, prompt: letter[1 - side], answer: letter[side], options: shuffle([letter, ...wrong]).map(l => l[side]) };
+}
+
+export class Game {
+  constructor(data, { send, broadcast }) {
+    this.data = data;
+    this.send = send;
+    this.broadcast = broadcast;
+    this.players = [];
+    this.phase = 'lobby'; // lobby, question, reveal, done
+    this.set = data.sets[0].id;
+    this.direction = 'read'; // read (hiragana to romaji), write (romaji to hiragana) or both
+    this.timed = true;
+  }
+
+  // Returns a reason if the player can't come in.
+  add(id, rawName) {
+    if (this.phase === 'question' || this.phase === 'reveal') return 'That game has already started. Ask the host to let you in next round.';
+    if (this.players.length >= MAX_PLAYERS) return `That game is full (${MAX_PLAYERS} players).`;
+    const base = String(rawName ?? '').trim().slice(0, 16) || 'Player';
+    let name = base;
+    for (let n = 2; this.players.some(p => p.name === name); n++) name = `${base} ${n}`;
+    this.players.push({ id, name, score: 0, time: 0 });
+    if (this.phase === 'lobby') this.sendLobby();
+    else this.send(id, this.lobbyMessage());
+    return null;
+  }
+
+  remove(id) {
+    if (!this.players.some(p => p.id === id)) return;
+    this.players = this.players.filter(p => p.id !== id);
+    if (this.phase === 'lobby') this.sendLobby();
+    if (this.phase === 'question') this.checkAnswers();
+  }
+
+  lobbyMessage() {
+    return { type: 'lobby', players: this.standings(), set: this.set, direction: this.direction, timed: this.timed };
+  }
+
+  sendLobby() { this.broadcast(this.lobbyMessage()); }
+
+  setup({ set, direction, timed }) {
+    Object.assign(this, { set, direction, timed });
+    this.sendLobby();
+  }
+
+  backToLobby() {
+    this.phase = 'lobby';
+    this.sendLobby();
+  }
+
+  start() {
+    const letters = lettersIn(this.data, this.set);
+    this.questions = shuffle(letters).slice(0, this.data.questionsPerRound).map(letter => {
+      const toRomaji = this.direction === 'both' ? Math.random() < 0.5 : this.direction === 'read';
+      return makeQuestion(letter, letters, toRomaji, this.data.lookAlikes);
+    });
+    this.index = -1;
+    for (const player of this.players) player.score = player.time = 0;
+    this.next();
+  }
+
+  next() {
+    this.index++;
+    if (this.index >= this.questions.length) {
+      this.phase = 'done';
+      this.broadcast({ type: 'done', players: this.standings(), total: this.questions.length });
+      return;
+    }
+    this.phase = 'question';
+    this.picks = {};
+    this.askedAt = Date.now();
+    const { prompt, toRomaji, options } = this.questions[this.index];
+    const seconds = this.timed ? this.data.secondsPerQuestion : null;
+    this.broadcast({ type: 'question', index: this.index, total: this.questions.length, prompt, toRomaji, options, seconds, players: this.standings() });
+    if (seconds) this.timer = setTimeout(() => this.reveal(), seconds * 1000 + TIMER_GRACE);
+  }
+
+  pick(id, index, option) {
+    const player = this.players.find(p => p.id === id);
+    if (!player || this.phase !== 'question' || index !== this.index || id in this.picks) return;
+    const item = this.questions[index];
+    if (!item.options.includes(option)) return;
+    this.picks[id] = option;
+    if (option === item.answer) {
+      player.score++;
+      player.time += Date.now() - this.askedAt;
+    }
+    this.checkAnswers();
+  }
+
+  checkAnswers() {
+    const waiting = this.players.filter(p => !(p.id in this.picks)).map(p => p.id);
+    if (waiting.length) this.broadcast({ type: 'waiting', waiting });
+    else this.reveal();
+  }
+
+  reveal() {
+    if (this.phase !== 'question') return;
+    clearTimeout(this.timer);
+    this.phase = 'reveal';
+    const { answer, letter } = this.questions[this.index];
+    this.broadcast({ type: 'reveal', answer, letter, picks: this.picks, players: this.standings(), last: this.index === this.questions.length - 1 });
+  }
+
+  // Most correct answers first. A tie goes to whoever was quicker on the ones they got right.
+  standings() {
+    return [...this.players].sort((a, b) => b.score - a.score || a.time - b.time)
+      .map(({ id, name, score }) => ({ id, name, score }));
+  }
+
+  stop() { clearTimeout(this.timer); }
+}
