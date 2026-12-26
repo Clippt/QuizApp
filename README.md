@@ -20,11 +20,26 @@ The host has to keep the page open during the game.
 - `site/app.js`: the front page and the quiz
 - `site/learn.js` and `site/lessons.js`: learning alone, with short lessons, cards and a word list
 - `site/progress.js`: XP, day streak, finished lessons and how well each item is known, kept in the browser
+- `site/accounts.js` and `site/admin.js`: accounts, and the admin's page
 - `site/page.js`: what the screens share
 - `site/text.js`: every text on the page, in Indonesian and English
 - `site/audio`: the right answers read aloud. 73 of the vocabulary words are recordings of native Japanese speakers from
   [Kanji alive](https://kanjialive.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), trimmed and with their loudness
   evened out by `scripts/recordings.py`. The others are made with [VOICEVOX Nemo](https://voicevox.hiroshiba.jp/nemo/) (credit: VOICEVOX Nemo)
+
+## Accounts
+
+Playing and learning work without an account. With one, learning progress shows on every device and on the admin's page.
+
+- The first time, open Sign In, then Set Up the Admin Account. It asks for a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new)
+  for this repository only, with the permission Contents: Read and write. The token stays in the admin's browser, locked with the admin's password.
+- The admin creates the accounts, and can reset a password, reset progress, or delete an account. Each change is a commit
+  to `site/accounts.json`, and works once the site is published again, after about 2 minutes.
+- `accounts.json` is public like the rest of this repository. It has the usernames, and random keys locked with each password (PBKDF2 and AES-GCM), never the
+  passwords. Someone could still try to guess a weak password from it, so use passwords of their own, not ones used elsewhere.
+- Progress travels encrypted through the same two relays as the game, which keep the last copy. They give no guarantee, but each
+  learner's browser and the admin's browser have their own copy too.
+- If the admin's password is lost, delete `site/accounts.json` and start again with new accounts.
 
 ## Change the letters
 

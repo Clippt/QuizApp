@@ -1,5 +1,6 @@
-// What someone has learned so far, kept in this browser: XP per day, finished lessons, and how well each item is known.
-// { goal, days: { '2026-12-26': { xp, test: { right, asked } } }, lessons: { 'home-0': 80 }, items: { 'ねこ': [strength, day] } }
+// What someone has learned so far, kept in this browser for each account and for whoever isn't signed in: XP per day, finished lessons, and how well each item is known.
+// { goal, days: { '2026-12-26': { xp, test: { right, asked } } }, lessons: { 'home-0': 80 }, items: { 'ねこ': [strength, time] },
+//   goalAt, at: when the goal and anything at all changed, resetAt: when the admin last cleared it }
 import { lettersIn } from './game.js';
 import { lessonsIn } from './lessons.js';
 import { allSets, store } from './page.js';
@@ -12,20 +13,71 @@ const STRONGEST = 5;
 export const dayOf = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 export const daysAgo = n => { const date = new Date(); date.setHours(12); date.setDate(date.getDate() - n); return date; };
 
-const empty = () => ({ goal: 30, days: {}, lessons: {}, items: {} });
+const empty = (resetAt = 0) => ({ goal: 30, goalAt: 0, at: 0, resetAt, days: {}, lessons: {}, items: {} });
+let key = 'progress';
+let onChange;
 let inMemory; // used when the browser doesn't let us save
 
 // Read again every time, because another tab may have changed it.
 export function load() {
-  try { return { ...empty(), ...(JSON.parse(store.get('progress')) ?? inMemory) }; } catch { return empty(); }
+  let progress;
+  try { progress = { ...empty(), ...(JSON.parse(store.get(key)) ?? inMemory) }; } catch { return empty(); }
+  for (const item of Object.values(progress.items)) if (typeof item[1] === 'string') item[1] = Date.parse(item[1]) || 0; // an earlier version kept the day
+  return progress;
+}
+
+function save(progress) {
+  inMemory = progress;
+  store.set(key, JSON.stringify(progress));
 }
 
 function change(edit) {
   const progress = load();
   edit(progress);
-  inMemory = progress;
-  store.set('progress', JSON.stringify(progress));
+  progress.at = Date.now();
+  save(progress);
+  onChange?.();
 }
+
+export function onProgress(handler) { onChange = handler; }
+
+// What the admin cleared stays cleared, also when an older copy turns up.
+export const afterReset = (progress, resetAt = 0) => (progress && (progress.resetAt ?? 0) >= resetAt ? { ...empty(), ...progress } : empty(resetAt));
+
+// Switches to the progress of an account, or without one, to that of whoever isn't signed in.
+// The first account to sign in here takes over what was learned before.
+export function useAccount(account) {
+  const before = account && key === 'progress' ? load() : undefined;
+  inMemory = undefined;
+  key = account ? `progress-${account.id}` : 'progress';
+  if (!account) return;
+  const isNew = store.get(key) === null && !account.resetAt;
+  if (isNew && before && Object.keys(before.lessons).length) {
+    save(before);
+    store.set('progress', JSON.stringify(empty()));
+  } else save(afterReset(load(), account.resetAt));
+}
+
+const better = (a, b) => (!a ? b : !b ? a : a.right >= b.right ? a : b);
+
+// Puts two copies together, such as from a phone and a computer. The order doesn't matter.
+export function merge(a, b) {
+  if ((a.resetAt ?? 0) !== (b.resetAt ?? 0)) return (a.resetAt ?? 0) > (b.resetAt ?? 0) ? a : b;
+  const joined = (name, pick) => Object.fromEntries([...new Set([...Object.keys(a[name]), ...Object.keys(b[name])])].sort()
+    .map(id => [id, a[name][id] === undefined ? b[name][id] : b[name][id] === undefined ? a[name][id] : pick(a[name][id], b[name][id])]));
+  return {
+    goal: a.goalAt === b.goalAt ? Math.max(a.goal, b.goal) : a.goalAt > b.goalAt ? a.goal : b.goal,
+    goalAt: Math.max(a.goalAt, b.goalAt),
+    at: Math.max(a.at, b.at),
+    resetAt: a.resetAt ?? 0,
+    days: joined('days', (x, y) => ({ xp: Math.max(x.xp, y.xp), ...(x.test || y.test ? { test: better(x.test, y.test) } : {}) })),
+    lessons: joined('lessons', Math.max),
+    items: joined('items', (x, y) => (x[1] > y[1] || (x[1] === y[1] && x[0] <= y[0]) ? x : y)),
+  };
+}
+
+export const sameProgress = (a, b) => JSON.stringify(merge(a, a)) === JSON.stringify(merge(b, b));
+export function takeIn(arrived) { save(merge(load(), { ...empty(), ...arrived })); }
 
 // Lessons finished before there was a progress page were saved one by one.
 export function importOldLessons(data) {
@@ -42,12 +94,12 @@ export function importOldLessons(data) {
 
 const today = progress => (progress.days[dayOf(new Date())] ??= { xp: 0 });
 
-export function setGoal(goal) { change(progress => { progress.goal = goal; }); }
+export function setGoal(goal) { change(progress => { progress.goal = goal; progress.goalAt = Date.now(); }); }
 
 export function saveAnswer(letter, isRight) {
   change(progress => {
     const [strength] = progress.items[letter[0]] ?? [0];
-    progress.items[letter[0]] = [isRight ? Math.min(STRONGEST, strength + 1) : 0, dayOf(new Date())];
+    progress.items[letter[0]] = [isRight ? Math.min(STRONGEST, strength + 1) : 0, Date.now()];
   });
 }
 
@@ -82,7 +134,7 @@ export function streakOf(progress) {
 export const xpToday = progress => progress.days[dayOf(new Date())]?.xp ?? 0;
 export const xpInAll = progress => Object.values(progress.days).reduce((sum, day) => sum + day.xp, 0);
 
-// Everything in the finished lessons, once each: { letter, group, strength, day }.
+// Everything in the finished lessons, once each: { letter, group, strength, time }.
 export function learned(data, progress) {
   const found = new Map();
   for (const { id } of allSets(data)) {
@@ -90,8 +142,8 @@ export function learned(data, progress) {
     lessonsIn(lettersIn(data, id)).forEach((letters, i) => {
       if (progress.lessons[`${id}-${i}`] === undefined) return;
       for (const letter of letters) {
-        const [strength, day] = progress.items[letter[0]] ?? [0, ''];
-        found.set(letter[0], { letter, group, strength, day });
+        const [strength, time] = progress.items[letter[0]] ?? [0, 0];
+        found.set(letter[0], { letter, group, strength, time });
       }
     });
   }

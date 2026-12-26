@@ -22,6 +22,7 @@
         <p id="nameError" class="problem" role="alert"></p>
         <button id="nameSubmit" class="main" data-text="continue"></button>
       </form>
+      <button type="button" class="plain signIn" data-text="haveAccount"></button>
     </div>
     <div id="myPodium"></div>
   </section>
@@ -29,7 +30,7 @@
   <section id="home" class="split" hidden>
     <div class="languages" role="group"></div>
     <div>
-      <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button></p>
+      <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button> <button id="signIn" class="plain signIn" data-text="signIn"></button> <button id="openAdmin" class="plain" data-text="adminPage" hidden></button> <button id="signOut" class="plain" data-text="signOut" hidden></button></p>
       <h1 class="title">Hiragana Quiz</h1>
       <fieldset id="modes"><legend class="sr" data-text="mode"></legend></fieldset>
       <p id="modeLead" class="lead"></p>
@@ -174,9 +175,25 @@
 
   <section id="myProgress" hidden>
     <header><button id="progressBack" class="plain" data-text="back"></button></header>
-    <h2 id="progressTitle" tabindex="-1" data-text="progressTitle"></h2>
+    <h2 id="progressTitle" tabindex="-1"></h2>
     <dl id="stats" class="stats"></dl>
-    <div class="panel">
+    <div id="manage" class="panel">
+      <h3 data-text="manageAccount"></h3>
+      <form id="manageForm" class="stack" novalidate>
+        <label for="resetPassword" data-text="newPassword"></label>
+        <div class="row">
+          <input id="resetPassword" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button class="main" data-text="setPassword"></button>
+        </div>
+        <div class="row">
+          <button id="resetProgress" type="button"></button>
+          <button id="removeAccount" type="button" class="danger"></button>
+        </div>
+        <p id="manageError" class="problem" role="alert"></p>
+        <p id="managed" role="status"></p>
+      </form>
+    </div>
+    <div id="assessmentPanel" class="panel">
       <h3 data-text="assessment"></h3>
       <p id="assessmentNote"></p>
       <button id="startAssessment" type="button" class="main"></button>
@@ -219,6 +236,65 @@
         <button id="endBack" type="button"></button>
       </div>
     </div>
+  </section>
+
+  <section id="account" hidden>
+    <header><button id="accountBack" class="plain" data-text="back"></button></header>
+    <h2 data-text="signIn"></h2>
+    <form id="signInForm" class="stack" novalidate>
+      <p data-text="signInLead"></p>
+      <label for="userName" data-text="userName"></label>
+      <input id="userName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <label for="password" data-text="password"></label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+      <p id="signInError" class="problem" role="alert"></p>
+      <button class="main" data-text="signIn"></button>
+    </form>
+    <details id="setupAdmin" hidden>
+      <summary data-text="setupAdmin"></summary>
+      <form id="setupAdminForm" class="stack" novalidate>
+        <p data-text="setupLead"></p>
+        <label for="adminName" data-text="userName"></label>
+        <input id="adminName" autocomplete="username" autocapitalize="none" spellcheck="false">
+        <label for="adminPassword" data-text="password"></label>
+        <input id="adminPassword" type="password" autocomplete="new-password">
+        <label for="setupToken" data-text="token"></label>
+        <input id="setupToken" type="password" autocomplete="off">
+        <p class="tokenHelp"><span data-text="tokenHelp"></span> <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-text="makeToken"></a></p>
+        <p id="setupError" class="problem" role="alert"></p>
+        <button class="main" data-text="createAdmin"></button>
+      </form>
+    </details>
+  </section>
+
+  <section id="admin" hidden>
+    <header><button id="adminBack" class="plain" data-text="back"></button><button id="refresh" type="button" data-text="refresh"></button></header>
+    <h2 id="adminTitle" tabindex="-1" data-text="adminPage"></h2>
+    <p data-text="adminLead"></p>
+    <p id="adminError" class="problem" role="alert"></p>
+    <p id="noAccounts" class="panel" data-text="noAccounts"></p>
+    <table id="accountTable" hidden>
+      <thead><tr><th scope="col" data-text="userName"></th><th scope="col" data-text="lastActive"></th><th scope="col" data-text="streak"></th><th scope="col" data-text="xpToday"></th><th scope="col" data-text="xpTotal"></th><th scope="col" data-text="view-lessons"></th><th scope="col" data-text="assessmentShort"></th></tr></thead>
+      <tbody id="accountRows"></tbody>
+    </table>
+    <form id="newAccountForm" class="panel stack" novalidate>
+      <h3 data-text="createAccount"></h3>
+      <label for="newName" data-text="userName"></label>
+      <input id="newName" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <label for="newPassword" data-text="password"></label>
+      <input id="newPassword" type="text" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p data-text="passwordNote"></p>
+      <p id="newAccountError" class="problem" role="alert"></p>
+      <button class="main" data-text="createAccount"></button>
+      <p id="created" role="status"></p>
+    </form>
+    <form id="tokenForm" class="panel stack" novalidate>
+      <h3 data-text="token"></h3>
+      <p class="tokenHelp"><span data-text="tokenHelp"></span> <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-text="makeToken"></a></p>
+      <input id="token" type="password" autocomplete="off" data-label="token">
+      <p id="tokenError" class="problem" role="alert"></p>
+      <button class="main" data-text="saveToken"></button>
+    </form>
   </section>
   <p id="error" role="alert" hidden></p>
 </main>

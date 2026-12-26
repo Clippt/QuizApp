@@ -2,6 +2,7 @@ import { Game } from './game.js';
 import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
 import { $, el, store, chosen, nameOf, setsIn, allSets, amountIn, show, choices, card, listenButton, stopSound } from './page.js';
 import { setUpLearning, openTopic, drawToday } from './learn.js';
+import { setUpAccounts } from './admin.js';
 import { t, fillPage, language, languages, saveLanguage } from './text.js';
 
 const VERSION = 'dev'; // filled in when the site is published
@@ -445,7 +446,7 @@ async function checkForUpdate() {
     latest = (await response.text()).trim();
   } catch { return; } // offline: try again next time
   const typing = document.activeElement?.matches('input') && document.activeElement.value;
-  if (!latest || latest === VERSION || room || game || typing || !$('topic').hidden || !$('lesson').hidden) return;
+  if (!latest || latest === VERSION || room || game || typing || ['topic', 'lesson', 'account', 'admin', 'myProgress'].some(id => !$(id).hidden)) return;
   try {
     // Once per version, in case the browser is still given the old page.
     if (sessionStorage.getItem('quiz-updated-to') === latest) return;
@@ -487,6 +488,13 @@ async function boot() {
     onQuiz: topic => { $(`set-${topic}`).checked = true; host(); },
   });
   drawMode();
+  await setUpAccounts(data, {
+    goHome: () => (myName ? showHome() : showName()),
+    onSignIn(name) {
+      if (name) { myName = name; store.set('name', name); }
+      showHome();
+    },
+  });
   for (const bar of document.querySelectorAll('.languages')) {
     bar.ariaLabel = t('language');
     bar.append(...Object.entries(languages).map(([id, name]) => {

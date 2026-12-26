@@ -62,7 +62,7 @@ h2:focus{outline:0}
 #today .row{flex-wrap:wrap}
 #today progress{background:#e9e6f0}
 #today progress::-webkit-progress-bar{background:#e9e6f0}
-.stats{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px}
+.stats{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .stats div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 .stats dt{font-size:15px;line-height:1.25}
 .stats dd{margin:0;font-size:32px;font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -70,6 +70,7 @@ h2:focus{outline:0}
 #stats div,.panel{padding:16px 18px;border-radius:14px;background:var(--paper)}
 .panel h3{margin:0 0 6px}
 .panel .main{margin-top:14px}
+.panel .row .main{margin-top:0}
 .panel .main:disabled{opacity:.4;cursor:default}
 #week{list-style:none;margin:0 0 28px;padding:16px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;border-radius:14px;background:var(--paper);text-align:center;font-variant-numeric:tabular-nums}
 #week li{display:grid;justify-items:center;gap:4px}
@@ -91,6 +92,25 @@ h2:focus{outline:0}
 #topicBars .done,.state.finished{background:var(--right);border-color:var(--right);color:#fff}
 #topicBars .done:hover{background:#0f7f66}
 .state.underway{background:var(--ink);color:#fff}
+#who{flex-wrap:wrap;gap:0 16px}
+.stack{display:grid;gap:10px;justify-items:start}
+.stack label{font-weight:650}
+.stack input{width:100%;max-width:420px;min-height:52px;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:19px}
+.stack .row{width:100%}
+.stack .row input{flex:1 1 220px}
+.stack[aria-busy=true]{cursor:progress}
+.stack button:disabled{opacity:.5}
+#account h2,#adminTitle{margin-bottom:14px}
+#setupAdmin{margin-top:36px;padding:16px 18px;border:2px solid var(--ink);border-radius:14px}
+#setupAdmin summary{cursor:pointer;font-weight:650}
+#setupAdmin form{margin-top:14px}
+#manage{margin-bottom:20px}
+.danger{border-color:#9c0f1b;color:#9c0f1b}
+#admin .panel{margin-top:22px}
+#accountTable{width:100%;margin-top:22px;border:2px solid var(--ink);border-radius:14px;border-spacing:0;overflow:hidden;background:var(--paper);text-align:left;font-variant-numeric:tabular-nums}
+#accountTable :is(th,td){padding:10px 12px}
+#accountTable thead th{background:var(--ink);color:#fff;font-size:15px;vertical-align:bottom}
+#accountTable tbody tr+tr>*{border-top:1px solid #d9d4e3}
 #endXp{margin:-12px 0 24px;font-size:28px;font-weight:850}
 #endMissed{margin-bottom:24px}
 #lesson header{gap:24px}
@@ -146,6 +166,7 @@ progress::-moz-progress-bar{background:var(--right);border-radius:8px}
 #missed b{font-size:36px;line-height:1.25}
 h3{font-size:22px;margin:40px 0 12px}
 p{margin:0}
+a{color:inherit;font-weight:650;text-underline-offset:3px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:48px;padding:10px 20px;border:2px solid var(--ink);border-radius:10px;background:transparent;font-weight:650}
 button:hover{background:#ffd45c}
@@ -197,7 +218,7 @@ svg{display:block;width:100%}
 #buzzer:active .dome{transform:translateY(26px)}
 #buzzer:disabled{opacity:.5;cursor:default}
 
-#play,#done,#lobby,#topic,#lesson,#myProgress{width:100%;max-width:860px;margin:auto}
+#play,#done,#lobby,#topic,#lesson,#myProgress,#account,#admin{width:100%;max-width:860px;margin:auto}
 .lobbyTop{margin:16px 0 8px}
 .lobbyTop h2{margin-bottom:10px}
 .codeLine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
@@ -269,6 +290,12 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   #buzzer{max-width:300px;margin:auto}
   header{font-size:15px}
   #score{font-size:18px}
+  #accountTable thead{position:absolute;clip-path:inset(50%)}
+  #accountTable tbody tr{display:block;padding:8px 14px 14px}
+  #accountTable tbody tr+tr{border-top:1px solid #d9d4e3}
+  #accountTable tbody tr>*{border:0!important;padding:3px 0}
+  #accountTable th,#accountTable td{display:flex;justify-content:space-between;gap:16px}
+  #accountTable td::before{content:attr(data-name)}
   #myPodium{max-width:240px;margin:auto}
   #options{grid-template-columns:minmax(0,1fr);gap:10px}
   #options button{min-height:58px;font-size:17px}

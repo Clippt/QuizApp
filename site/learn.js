@@ -12,6 +12,7 @@ let data;
 let topic;    // the chosen set
 let letters;  // everything in it
 let at = 0;   // the card on screen
+let viewed;   // the admin is looking at someone else's progress: { name, progress, onBack }
 let lesson;   // the lesson or daily assessment being done: { index, isTest, left, total, done, asked, wrong }
 
 const meaningOf = letter => letter[language === 'id' ? 2 : 3];
@@ -127,14 +128,18 @@ export function drawToday() {
   $('goalNote').textContent = xp < progress.goal ? t('goalLeft', progress.goal - xp) : t('goalReached');
 }
 
-function openProgress() {
+export function openProgress(someone) {
+  viewed = someone;
+  $('progressTitle').textContent = someone?.name ?? t('progressTitle');
+  $('assessmentPanel').hidden = $('goals').hidden = $('topicLead').hidden = Boolean(someone);
+  $('manage').hidden = true;
   drawProgressPage();
   show('myProgress');
   $('progressTitle').focus({ preventScroll: true });
 }
 
 function drawProgressPage() {
-  const progress = load();
+  const progress = viewed?.progress ?? load();
   const items = learned(data, progress);
   drawStats('stats', [['streak', streakOf(progress)], ['xpToday', xpToday(progress)], ['xpTotal', xpInAll(progress)], ['itemsLearned', items.length]]);
 
@@ -149,7 +154,7 @@ function drawProgressPage() {
   $('topicBars').replaceChildren(...data.sets.map(set => topicRow(set, known)));
 
   // Answered wrong the last time they were asked.
-  const weak = items.filter(item => item.day && item.strength === 0).slice(0, MOST_WEAK);
+  const weak = items.filter(item => item.time && item.strength === 0).slice(0, MOST_WEAK);
   $('weak').hidden = !weak.length;
   $('weakWords').replaceChildren(...weak.map(item => wordRow(item.letter, 'li')));
 }
@@ -166,6 +171,7 @@ function topicRow(set, known) {
     const open = button(isDone(i) ? '✓' : i + 1, isDone(i) ? 'done' : '', () => { selectTopic(set.id); startLesson(i); });
     open.ariaLabel = `${t('lesson', i + 1)}: ${t(isDone(i) ? 'finished' : 'notDone')}`;
     open.title = open.ariaLabel;
+    open.disabled = Boolean(viewed);
     return open;
   }));
   row.append(el('strong', set.name[language]), el('span', t(state), `state ${state}`), el('p', t('lessonsDone', done, lessons.length)), numbers);
@@ -372,8 +378,8 @@ export function setUpLearning(quizData, { onBack, onQuiz }) {
   on('endBack', 'click', leaveLesson);
   on('assessment', 'click', startAssessment);
   on('startAssessment', 'click', startAssessment);
-  on('seeProgress', 'click', openProgress);
-  on('progressBack', 'click', onBack);
+  on('seeProgress', 'click', () => openProgress());
+  on('progressBack', 'click', () => (viewed ? viewed.onBack() : onBack()));
   on('goals', 'change', () => { setGoal(Number(chosen('goal'))); drawProgressPage(); });
   on('continue', 'click', goOn);
   on('nextLesson', 'click', () => startLesson(lesson.index + 1));

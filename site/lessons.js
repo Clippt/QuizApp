@@ -39,9 +39,9 @@ function wordBank(letter, letters) {
 }
 
 // The daily assessment: the least known items first, and among those the ones not seen for longest.
-// items: { letter, group, strength, day } of everything learned; poolOf(group) gives the letters to take wrong options from.
+// items: { letter, group, strength, time } of everything learned; poolOf(group) gives the letters to take wrong options from.
 export function assessmentFor(items, count, poolOf) {
-  const order = shuffle(items).sort((a, b) => a.strength - b.strength || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)).slice(0, count);
+  const order = shuffle(items).sort((a, b) => a.strength - b.strength || a.time - b.time).slice(0, count);
   const types = ['read', 'listen', 'recall'];
   return Array.from({ length: count }, (_, i) => {
     const { letter, group } = order[i % order.length];

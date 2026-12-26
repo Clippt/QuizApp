@@ -73,6 +73,31 @@ function inOrder(deliver) {
   };
 }
 
+// Messages that the relays keep, so they also reach a page that opens later. The newest one replaces the one before.
+const KEPT = 'clippt-hiragana-quiz/kept/1/';
+
+export function keep(name, text) {
+  warmUp();
+  for (const relay of relays) relay.publish(KEPT + name, text, { qos: 1, retain: true });
+}
+
+// Calls onText(name, text) with what is kept under these names, and with every newer message. Returns a function that stops it.
+export function watchKept(names, onText) {
+  warmUp();
+  const topics = names.map(name => KEPT + name);
+  const onPacket = (topic, payload) => { if (topics.includes(topic) && payload.length) onText(topic.slice(KEPT.length), payload.toString()); };
+  let stopped = false;
+  for (const relay of relays) {
+    relay.on('message', onPacket);
+    const subscribe = () => { if (!stopped) relay.subscribe(topics, { qos: 1 }, error => { if (error) relay.once('connect', subscribe); }); };
+    subscribe();
+  }
+  return () => {
+    stopped = true;
+    for (const relay of relays) { relay.off('message', onPacket); relay.unsubscribe(topics); }
+  };
+}
+
 // One player's place in a room. 'up' carries messages to the host, 'down' messages from the host.
 function openLine(code, listenTo, onMessage) {
   const id = randomText(16);
