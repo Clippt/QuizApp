@@ -13,6 +13,7 @@ import pyopenjtalk
 import soundfile
 
 SITE = Path(__file__).parent.parent / 'site'
+SPEED = 0.65  # 1 is normal speech; slower is easier to follow for beginners. Delete site/audio to apply a change.
 SPOKEN_AS = {'はいって': '入って'}  # would otherwise be read as は + いって, "waitte"
 
 
@@ -53,7 +54,7 @@ def main():
             target = folder / file_name(romaji)
             if target.exists():
                 continue
-            wave, rate = pyopenjtalk.tts(text, speed=0.85)
+            wave, rate = pyopenjtalk.tts(text, speed=SPEED)
             with tempfile.NamedTemporaryFile(suffix='.wav') as wav:
                 soundfile.write(wav.name, wave / 32768, rate)
                 subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', wav.name, '-af', 'loudnorm=I=-16:TP=-1.5', '-ac', '1',

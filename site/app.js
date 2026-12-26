@@ -370,7 +370,7 @@ function card([kana, romaji, indonesian, english]) {
 }
 
 // The same rule as file_name in scripts/make-audio.py.
-const soundOf = romaji => `audio/${romaji.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3`;
+const soundOf = romaji => `audio/${romaji.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3?v=${VERSION}`; // the version, so a changed sound isn't taken from the browser's cache
 
 // A button that reads the right answer aloud, as often as the player likes.
 function listenButton([, romaji]) {
