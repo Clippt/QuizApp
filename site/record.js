@@ -16,7 +16,7 @@ export function stopRecording() {
   stream = undefined;
 }
 
-// Calls onDone(url) with the recording when it stops. Throws when the microphone can't be used.
+// Calls onDone(url, blob) with the recording when it stops. Throws when the microphone can't be used.
 export async function startRecording(onDone) {
   stopRecording();
   const mine = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -28,8 +28,9 @@ export async function startRecording(onDone) {
   current.onstop = () => {
     for (const track of mine.getTracks()) track.stop();
     if (url) URL.revokeObjectURL(url);
-    url = URL.createObjectURL(new Blob(parts, { type: current.mimeType }));
-    onDone(url);
+    const blob = new Blob(parts, { type: current.mimeType });
+    url = URL.createObjectURL(blob);
+    onDone(url, blob);
   };
   current.start();
   timer = setTimeout(stopRecording, LONGEST);

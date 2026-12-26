@@ -23,6 +23,7 @@ The host has to keep the page open during the game.
 - `site/accounts.js`, `site/directory.js` and `site/admin.js`: accounts, where they are kept, and signing in and the admin's page
 - `site/kana.js`: turns typed romaji into hiragana, and checks typed answers
 - `site/record.js`: records a voice to play it back. Nothing is sent anywhere
+- `site/pronounce.js` and `site/sounds.bin`: check on the device what someone said, with a small neural network
 - `site/settings.js`: choosing the daily goal, and the settings page
 - `site/page.js`: what the screens share
 - `site/text.js`: every text on the page, in Indonesian and English

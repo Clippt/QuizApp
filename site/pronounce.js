@@ -1,0 +1,260 @@
+// Checks what someone said, on their own device: a small neural network (sounds.bin, trained on VOICEVOX Nemo voices) hears
+// which Japanese sounds are in a recording, and those are compared with the letter or word that was asked. Nothing is sent anywhere.
+
+const RATE = 16000;
+const SIZE = 512;  // samples per Fourier transform
+const STEP = 160;
+const WINDOW = 400;
+const BANDS = 40;
+const QUIET = 0.2 * RATE; // silence added on both sides
+const TOO_QUIET = 0.004;
+
+/* The recording as a picture of its sound: how loud each band is, every 10 ms */
+
+const hann = Float32Array.from({ length: WINDOW }, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / WINDOW));
+const bands = (() => {
+  const mel = hertz => 1127 * Math.log(1 + hertz / 700);
+  const [low, high] = [mel(80), mel(7600)];
+  const points = Array.from({ length: BANDS + 2 }, (_, i) => 700 * (Math.exp((low + (high - low) * i / (BANDS + 1)) / 1127) - 1));
+  return Array.from({ length: BANDS }, (_, i) => Float32Array.from({ length: SIZE / 2 + 1 }, (_, bin) => {
+    const hertz = bin * RATE / SIZE;
+    return Math.max(0, Math.min((hertz - points[i]) / (points[i + 1] - points[i]), (points[i + 2] - hertz) / (points[i + 2] - points[i + 1])));
+  }));
+})();
+
+// The Fourier transform, in place.
+function transform(real, imaginary) {
+  for (let i = 1, j = 0; i < SIZE; i++) {
+    let bit = SIZE >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { [real[i], real[j]] = [real[j], real[i]]; }
+  }
+  for (let length = 2; length <= SIZE; length *= 2) {
+    const angle = -2 * Math.PI / length;
+    for (let k = 0; k < length / 2; k++) {
+      const [cos, sin] = [Math.cos(angle * k), Math.sin(angle * k)];
+      for (let i = k; i < SIZE; i += length) {
+        const j = i + length / 2;
+        const re = real[j] * cos - imaginary[j] * sin;
+        const im = real[j] * sin + imaginary[j] * cos;
+        real[j] = real[i] - re;
+        imaginary[j] = imaginary[i] - im;
+        real[i] += re;
+        imaginary[i] += im;
+      }
+    }
+  }
+}
+
+export function picture(sound) {
+  const count = 1 + Math.max(0, Math.floor((sound.length - WINDOW) / STEP));
+  const energy = new Float64Array(count * BANDS);
+  let most = 0;
+  for (let frame = 0; frame < count; frame++) {
+    const real = new Float64Array(SIZE);
+    const imaginary = new Float64Array(SIZE);
+    for (let i = 0; i < WINDOW; i++) real[i] = (sound[frame * STEP + i] ?? 0) * hann[i];
+    transform(real, imaginary);
+    for (let band = 0; band < BANDS; band++) {
+      let sum = 0;
+      for (let bin = 0; bin <= SIZE / 2; bin++) if (bands[band][bin]) sum += bands[band][bin] * (real[bin] ** 2 + imaginary[bin] ** 2);
+      energy[frame * BANDS + band] = sum;
+      most = Math.max(most, sum);
+    }
+  }
+  const floor = 1e-6 * Math.max(1e-9, most) + 1e-12;
+  const logs = energy.map(value => Math.log(value + floor));
+  const levels = Array.from({ length: count }, (_, frame) => logs.subarray(frame * BANDS, (frame + 1) * BANDS).reduce((a, b) => a + b, 0) / BANDS);
+  const sorted = [...levels].sort((a, b) => a - b);
+  const at = 0.95 * (count - 1);
+  const loud = sorted[Math.floor(at)] + (at % 1) * ((sorted[Math.floor(at) + 1] ?? sorted[Math.floor(at)]) - sorted[Math.floor(at)]) - 4.5;
+  const means = new Float64Array(BANDS);
+  let louder = 0;
+  for (let frame = 0; frame < count; frame++) {
+    if (levels[frame] <= loud) continue;
+    louder++;
+    for (let band = 0; band < BANDS; band++) means[band] += logs[frame * BANDS + band];
+  }
+  const all = means.reduce((a, b) => a + b, 0) / louder / BANDS;
+  return { count, values: Float32Array.from(logs, (value, i) => (value - means[i % BANDS] / louder / 2 - all / 2) / 3) };
+}
+
+/* The network */
+
+let loading;
+
+// sounds.bin: the length of a description in JSON, that description, and every number of the network in one byte.
+async function network() {
+  loading ??= (async () => {
+    const response = await fetch(`sounds.bin${new URL(import.meta.url).search}`);
+    if (!response.ok) throw new Error(`sounds.bin returned ${response.status}`);
+    return readNetwork(await response.arrayBuffer());
+  })();
+  try { return await loading; } catch (error) { loading = undefined; throw error; }
+}
+
+export function readNetwork(buffer) {
+  const length = new DataView(buffer).getUint32(0, true);
+  const { sounds, dilations, tensors } = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, length)));
+  const numbers = new Int8Array(buffer, 4 + length);
+  let at = 0;
+  const net = {};
+  for (const { name, size, rows } of tensors) { // each row (a channel) has its own scale
+    const values = new Float32Array(size);
+    for (let i = 0; i < size; i++) values[i] = numbers[at + i] * rows[i % rows.length];
+    net[name] = values;
+    at += size;
+  }
+  return { net, sounds, dilations };
+}
+
+export const warmUpCheck = () => { network().catch(() => {}); };
+
+function normalize(values, width) {
+  for (let start = 0; start < values.length; start += width) {
+    let mean = 0;
+    let spread = 0;
+    for (let i = 0; i < width; i++) mean += values[start + i] / width;
+    for (let i = 0; i < width; i++) spread += (values[start + i] - mean) ** 2 / width;
+    const scale = 1 / Math.sqrt(spread + 1e-5);
+    for (let i = 0; i < width; i++) values[start + i] = (values[start + i] - mean) * scale;
+  }
+}
+
+// Multiplies every row of values (rows × from) with weights (from × to), leaving out what is negative.
+function mix(values, from, weights, to, bias) {
+  const rows = values.length / from;
+  const out = new Float32Array(rows * to);
+  for (let row = 0; row < rows; row++) {
+    for (let i = 0; i < from; i++) {
+      const value = values[row * from + i];
+      if (value <= 0) continue;
+      for (let j = 0; j < to; j++) out[row * to + j] += value * weights[i * to + j];
+    }
+    if (bias) for (let j = 0; j < to; j++) out[row * to + j] += bias[j];
+  }
+  return out;
+}
+
+// The chance of each sound (0 is none) every 20 ms, as logarithms: rows of sounds.length + 1.
+export function hear({ net, sounds, dilations }, { count, values }) {
+  const width = net.inb.length;
+  const rows = Math.floor(count / 2);
+  let state = new Float32Array(rows * width);
+  for (let row = 0; row < rows; row++) {
+    for (let k = 0; k < 5; k++) {
+      const frame = row * 2 + k - 2;
+      if (frame < 0 || frame >= count) continue;
+      for (let band = 0; band < BANDS; band++) {
+        const value = values[frame * BANDS + band];
+        for (let j = 0; j < width; j++) state[row * width + j] += value * net.in[(k * BANDS + band) * width + j];
+      }
+    }
+    for (let j = 0; j < width; j++) state[row * width + j] = Math.max(0, state[row * width + j] + net.inb[j]);
+  }
+  dilations.forEach((dilation, layer) => {
+    const around = new Float32Array(rows * width);
+    for (let row = 0; row < rows; row++) {
+      for (let k = 0; k < 9; k++) {
+        const from = row + (k - 4) * dilation;
+        if (from < 0 || from >= rows) continue;
+        for (let j = 0; j < width; j++) around[row * width + j] += state[from * width + j] * net[`d${layer}`][k * width + j];
+      }
+    }
+    normalize(around, width);
+    for (let i = 0; i < around.length; i++) around[i] = around[i] * net[`g${layer}`][i % width] + net[`b${layer}`][i % width];
+    const change = mix(around, width, net[`p${layer}`], width);
+    for (let i = 0; i < state.length; i++) state[i] += change[i];
+  });
+  normalize(state, width);
+  const total = sounds.length + 1;
+  const out = mix(state, width, net.out, total, net.outb);
+  for (let start = 0; start < out.length; start += total) {
+    const row = out.subarray(start, start + total);
+    const most = Math.max(...row);
+    const sum = Math.log(row.reduce((all, value) => all + Math.exp(value - most), 0)) + most;
+    for (let i = 0; i < total; i++) row[i] -= sum;
+  }
+  return out;
+}
+
+/* Comparing with what was asked */
+
+// Romaji, as in hiragana.json, to the sounds that the network knows.
+export function soundsOf(romaji) {
+  const found = [];
+  for (const word of romaji.toLowerCase().replace(/tch/g, 'cch').replace(/wo/g, 'o').split(/[^a-z']+/)) {
+    for (let left = word; left;) {
+      const letter = left.match(/^(ky|gy|ny|hy|my|ry|by|py|sh|ch|ts|[kgszjtdnhfbpmryw]?)([aiueo])/);
+      if (/^([kstpcgdb])\1/.test(left)) { found.push('cl'); left = left.slice(1); }
+      else if (letter) { found.push(...letter.slice(1).filter(Boolean)); left = left.slice(letter[0].length); }
+      else { if (left[0] === 'n') found.push('N'); left = left.slice(1); }
+    }
+  }
+  for (let i = 1; i < found.length; i++) {
+    if (found[i - 1] === 'o' && found[i] === 'u') found[i] = 'o';
+    if (found[i - 1] === 'e' && found[i] === 'i') found[i] = 'e';
+  }
+  return found;
+}
+
+const add = (a, b) => { const most = Math.max(a, b); return most === -Infinity ? most : most + Math.log1p(Math.exp(Math.min(a, b) - most)); };
+
+// How likely it is that exactly these sounds were said, in this order (connectionist temporal classification).
+export function likelihood(heard, total, wanted) {
+  const path = [0, ...wanted.flatMap(sound => [sound, 0])];
+  let before = path.map((sound, i) => (i < 2 ? heard[sound] : -Infinity));
+  for (let start = total; start < heard.length; start += total) {
+    before = path.map((sound, i) => {
+      let sum = add(before[i], before[i - 1] ?? -Infinity);
+      if (sound && i > 2 && path[i - 2] !== sound) sum = add(sum, before[i - 2]);
+      return sum + heard[start + sound];
+    });
+  }
+  return add(before.at(-1), before.at(-2));
+}
+
+// How much less likely a single letter may be than the one it sounds most like. Consonants are short and hard to hear, so
+// between letters with the same vowel it takes more to say that it was wrong.
+const LETTER_MARGIN = 1.5;
+const SAME_VOWEL_MARGIN = 5;
+const WORST = -2;          // for a word or phrase: the least it may fit, per sound
+
+// What was said, compared with the letter that was asked: { isRight, heardAs }, where heardAs is another letter it sounded
+// like, or { isQuiet: true }. others are the letters, words or phrases it could be confused with.
+export function judge(ear, sound, letter, others) {
+  let peak = 0;
+  for (const value of sound) peak = Math.max(peak, Math.abs(value));
+  if (peak < TOO_QUIET || sound.length < RATE / 10) return { isQuiet: true };
+  const padded = new Float32Array(sound.length + 2 * QUIET);
+  padded.set(sound, QUIET);
+  const total = ear.sounds.length + 1;
+  const heard = hear(ear, picture(padded));
+  const wantedOf = ([, romaji]) => soundsOf(romaji).map(name => ear.sounds.indexOf(name) + 1);
+  const fits = one => likelihood(heard, total, wantedOf(one));
+  const own = fits(letter);
+  let best = own;
+  let closest = letter;
+  for (const other of others) {
+    const fit = fits(other);
+    if (fit > best) { best = fit; closest = other; }
+  }
+  const isSame = closest === letter || soundsOf(closest[1]).join() === soundsOf(letter[1]).join();
+  const margin = closest[1].at(-1) === letter[1].at(-1) ? SAME_VOWEL_MARGIN : LETTER_MARGIN;
+  if (letter.length < 3) return { isRight: isSame || own >= best - margin, heardAs: isSame ? undefined : closest };
+  let free = 0;
+  for (let start = 0; start < heard.length; start += total) free += Math.max(...heard.subarray(start, start + total));
+  return { isRight: isSame ? (own - free) / wantedOf(letter).length > 2 * WORST : (own - free) / wantedOf(letter).length > WORST, heardAs: isSame ? undefined : closest };
+}
+
+// The same for a recording from the microphone.
+export async function checkRecording(blob, letter, others) {
+  const [ear, bytes] = await Promise.all([network(), blob.arrayBuffer()]);
+  const decoded = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
+  const sound = new Float32Array(decoded.length);
+  for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
+    decoded.getChannelData(channel).forEach((value, i) => { sound[i] += value / decoded.numberOfChannels; });
+  }
+  return judge(ear, sound, letter, others);
+}

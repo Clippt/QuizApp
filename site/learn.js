@@ -4,6 +4,7 @@ import { lessonsIn, exercisesFor, assessmentFor, practiceFor, examFor } from './
 import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound } from './page.js';
 import { load, saveAnswer, saveLesson, savePractice, saveTest, saveExam, examsPassed, examKinds, rightAnswers, PASS, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
 import { toKana, isRight as isTypedRight } from './kana.js';
+import { checkRecording, warmUpCheck } from './pronounce.js';
 import { canRecord, startRecording, stopRecording } from './record.js';
 import { t, language } from './text.js';
 
@@ -406,44 +407,65 @@ function drawTyping() {
   field.focus({ preventScroll: true });
 }
 
-// Someone hears their own voice next to the example, and judges it themselves. Nothing is sent anywhere.
+// Someone says it, and pronounce.js checks it on their own device. Without a microphone, practice can still be done by ear.
 function drawSpeaking() {
   const { letter } = lesson.left[0];
   const mine = lesson;
+  const isExam = Boolean(lesson.exam);
+  const { group } = data.sets.find(set => set.letters.includes(letter));
   $('asked').className = '';
-  setPrompt(japanese('b', letter[0]), ...(lesson.exam ? [] : [el('strong', letter[1])]));
+  setPrompt(japanese('b', letter[0]), ...(isExam ? [] : [el('strong', letter[1])]));
   const tools = el('div', undefined, 'speaking');
   const note = el('p', t('speakHelp'));
+  note.role = 'status';
+  const example = listenButton(letter);
+  example.addEventListener('click', stopRecording);
+  example.hidden = isExam;
+  const byEar = el('div', undefined, 'verdicts');
+  const judge = isRight => () => { stopRecording(); answer(isRight); };
+  byEar.append(button(t('soundsAlike'), 'main', judge(true)), button(t('soundsDifferent'), '', judge(false)));
+  byEar.hidden = true;
+  const withoutCheck = key => {
+    note.textContent = t(isExam ? 'examNeedsMicrophone' : key);
+    record.hidden = !isExam && key === 'noMicrophone';
+    byEar.hidden = isExam;
+  };
+  const isOpen = () => lesson === mine && record.isConnected;
+  const check = async (url, blob) => {
+    delete record.dataset.on;
+    if (!isOpen()) return;
+    record.disabled = true;
+    record.textContent = t('checking');
+    let result;
+    try { result = await checkRecording(blob, letter, lettersIn(data, `all-${group}`)); } catch (error) { console.error(error); }
+    if (!isOpen()) return;
+    record.disabled = false;
+    record.textContent = t('recordAgain');
+    if (!result) { withoutCheck('checkFailed'); if (isExam) note.textContent = t('tooQuiet'); return; }
+    if (result.isQuiet) { note.textContent = t('tooQuiet'); return; }
+    answer(result.isRight);
+    if (isExam) return;
+    tools.hidden = true;
+    const heardAs = !result.isRight && result.heardAs;
+    if (heardAs) $('outcome').textContent = `${t('soundedLike', `${heardAs[0]} (${heardAs[1]})`)} ${t('comesBack')}`;
+    const playback = el('div', undefined, 'playback');
+    playback.append(el('span', t('yourVoice')), Object.assign(el('audio'), { src: url, controls: true }));
+    $('solution').append(playback);
+  };
   const record = button(t('record'), 'main record', async () => {
     if (record.dataset.on) { stopRecording(); return; }
     stopSound();
     record.disabled = true;
     try {
-      await startRecording(url => {
-        delete record.dataset.on;
-        record.textContent = t('recordAgain');
-        playback.hidden = false;
-        verdict.hidden = example.hidden = false;
-        playback.replaceChildren(el('span', t('yourVoice')), Object.assign(el('audio'), { src: url, controls: true }));
-      });
-      if (lesson !== mine || !record.isConnected) { stopRecording(); return; }
+      await startRecording(check);
+      if (!isOpen()) { stopRecording(); return; }
       record.dataset.on = 'yes';
       record.textContent = t('stopRecording');
-    } catch { note.textContent = t('noMicrophone'); record.hidden = true; verdict.hidden = example.hidden = false; }
+    } catch { withoutCheck('noMicrophone'); }
     record.disabled = false;
   });
-  record.hidden = !canRecord();
-  if (record.hidden) note.textContent = t('noMicrophone');
-  const playback = el('div', undefined, 'playback');
-  playback.hidden = true;
-  const example = listenButton(letter);
-  example.addEventListener('click', stopRecording);
-  const verdict = el('div', undefined, 'verdicts');
-  const judge = isRight => () => { stopRecording(); tools.querySelector('audio')?.pause(); answer(isRight); };
-  verdict.append(button(t('soundsAlike'), 'main', judge(true)), button(t('soundsDifferent'), '', judge(false)));
-  // An exam needs a recording first, where that's possible. Only then comes the example.
-  verdict.hidden = example.hidden = Boolean(lesson.exam) && !record.hidden;
-  tools.append(note, record, example, playback, el('p', t('judgeYourself')), verdict);
+  tools.append(note, record, example, byEar);
+  if (canRecord()) warmUpCheck(); else withoutCheck('noMicrophone');
   $('choices').replaceChildren(tools);
 }
 
