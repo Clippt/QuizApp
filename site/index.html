@@ -33,7 +33,7 @@
       <form id="joinForm" novalidate>
         <label for="joinCode">Room code</label>
         <div class="row">
-          <input id="joinCode" placeholder="5 letters" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200">
+          <input id="joinCode" placeholder="K7M4P" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="200">
           <button id="joinSubmit" class="main">Join room</button>
         </div>
         <p id="homeError" class="problem" role="alert"></p>
@@ -63,8 +63,9 @@
     <div class="lobbyTop">
       <h2 id="lobbyTitle"></h2>
       <div class="hostOnly">
-        <p class="codeLine">Room code <strong id="code"></strong> <button id="invite">Copy invite link</button></p>
+        <p id="codeLine" class="codeLine">Room code <strong id="code"></strong> <button id="invite">Copy invite link</button></p>
         <p id="roomStatus" role="status"></p>
+        <button id="retry" type="button" hidden>Try again</button>
       </div>
       <p id="guestSetup"></p>
     </div>

@@ -15,6 +15,9 @@ const store = {
   set(key, value) { try { localStorage.setItem('quiz-' + key, value); } catch { /* not saved */ } },
 };
 
+const SITE = 'https://clippt.github.io/QuizApp/';
+const embedded = window.self !== window.top; // the preview inside Claude, where connections are blocked
+
 const HOST = 'host'; // the host's player id; guests use their connection id
 
 let data;     // hiragana.json
@@ -42,7 +45,7 @@ const setsIn = group => [...data.sets.filter(s => s.group === group), { id: `all
 const allSets = () => [...setsIn('phrases'), ...setsIn('letters')];
 const points = number => number.toLocaleString('en');
 const nameOf = (list, id) => list.find(item => item.id === id)?.name;
-const invited = () => /^#join-([a-z]+)$/i.exec(location.hash)?.[1];
+const invited = () => /^#join-([a-z0-9]+)$/i.exec(location.hash)?.[1];
 
 function show(id) {
   if (id !== 'play') clearInterval(ticker);
@@ -122,8 +125,10 @@ function host() {
     broadcast: message => { room?.broadcast(message); receive(message); },
   });
   $('code').textContent = '…';
+  $('codeLine').hidden = false;
+  $('retry').hidden = true;
   $('invite').hidden = true;
-  $('roomStatus').textContent = 'Getting a room code. You can already start on your own.';
+  $('roomStatus').textContent = 'Connecting to get your room code…';
   game.add(HOST, myName);
   game.setup(chosenSetup());
   try {
@@ -152,8 +157,16 @@ function host() {
 
 function noRoom() {
   if (gameCode) return;
-  $('code').textContent = 'Solo';
-  $('roomStatus').textContent = "Couldn't open the room to other players. You can still play on your own.";
+  $('codeLine').hidden = true;
+  $('retry').hidden = embedded;
+  $('roomStatus').textContent = embedded
+    ? "This preview can't connect to other players, so there is no room code here. To play together, open "
+    : "The room couldn't connect, so there is no room code yet. Check your internet connection and try again, or start alone.";
+  if (embedded) {
+    const link = el('a', SITE);
+    link.href = SITE;
+    $('roomStatus').append(link);
+  }
 }
 
 function join(text) {
@@ -403,6 +416,7 @@ async function boot() {
   on('buzzer', 'click', host);
   on('joinForm', 'submit', event => { event.preventDefault(); join($('joinCode').value); });
   on('invite', 'click', copyInvite);
+  on('retry', 'click', host);
   on('setup', 'change', () => game.setup(chosenSetup()));
   on('start', 'click', () => game.start());
   on('next', 'click', () => (game.phase === 'question' ? game.reveal() : game.next()));
