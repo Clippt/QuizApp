@@ -192,6 +192,7 @@ export function openRoom({ onOpen, onMessage, onLeave, onError }) {
   };
 }
 
+// onClose gets the reason as a key in text.js.
 export function joinRoom(code, { onOpen, onMessage, onClose }) {
   warmUp();
   let host;
@@ -217,15 +218,15 @@ export function joinRoom(code, { onOpen, onMessage, onClose }) {
     if (from !== host) return;
     heard = Date.now();
     if (message.type === 'here') line.send('up', { type: 'alive' });
-    else if (message.type === 'closed') finish('The host closed the room.');
-    else if (message.type === 'gone') finish('You were away too long, so the room went on without you. Enter the code to join again.');
+    else if (message.type === 'closed') finish('closed');
+    else if (message.type === 'gone') finish('gone');
     else onMessage(message);
   });
 
-  const timeout = setTimeout(() => finish(`Room ${code} didn't answer. Check the code, and ask the host to keep the quiz open on their screen. If it still fails, both of you refresh the page and use a new code.`), HOST_WAIT);
+  const timeout = setTimeout(() => finish('noAnswer'), HOST_WAIT);
   const timer = setInterval(() => {
     if (!host) { line.send('up', { type: 'who' }); return; }
-    if (Date.now() - heard > GONE_AFTER) finish('The connection to the host was lost.');
+    if (Date.now() - heard > GONE_AFTER) finish('lost');
     else line.send('up', { type: 'alive' });
   }, BEAT);
   line.listen(() => { if (!host) line.send('up', { type: 'who' }); });

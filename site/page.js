@@ -1,0 +1,107 @@
+// What the screens share: finding and making elements, storage, topics, and the cards with their sound.
+import { lettersIn } from './game.js';
+import { t, language } from './text.js';
+
+export const $ = id => document.getElementById(id);
+export const el = (tag, text, className) => {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
+
+// Storage can be blocked (private windows, embedded pages), so the game never depends on it.
+export const store = {
+  get(key) { try { return localStorage.getItem('quiz-' + key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem('quiz-' + key, value); } catch { /* not saved */ } },
+};
+
+export const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
+export const nameOf = (list, id) => list.find(item => item.id === id)?.name;
+
+const groups = {
+  words: { all: 'allWords', amount: 'amountWords' },
+  phrases: { all: 'allPhrases', amount: 'amountPhrases' },
+  letters: { all: 'allLetters', amount: 'amountLetters' },
+};
+
+export const setsIn = (data, group) => [
+  ...data.sets.filter(s => s.group === group).map(({ id, name }) => ({ id, name: name[language] })),
+  { id: `all-${group}`, name: t(groups[group].all) },
+];
+export const allSets = data => Object.keys(groups).flatMap(group => setsIn(data, group));
+export function amountIn(data, set) {
+  const group = data.sets.find(s => s.id === set)?.group ?? set.slice('all-'.length);
+  return t(groups[group].amount, lettersIn(data, set).length);
+}
+
+// Shows one screen. onLeave is called when another one takes its place.
+let leaving;
+export function show(id, onLeave) {
+  if (!$(id).hidden) return;
+  stopSound();
+  leaving?.();
+  leaving = onLeave;
+  for (const section of document.querySelectorAll('main > section')) section.hidden = section.id !== id;
+  scrollTo(0, 0);
+}
+
+export function choices(group, list, checked) {
+  return list.map(({ id, name, note }) => {
+    const label = el('label');
+    const input = el('input');
+    Object.assign(input, { type: 'radio', name: group, value: id, id: `${group}-${id}`, checked: id === checked });
+    const face = el('span', name);
+    if (note !== undefined) face.append(el('small', note));
+    label.append(input, face);
+    return label;
+  });
+}
+
+// What to remember about a letter or phrase: how it's written, how it's read, and what it means.
+// The meaning in the player's language comes first.
+export function card([kana, romaji, indonesian, english]) {
+  const written = el('b', kana);
+  written.lang = 'ja';
+  const parts = [written, el('span', romaji)];
+  if (indonesian) {
+    const meanings = [['id', indonesian], ['en', english]].sort(([a]) => (a === language ? -1 : 1));
+    parts.push(...meanings.map(([lang, text], i) => {
+      const meaning = el(i ? 'em' : 'strong', text);
+      meaning.lang = lang;
+      return meaning;
+    }));
+  }
+  return parts;
+}
+
+let sound; // the answer being read aloud
+export const stopSound = () => sound?.pause();
+
+// The same rule as file_name in scripts/make-audio.py.
+const soundOf = romaji => `audio/${romaji.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3${new URL(import.meta.url).search}`; // with the version, so a changed sound isn't taken from the browser's cache
+
+// A button that reads the right answer aloud, as often as the player likes.
+// A small one shows only the icon, and loads its sound when it's needed, for long lists.
+export function listenButton([, romaji], small) {
+  const mine = new Audio();
+  mine.preload = small ? 'none' : 'auto';
+  mine.src = soundOf(romaji);
+  if (!small) sound = mine;
+  const button = el('button', undefined, 'listen');
+  button.type = 'button';
+  const label = el('span', t('listen'), small ? 'sr' : '');
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  button.append(label);
+  mine.onplaying = () => { label.textContent = t('playing'); };
+  mine.onended = mine.onpause = () => { label.textContent = t('listen'); };
+  button.addEventListener('click', async () => {
+    if (sound !== mine) stopSound();
+    sound = mine;
+    mine.currentTime = 0;
+    try { await mine.play(); } catch (error) {
+      if (error.name !== 'AbortError') label.textContent = t('noSound');
+    }
+  });
+  return button;
+}

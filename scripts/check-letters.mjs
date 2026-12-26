@@ -5,7 +5,9 @@ const data = JSON.parse(readFileSync(new URL('../site/hiragana.json', import.met
 const problems = [];
 const isText = value => typeof value === 'string' && value.trim() !== '';
 
-if (!isText(data.title)) problems.push('"title" is missing');
+const inBoth = value => isText(value?.id) && isText(value?.en);
+
+if (!inBoth(data.title)) problems.push('"title" must have an "id" (Indonesian) and an "en" (English) text');
 for (const key of ['questionsPerRound', 'secondsPerQuestion', 'secondsBetweenQuestions']) {
   if (!Number.isInteger(data[key]) || data[key] < 1) problems.push(`"${key}" must be a whole number above 0`);
 }
@@ -27,10 +29,10 @@ for (const { id, name, group, letters } of data.sets ?? []) {
   if (!/^[a-z0-9]+$/.test(id ?? '')) problems.push(`set id "${id}" must be lowercase letters and digits`);
   if (ids.has(id)) problems.push(`set id "${id}" is already used`);
   ids.add(id);
-  if (!['phrases', 'letters'].includes(group)) problems.push(`set "${id}" needs "group": "phrases" or "letters"`);
-  if (!isText(name)) problems.push(`set "${id}" has no name`);
+  if (!['words', 'phrases', 'letters'].includes(group)) problems.push(`set "${id}" needs "group": "words", "phrases" or "letters"`);
+  if (!inBoth(name)) problems.push(`the name of set "${id}" must have an "id" (Indonesian) and an "en" (English) text`);
   for (const letter of letters ?? []) {
-    if (!Array.isArray(letter) || letter.length !== (group === 'phrases' ? 4 : 2) || !letter.every(isText)) {
+    if (!Array.isArray(letter) || letter.length !== (group === 'letters' ? 2 : 4) || !letter.every(isText)) {
       problems.push(`${id}: ${JSON.stringify(letter)} must look like ["あ", "a"], or ["ありがとう", "arigatou", "Terima kasih", "Thank you"] for a phrase`);
       continue;
     }

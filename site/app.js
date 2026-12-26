@@ -1,19 +1,8 @@
-import { Game, lettersIn } from './game.js';
+import { Game } from './game.js';
 import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
-
-const $ = id => document.getElementById(id);
-const el = (tag, text, className) => {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-};
-
-// Storage can be blocked (private windows, embedded pages), so the game never depends on it.
-const store = {
-  get(key) { try { return localStorage.getItem('quiz-' + key); } catch { return null; } },
-  set(key, value) { try { localStorage.setItem('quiz-' + key, value); } catch { /* not saved */ } },
-};
+import { $, el, store, chosen, nameOf, setsIn, allSets, amountIn, show, choices, card, listenButton, stopSound } from './page.js';
+import { setUpLearning, openTopic } from './learn.js';
+import { t, fillPage, language, languages, saveLanguage } from './text.js';
 
 const VERSION = 'dev'; // filled in when the site is published
 const CHECK_UPDATE_EVERY = 30000;
@@ -30,29 +19,17 @@ let current;  // the question on screen
 let lamps = [];
 let missed = []; // letters I got wrong this round
 let ticker;
-let sound; // the answer being read aloud
 
 const hosting = () => Boolean(game);
-const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
 const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), count: Number(chosen('count')), seconds: Number(chosen('seconds')), pause: Number(chosen('pause')) });
 const bestKey = ({ set, direction, count }) => `points-${set}-${direction}-${count}`;
 
 const directions = [
-  { id: 'read', name: 'Hiragana to romaji' },
-  { id: 'write', name: 'Romaji to hiragana' },
-  { id: 'both', name: 'Both ways' },
+  { id: 'read', name: t('read') },
+  { id: 'write', name: t('write') },
+  { id: 'both', name: t('both') },
 ];
-const setsIn = group => [...data.sets.filter(s => s.group === group), { id: `all-${group}`, name: `All ${group}` }];
-const allSets = () => [...setsIn('phrases'), ...setsIn('letters')];
-const points = number => number.toLocaleString('en');
-const nameOf = (list, id) => list.find(item => item.id === id)?.name;
-
-function show(id) {
-  if (id !== 'play') { clearInterval(ticker); sound?.pause(); }
-  if (!$(id).hidden) return;
-  for (const section of document.querySelectorAll('main > section')) section.hidden = section.id !== id;
-  scrollTo(0, 0);
-}
+const points = number => number.toLocaleString(language);
 
 function podium(name, note) {
   const svg = $('podium').content.firstElementChild.cloneNode(true);
@@ -83,13 +60,13 @@ function showName() {
 }
 
 function drawMyPlate() {
-  setPlate($('myPodium').firstElementChild, $('playerName').value.trim() || 'Your name');
+  setPlate($('myPodium').firstElementChild, $('playerName').value.trim() || t('yourName'));
 }
 
 function submitName(event) {
   event.preventDefault();
   const name = $('playerName').value.trim();
-  $('nameError').textContent = name ? '' : 'Enter a name so others know who you are.';
+  $('nameError').textContent = name ? '' : t('nameMissing');
   if (!name) { $('playerName').focus(); return; }
   myName = name;
   store.set('name', name);
@@ -100,7 +77,7 @@ function submitName(event) {
 
 function showHome(message = '') {
   leave();
-  $('player').textContent = `Playing as ${myName}`;
+  $('player').textContent = t('playingAs', myName);
   $('homeError').textContent = message;
   show('home');
 }
@@ -116,17 +93,45 @@ function leave() {
   setJoining(false);
 }
 
+// Quiz or learning: the same page, with another job for the big button.
+function drawMode() {
+  const learning = chosen('mode') === 'learn';
+  store.set('mode', chosen('mode'));
+  $('modeLead').textContent = t(learning ? 'learnLead' : 'quizLead');
+  $('joinForm').hidden = learning;
+  $('topics').hidden = !learning;
+  const label = learning ? 'startLearning' : 'createRoom';
+  $('buzzer').ariaLabel = t(label);
+  $('buzzer1').textContent = t(`${label}1`);
+  $('buzzer2').textContent = t(`${label}2`);
+}
+
+// The page starts again in the other language, and keeps what was typed.
+function changeLanguage(choice) {
+  if (choice === language || !saveLanguage(choice)) return;
+  keepTyped();
+  location.reload();
+}
+
+function keepTyped() {
+  try {
+    sessionStorage.setItem('quiz-code', $('joinCode').value);
+    sessionStorage.setItem('quiz-typed-name', $('name').hidden ? '' : $('playerName').value);
+  } catch { /* typed text is lost */ }
+}
+
 // While looking for a room, nothing else on the front screen can be started.
 function setJoining(joining) {
-  $('joinSubmit').textContent = joining ? 'Joining…' : 'Join room';
+  $('joinSubmit').textContent = t(joining ? 'joining' : 'joinRoom');
   for (const id of ['joinSubmit', 'joinCode', 'buzzer', 'rename']) $(id).disabled = joining;
+  for (const node of document.querySelectorAll('#modes input, #home .languages button')) node.disabled = joining;
 }
 
 // Joining never opens a room: only Create room makes someone the host.
 function enterCode() {
   const code = cleanCode($('joinCode').value);
   if (code.length !== CODE_LENGTH) {
-    showHome(`A room code has ${CODE_LENGTH} letters and numbers.`);
+    showHome(t('codeWrong', CODE_LENGTH));
     $('joinCode').focus();
     return;
   }
@@ -135,7 +140,7 @@ function enterCode() {
   join(code);
   const joining = room;
   setTimeout(() => {
-    if (room === joining && !$('home').hidden) $('homeError').textContent = `Still looking for room ${code}. The host needs to keep the quiz open on their screen.`;
+    if (room === joining && !$('home').hidden) $('homeError').textContent = t('stillLooking', code);
   }, 5000);
 }
 
@@ -144,12 +149,12 @@ function host() {
   startHosting();
   $('code').textContent = '…';
   $('copy').disabled = true;
-  $('roomStatus').textContent = 'Connecting to get your room code…';
+  $('roomStatus').textContent = t('connecting');
   const failed = () => {
     if (gameCode) return;
     $('codeLine').hidden = true;
     $('retry').hidden = false;
-    $('roomStatus').textContent = "The room couldn't connect, so there is no room code yet. Check your internet connection and try again, or start alone.";
+    $('roomStatus').textContent = t('noConnection');
   };
   try {
     room = openRoom({
@@ -160,7 +165,7 @@ function host() {
         $('copy').disabled = false;
         $('codeLine').hidden = false;
         $('retry').hidden = true;
-        $('roomStatus').textContent = 'Friends enter this code on the front page to join. Keep this page open while you play.';
+        $('roomStatus').textContent = t('shareCode');
       },
       onMessage(id, message) {
         if (message.type === 'hello') {
@@ -194,24 +199,24 @@ function startHosting() {
 async function copyCode() {
   try {
     await navigator.clipboard.writeText(gameCode);
-    $('copy').textContent = 'Copied!';
+    $('copy').textContent = t('copied');
   } catch { // the browser doesn't allow it: select the code, so it can be copied by hand
     getSelection().selectAllChildren($('code'));
-    $('copy').textContent = 'Press Ctrl+C';
+    $('copy').textContent = t('copyByHand');
   }
-  setTimeout(() => { $('copy').textContent = 'Copy code'; }, 2500);
+  setTimeout(() => { $('copy').textContent = t('copyCode'); }, 2500);
 }
 
 function join(code) {
   leaveRoom();
-  const fail = reason => { room = undefined; showHome(reason); };
+  const fail = reason => { room = undefined; showHome(t(reason, code)); };
   try {
     room = joinRoom(code, {
       onOpen: () => room.send({ type: 'hello', name: myName }),
       onMessage: message => (message.type === 'refused' ? fail(message.reason, room.close()) : receive(message)),
       onClose: fail,
     });
-  } catch { fail("This browser can't connect to other players."); }
+  } catch { fail('cantConnect'); }
 }
 
 /* Messages from the host, which the host's own page receives too */
@@ -231,32 +236,32 @@ function showLobby({ players, set, direction, count, seconds, pause }) {
   for (const node of document.querySelectorAll('.hostOnly')) node.hidden = !hosting();
   $('guestSetup').hidden = hosting();
   $('summary').replaceChildren(...[
-    ['Topic', nameOf(allSets(), set)],
-    ['Direction', nameOf(directions, direction)],
-    ['Questions', count],
-    ['Time per question', seconds ? `${seconds} seconds` : 'No timer'],
-    ['Pause between questions', pause ? `${pause} seconds` : 'Until the host goes on'],
+    [t('topic'), nameOf(allSets(data), set)],
+    [t('direction'), nameOf(directions, direction)],
+    [t('questions'), count],
+    [t('time'), seconds ? t('seconds', seconds) : t('noTimer')],
+    [t('pause'), pause ? t('seconds', pause) : t('untilHost')],
   ].map(([term, value]) => {
     const item = el('div');
     item.append(el('dt', term), el('dd', value));
     return item;
   }));
-  $('lobbyTitle').textContent = hosting() ? 'Your room' : "You're in";
-  $('lobbyCount').textContent = players.length === 1 ? '1 player' : `${players.length} players`;
-  drawPodiums($('lobbyPodiums'), players, player => (player.id === HOST ? 'Host' : player.ready ? 'Ready' : 'Not ready'));
+  $('lobbyTitle').textContent = t(hosting() ? 'yourRoom' : 'youreIn');
+  $('lobbyCount').textContent = players.length === 1 ? t('player') : t('players', players.length);
+  drawPodiums($('lobbyPodiums'), players, player => t(player.id === HOST ? 'host' : player.ready ? 'ready' : 'notReady'));
   for (const input of document.querySelectorAll('[name=set]')) {
     const best = store.get(bestKey({ set: input.value, direction, count }));
-    input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} ${input.dataset.group}${best === null ? '' : `, best ${points(Number(best))}`}`;
+    input.parentNode.querySelector('small').textContent = amountIn(data, input.value) + (best === null ? '' : t('best', points(Number(best))));
   }
   const ready = players.find(p => p.id === myId)?.ready;
   $('ready').hidden = hosting();
-  $('ready').textContent = ready ? "I'm not ready" : "I'm ready";
+  $('ready').textContent = t(ready ? 'imNotReady' : 'imReady');
   $('ready').classList.toggle('main', !ready);
   $('ready').onclick = () => room.send({ type: 'ready', ready: !ready });
   const others = players.filter(p => !p.ready).map(p => p.name);
-  $('start').textContent = players.length === 1 ? 'Start alone' : 'Start game';
+  $('start').textContent = t(players.length === 1 ? 'startAlone' : 'startGame');
   $('start').disabled = others.length > 0;
-  $('notReady').textContent = others.length ? `Waiting until ready: ${others.join(', ')}` : players.length > 1 ? 'Everyone is ready.' : '';
+  $('notReady').textContent = others.length ? t('waitingReady', others.join(', ')) : players.length > 1 ? t('everyoneReady') : '';
   show('lobby');
 }
 
@@ -270,13 +275,13 @@ function drawLamps(total) {
 
 function drawBoard(players, waiting) {
   const me = players.find(p => p.id === myId);
-  $('score').textContent = `Score ${points(me?.score ?? 0)}`;
+  $('score').textContent = t('score', points(me?.score ?? 0));
   $('gained').textContent = me?.gained && !waiting ? `+${me.gained}` : '';
   $('board').hidden = players.length < 2;
   $('boardRows').replaceChildren(...players.map((player, i) => {
     const row = el('tr', undefined, player.id === myId ? 'me' : '');
     const [state, kind] = waiting
-      ? (waiting.includes(player.id) ? ['Thinking', ''] : ['Answered', 'answered'])
+      ? (waiting.includes(player.id) ? [t('thinking'), ''] : [t('answered'), 'answered'])
       : [`+${player.gained}`, player.gained ? 'won' : ''];
     const status = el('td');
     status.append(el('span', state, `state ${kind}`));
@@ -290,12 +295,12 @@ function drawBoard(players, waiting) {
 function showQuestion(message) {
   if (message.index === 0) { lamps = []; missed = []; }
   current = { ...message, pick: null };
-  $('count').textContent = `Question ${message.index + 1} of ${message.total}`;
-  $('ask').textContent = message.toRomaji ? 'How do you read this?' : 'Which hiragana is this?';
+  $('count').textContent = t('question', message.index + 1, message.total);
+  $('ask').textContent = t(message.toRomaji ? 'askReading' : 'askHiragana');
   $('prompt').textContent = message.prompt;
   $('play').classList.toggle('phrase', message.phrase);
   $('meaning').hidden = true;
-  sound?.pause();
+  stopSound();
   $('prompt').lang = message.toRomaji ? 'ja' : 'en';
   $('options').lang = message.toRomaji ? 'en' : 'ja';
   $('verdict').textContent = '';
@@ -309,7 +314,7 @@ function showQuestion(message) {
   }));
   drawLamps(message.total);
   drawBoard(message.players, message.players.map(p => p.id));
-  show('play');
+  show('play', () => clearInterval(ticker));
   $('question').focus({ preventScroll: true });
   startClock(message.seconds);
 }
@@ -336,13 +341,13 @@ function startClock(seconds) {
 function startPause(seconds, last) {
   $('pause').hidden = !seconds && hosting();
   if (!seconds) {
-    $('pause').textContent = 'Waiting for the host to go on.';
+    $('pause').textContent = t('hostGoesOn');
     return;
   }
   const ends = Date.now() + seconds * 1000;
   const tick = () => {
     const left = Math.max(1, Math.ceil((ends - Date.now()) / 1000));
-    $('pause').replaceChildren(last ? 'Scores in ' : 'Next question in ', el('strong', left));
+    $('pause').replaceChildren(t(last ? 'scoresIn' : 'nextIn'), el('strong', left));
   };
   tick();
   ticker = setInterval(tick, 200);
@@ -356,50 +361,13 @@ function pick(option, button) {
   else room.send({ type: 'pick', index: current.index, option });
 }
 
-// What to remember about a letter or phrase: how it's written, how it's read, and what it means.
-function card([kana, romaji, indonesian, english]) {
-  const written = el('b', kana);
-  written.lang = 'ja';
-  const parts = [written, el('span', romaji)];
-  if (indonesian) {
-    const meaning = el('strong', indonesian);
-    meaning.lang = 'id';
-    parts.push(meaning, el('em', english));
-  }
-  return parts;
-}
-
-// The same rule as file_name in scripts/make-audio.py.
-const soundOf = romaji => `audio/${romaji.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3?v=${VERSION}`; // the version, so a changed sound isn't taken from the browser's cache
-
-// A button that reads the right answer aloud, as often as the player likes.
-function listenButton([, romaji]) {
-  sound = new Audio(soundOf(romaji));
-  const mine = sound;
-  mine.preload = 'auto';
-  const button = el('button', undefined, 'listen');
-  button.type = 'button';
-  const label = el('span', 'Listen');
-  button.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  button.append(label);
-  mine.onplaying = () => { label.textContent = 'Playing…'; };
-  mine.onended = mine.onpause = () => { label.textContent = 'Listen'; };
-  button.addEventListener('click', async () => {
-    mine.currentTime = 0;
-    try { await mine.play(); } catch (error) {
-      if (error.name !== 'AbortError') label.textContent = "Couldn't play the sound. Try again";
-    }
-  });
-  return button;
-}
-
 function showWaiting({ waiting }) {
   drawBoard(current.players, waiting);
   if (waiting.includes(myId)) return;
-  $('verdict').textContent = waiting.length === 1 ? 'Waiting for 1 more player.' : `Waiting for ${waiting.length} more players.`;
+  $('verdict').textContent = waiting.length === 1 ? t('waitingOne') : t('waitingMore', waiting.length);
   // Without a timer, the game waits until everyone has answered.
   if (hosting() && current.seconds) {
-    $('next').textContent = 'Show the answer';
+    $('next').textContent = t('showAnswer');
     $('next').hidden = false;
   }
 }
@@ -416,11 +384,11 @@ function showAnswer({ answer, letter, picks, players, last, pause }) {
     if (option === answer) button.classList.add('right');
     else if (option === mine) button.classList.add('wrong');
     const others = players.filter(p => p.id !== myId && picks[p.id] === option).map(p => p.name);
-    const names = option === mine ? ['You', ...others] : others;
-    const label = players.length > 1 ? names.join(', ') : option === answer ? 'Correct' : option === mine ? 'Your pick' : '';
+    const names = option === mine ? [t('you'), ...others] : others;
+    const label = players.length > 1 ? names.join(', ') : option === answer ? t('correct') : option === mine ? t('yourPick') : '';
     if (label) button.append(el('em', label));
   });
-  const opening = mine === answer ? 'Correct!' : mine === undefined ? "Time's up." : 'Not this time.';
+  const opening = t(mine === answer ? 'right' : mine === undefined ? 'timeUp' : 'wrong');
   $('verdict').textContent = opening;
   $('meaning').hidden = false;
   $('meaning').replaceChildren(...card(letter), listenButton(letter));
@@ -430,7 +398,7 @@ function showAnswer({ answer, letter, picks, players, last, pause }) {
   // The host goes on by hand only when the pause is set to manual.
   $('next').hidden = Boolean(pause) || !hosting();
   if (!pause && hosting()) {
-    $('next').textContent = last ? 'See the scores' : 'Next question';
+    $('next').textContent = t(last ? 'seeScores' : 'nextQuestion');
     $('next').focus({ preventScroll: true });
   }
   $('feedback').scrollIntoView({ block: 'nearest' });
@@ -440,12 +408,12 @@ function showResult({ players, total }) {
   const place = players.findIndex(p => p.id === myId);
   const { score, correct } = players[place];
   if (players.length === 1) {
-    $('result').textContent = `You scored ${points(score)}`;
-    $('remark').textContent = `${correct} of ${total} correct.${correct === total ? ' A perfect stage!' : ''}`;
+    $('result').textContent = t('youScored', points(score));
+    $('remark').textContent = t('correctOf', correct, total) + (correct === total ? t('perfect') : '');
   } else {
-    $('result').textContent = place === 0 ? 'You win!' : `${players[0].name} wins`;
-    $('remark').textContent = `You scored ${points(score)}, with ${correct} of ${total} correct.`
-      + (players[0].score === players[1].score ? ' The tie at the top went to the quicker player.' : '');
+    $('result').textContent = place === 0 ? t('youWin') : t('wins', players[0].name);
+    $('remark').textContent = t('youScoredOf', points(score), correct, total)
+      + (players[0].score === players[1].score ? t('tie') : '');
   }
   if (hosting()) {
     const key = bestKey(game);
@@ -466,18 +434,6 @@ function showResult({ players, total }) {
   $('result').focus({ preventScroll: true });
 }
 
-function choices(group, list, checked) {
-  return list.map(({ id, name }) => {
-    const label = el('label');
-    const input = el('input');
-    Object.assign(input, { type: 'radio', name: group, value: id, id: `${group}-${id}`, checked: id === checked });
-    const face = el('span', name);
-    if (group === 'set') face.append(el('small'));
-    label.append(input, face);
-    return label;
-  });
-}
-
 // Reloads the page when a newer version is online, but never during a game or while someone is typing.
 async function checkForUpdate() {
   if (VERSION === 'dev' || document.hidden) return;
@@ -488,22 +444,24 @@ async function checkForUpdate() {
     latest = (await response.text()).trim();
   } catch { return; } // offline: try again next time
   const typing = document.activeElement?.matches('input') && document.activeElement.value;
-  if (!latest || latest === VERSION || room || game || typing) return;
+  if (!latest || latest === VERSION || room || game || typing || !$('topic').hidden || !$('lesson').hidden) return;
   try {
     // Once per version, in case the browser is still given the old page.
     if (sessionStorage.getItem('quiz-updated-to') === latest) return;
     sessionStorage.setItem('quiz-updated-to', latest);
-    sessionStorage.setItem('quiz-code', $('joinCode').value); // an entered code survives the reload
   } catch { return; }
+  keepTyped();
   location.reload();
 }
 
 async function boot() {
+  fillPage();
   const response = await fetch('hiragana.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error(`hiragana.json returned ${response.status}`);
   data = await response.json();
-  for (const heading of document.querySelectorAll('.title')) heading.textContent = data.title;
-  $('myPodium').append(podium('Your name'));
+  document.title = data.title[language];
+  for (const heading of document.querySelectorAll('.title')) heading.textContent = data.title[language];
+  $('myPodium').append(podium(t('yourName')));
   myName = store.get('name') ?? '';
   try {
     $('joinCode').value = sessionStorage.getItem('quiz-code') ?? '';
@@ -511,19 +469,41 @@ async function boot() {
   } catch { /* no storage: start empty */ }
 
   $('directions').append(...choices('direction', directions, directions[0].id));
-  $('phraseSets').append(...choices('set', setsIn('phrases'), data.sets[0].id));
-  $('letterSets').append(...choices('set', setsIn('letters')));
-  for (const input of document.querySelectorAll('#letterSets input')) input.dataset.group = 'letters';
-  for (const input of document.querySelectorAll('#phraseSets input')) input.dataset.group = 'phrases';
+  const topics = group => setsIn(data, group).map(set => ({ ...set, note: amountIn(data, set.id) }));
+  $('wordSets').append(...choices('set', topics('words')));
+  $('phraseSets').append(...choices('set', topics('phrases'), data.sets[0].id));
+  $('letterSets').append(...choices('set', topics('letters')));
   $('counts').append(...choices('count', data.questionCounts.map(n => ({ id: n, name: n })), data.questionsPerRound));
-  $('times').append(...choices('seconds', data.timeChoices.map(n => ({ id: n, name: n ? `${n} sec` : 'No timer' })), data.secondsPerQuestion));
-  $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: n ? `${n} sec` : 'Manual' })), data.secondsBetweenQuestions));
+  $('times').append(...choices('seconds', data.timeChoices.map(n => ({ id: n, name: n ? t('sec', n) : t('noTimer') })), data.secondsPerQuestion));
+  $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: n ? t('sec', n) : t('manual') })), data.secondsBetweenQuestions));
+
+  $('modes').append(...choices('mode', [{ id: 'quiz', name: t('modeQuiz') }, { id: 'learn', name: t('modeLearn') }], store.get('mode') === 'learn' ? 'learn' : 'quiz'));
+  $('learnWords').append(...choices('topic', topics('words'), topics('words')[0].id));
+  $('learnPhrases').append(...choices('topic', topics('phrases')));
+  $('learnLetters').append(...choices('topic', topics('letters')));
+  setUpLearning(data, {
+    onBack: () => showHome(),
+    onQuiz: topic => { $(`set-${topic}`).checked = true; host(); },
+  });
+  drawMode();
+  for (const bar of document.querySelectorAll('.languages')) {
+    bar.ariaLabel = t('language');
+    bar.append(...Object.entries(languages).map(([id, name]) => {
+      const button = el('button', name);
+      button.type = 'button';
+      button.lang = id;
+      button.ariaPressed = String(id === language);
+      button.addEventListener('click', () => changeLanguage(id));
+      return button;
+    }));
+  }
 
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('nameForm', 'submit', submitName);
   on('playerName', 'input', drawMyPlate);
   on('rename', 'click', showName);
-  on('buzzer', 'click', () => host());
+  on('modes', 'change', drawMode);
+  on('buzzer', 'click', () => (chosen('mode') === 'learn' ? openTopic(chosen('topic')) : host()));
   on('joinForm', 'submit', event => { event.preventDefault(); enterCode(); });
   on('joinCode', 'input', () => { $('joinCode').value = cleanCode($('joinCode').value).slice(0, CODE_LENGTH); });
   on('retry', 'click', () => host());
@@ -542,11 +522,18 @@ async function boot() {
   warmUp();
   setInterval(checkForUpdate, CHECK_UPDATE_EVERY);
   document.addEventListener('visibilitychange', checkForUpdate);
-  if (myName) showHome(); else showName();
+  let typedName = '';
+  try {
+    typedName = sessionStorage.getItem('quiz-typed-name') ?? '';
+    sessionStorage.removeItem('quiz-typed-name');
+  } catch { /* no storage: nothing was kept */ }
+  if (myName && !typedName) { showHome(); return; }
+  showName();
+  if (typedName) { $('playerName').value = typedName; drawMyPlate(); }
 }
 
 boot().catch(error => {
   console.error(error);
   $('error').hidden = false;
-  $('error').textContent = 'The letters could not be loaded. Check your connection and reload the page.';
+  $('error').textContent = t('loadFailed');
 });

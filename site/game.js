@@ -70,10 +70,10 @@ export class Game {
     this.pause = data.secondsBetweenQuestions; // 0 is until the host goes on
   }
 
-  // Returns a reason if the player can't come in. The host is always ready; the others say so themselves.
+  // Returns a reason if the player can't come in, as a key in text.js. The host is always ready; the others say so themselves.
   add(id, rawName, isHost = false) {
-    if (this.phase === 'question' || this.phase === 'reveal') return 'The game in that room has already started. Try again when the round is over.';
-    if (this.players.length >= MAX_PLAYERS) return `That room is full (${MAX_PLAYERS} players).`;
+    if (this.phase === 'question' || this.phase === 'reveal') return 'started';
+    if (this.players.length >= MAX_PLAYERS) return 'full';
     const base = String(rawName ?? '').trim().slice(0, 16) || 'Player';
     let name = base;
     for (let n = 2; this.players.some(p => p.name === name); n++) name = `${base} ${n}`;

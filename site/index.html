@@ -12,34 +12,42 @@
 <body>
 <main>
   <section id="name" class="split" hidden>
+    <div class="languages" role="group"></div>
     <div>
       <h1 class="title">Hiragana quiz</h1>
-      <p class="lead">Put your name on a podium to play.</p>
+      <p class="lead" data-text="nameLead"></p>
       <form id="nameForm" novalidate>
-        <label for="playerName">Your name</label>
+        <label for="playerName" data-text="yourName"></label>
         <input id="playerName" name="nickname" autocomplete="nickname" maxlength="16">
         <p id="nameError" class="problem" role="alert"></p>
-        <button id="nameSubmit" class="main">Continue</button>
+        <button id="nameSubmit" class="main" data-text="continue"></button>
       </form>
     </div>
     <div id="myPodium"></div>
   </section>
 
   <section id="home" class="split" hidden>
+    <div class="languages" role="group"></div>
     <div>
-      <p id="who"><span id="player"></span> <button id="rename" class="plain">Change name</button></p>
+      <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button></p>
       <h1 class="title">Hiragana quiz</h1>
-      <p class="lead">One player creates a room. Everyone else enters its code to join.</p>
+      <fieldset id="modes"><legend class="sr" data-text="mode"></legend></fieldset>
+      <p id="modeLead" class="lead"></p>
       <form id="joinForm" novalidate>
-        <label for="joinCode">Room code</label>
+        <label for="joinCode" data-text="roomCode"></label>
         <div class="row">
           <input id="joinCode" placeholder="K7M4P" autocomplete="off" autocapitalize="characters" spellcheck="false">
-          <button id="joinSubmit" class="main">Join room</button>
+          <button id="joinSubmit" class="main" data-text="joinRoom"></button>
         </div>
         <p id="homeError" class="problem" role="alert"></p>
       </form>
+      <div id="topics">
+        <fieldset id="learnWords"><legend data-text="wordSets"></legend></fieldset>
+        <fieldset id="learnPhrases"><legend data-text="phraseSets"></legend></fieldset>
+        <fieldset id="learnLetters"><legend data-text="letterSets"></legend></fieldset>
+      </div>
     </div>
-    <button id="buzzer" aria-label="Create a room">
+    <button id="buzzer">
       <svg viewBox="0 0 400 340" aria-hidden="true">
         <ellipse cx="212" cy="300" rx="180" ry="34" fill="#d99a00"/>
         <path d="M30 222v44c0 38 76 66 170 66s170-28 170-66v-44z" fill="#1f1235"/>
@@ -49,7 +57,7 @@
           <path d="M74 206C74 96 128 40 200 40s126 56 126 166c0 28-56 50-126 50S74 234 74 206z" fill="#e3262e"/>
           <path d="M248 50c50 24 78 78 78 156 0 28-56 50-126 50 66-18 92-110 48-206z" fill="#b3131f"/>
           <path d="M118 112c10-20 24-34 46-42" fill="none" stroke="#ff9a8f" stroke-width="14" stroke-linecap="round"/>
-          <text text-anchor="middle" fill="#fff"><tspan x="198" y="156">Create</tspan><tspan x="198" y="204">room</tspan></text>
+          <text text-anchor="middle" fill="#fff"><tspan id="buzzer1" x="198" y="156"></tspan><tspan id="buzzer2" x="198" y="204"></tspan></text>
         </g>
       </svg>
     </button>
@@ -57,33 +65,34 @@
 
   <section id="lobby" hidden>
     <header>
-      <button class="plain leave">Leave</button>
+      <button class="plain leave" data-text="leave"></button>
       <p id="lobbyCount" role="status"></p>
     </header>
     <div class="lobbyTop">
       <h2 id="lobbyTitle"></h2>
       <div class="hostOnly">
-        <p id="codeLine" class="codeLine">Room code <strong id="code"></strong> <button id="copy" type="button">Copy code</button></p>
+        <p id="codeLine" class="codeLine"><span data-text="roomCode"></span> <strong id="code"></strong> <button id="copy" type="button" data-text="copyCode"></button></p>
         <p id="roomStatus" role="status"></p>
-        <button id="retry" type="button" hidden>Try again</button>
+        <button id="retry" type="button" hidden data-text="tryAgain"></button>
       </div>
       <div id="guestSetup">
-        <p>The host starts the game once everyone is ready.</p>
-        <h3>Game settings</h3>
+        <p data-text="hostStarts"></p>
+        <h3 data-text="gameSettings"></h3>
         <dl id="summary"></dl>
       </div>
     </div>
     <ul id="lobbyPodiums" class="podiums"></ul>
     <button id="ready" type="button" hidden></button>
     <form id="setup" class="hostOnly">
-      <fieldset id="directions"><legend>Direction</legend></fieldset>
-      <fieldset id="phraseSets"><legend>Words and phrases, with their meaning</legend></fieldset>
-      <fieldset id="letterSets"><legend>Single letters</legend></fieldset>
-      <fieldset id="counts"><legend>Number of questions</legend></fieldset>
-      <fieldset id="times"><legend>Time per question</legend></fieldset>
-      <fieldset id="pauses"><legend>Pause before the next question</legend></fieldset>
+      <fieldset id="directions"><legend data-text="direction"></legend></fieldset>
+      <fieldset id="wordSets"><legend data-text="wordSets"></legend></fieldset>
+      <fieldset id="phraseSets"><legend data-text="phraseSets"></legend></fieldset>
+      <fieldset id="letterSets"><legend data-text="letterSets"></legend></fieldset>
+      <fieldset id="counts"><legend data-text="questions"></legend></fieldset>
+      <fieldset id="times"><legend data-text="time"></legend></fieldset>
+      <fieldset id="pauses"><legend data-text="pause"></legend></fieldset>
       <div class="row">
-        <button id="start" type="button" class="main">Start game</button>
+        <button id="start" type="button" class="main"></button>
         <p id="notReady" role="status"></p>
       </div>
     </form>
@@ -91,7 +100,7 @@
 
   <section id="play" hidden>
     <header>
-      <button class="plain leave">Leave</button>
+      <button class="plain leave" data-text="leave"></button>
       <p id="count"></p>
       <p id="scoreLine"><span id="gained"></span> <strong id="score"></strong></p>
     </header>
@@ -103,11 +112,11 @@
     <div id="feedback">
       <p id="verdict" role="status"></p>
       <p id="pause" hidden></p>
-      <button id="next" class="main" hidden>Next question</button>
+      <button id="next" class="main" hidden></button>
     </div>
     <table id="board" hidden>
-      <caption class="sr">Leaderboard</caption>
-      <thead><tr><th scope="col"><span aria-hidden="true">#</span><span class="sr">Place</span></th><th scope="col">Player</th><th scope="col">This question</th><th scope="col">Score</th></tr></thead>
+      <caption class="sr" data-text="leaderboard"></caption>
+      <thead><tr><th scope="col"><span aria-hidden="true">#</span><span class="sr" data-text="place"></span></th><th scope="col" data-text="playerColumn"></th><th scope="col" data-text="thisQuestion"></th><th scope="col" data-text="scoreColumn"></th></tr></thead>
       <tbody id="boardRows"></tbody>
     </table>
   </section>
@@ -118,13 +127,65 @@
     <ol id="finalPodiums" class="podiums"></ol>
     <ol class="lamps" aria-hidden="true"></ol>
     <div id="practice">
-      <h3>Practise these</h3>
+      <h3 data-text="practise"></h3>
       <ul id="missed"></ul>
     </div>
     <div class="row">
-      <button id="again" class="main">Play again</button>
-      <p id="guestAgain">Stay here to join the next round.</p>
-      <button class="leave">Leave room</button>
+      <button id="again" class="main" data-text="playAgain"></button>
+      <p id="guestAgain" data-text="stay"></p>
+      <button class="leave" data-text="leaveRoom"></button>
+    </div>
+  </section>
+  <section id="topic" hidden>
+    <header><button id="topicBack" class="plain" data-text="back"></button></header>
+    <h2 id="topicTitle" tabindex="-1"></h2>
+    <fieldset id="views"><legend class="sr" data-text="modeLearn"></legend></fieldset>
+    <div id="lessons">
+      <p id="lessonsDone"></p>
+      <ol id="lessonList"></ol>
+    </div>
+    <div id="cards">
+      <p id="cardCount" role="status"></p>
+      <div id="card"></div>
+      <div id="moves" class="row">
+        <button id="previous" type="button" data-text="previous"></button>
+        <button id="following" type="button" class="main" data-text="next"></button>
+      </div>
+      <label class="check"><input type="checkbox" id="hideAnswer"> <span data-text="hideAnswer"></span></label>
+    </div>
+    <div id="list">
+      <label for="search" data-text="search"></label>
+      <input id="search" type="search" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <p id="found" role="status"></p>
+      <ul id="words"></ul>
+    </div>
+    <button id="quizThis" type="button" data-text="quizThis"></button>
+    <p id="voice" data-text="voice"></p>
+  </section>
+
+  <section id="lesson" hidden>
+    <header>
+      <button id="lessonBack" class="plain" data-text="leave"></button>
+      <progress id="progress" value="0" max="1" data-label="progress"></progress>
+    </header>
+    <div id="exercise">
+      <h2 id="task" tabindex="-1"></h2>
+      <div id="asked"></div>
+      <div id="choices"></div>
+      <button id="check" type="button" class="main" data-text="check"></button>
+      <div id="checked">
+        <p id="outcome" role="status"></p>
+        <div id="solution"></div>
+        <button id="continue" type="button" class="main"></button>
+      </div>
+    </div>
+    <div id="lessonEnd" hidden>
+      <h2 id="endTitle" tabindex="-1"></h2>
+      <p id="endRemark"></p>
+      <div class="row">
+        <button id="nextLesson" type="button" class="main" data-text="nextLesson"></button>
+        <button id="endBack" type="button" data-text="toTopic"></button>
+      </div>
     </div>
   </section>
   <p id="error" role="alert" hidden></p>
