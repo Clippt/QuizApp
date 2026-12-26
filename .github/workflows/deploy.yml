@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v7
       - name: Check the letters
         run: node scripts/check-letters.mjs
+      - name: Stop browsers mixing old and new files
+        run: sh scripts/stamp-version.sh site "$GITHUB_SHA"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
