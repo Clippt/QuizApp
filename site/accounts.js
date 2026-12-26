@@ -1,39 +1,43 @@
-// Accounts without a server of our own. accounts.json in the GitHub repository lists them, and only the admin's
-// GitHub token can change it. The file is public, so it never holds a password: every account has a random key,
-// locked with a key made from its password. Unlocking it is what signing in means. A second copy is locked with
-// the admin's key, so that the admin can read everyone's progress and set a new password.
+// Accounts without a server of our own. This file has the rules and the locks; directory.js finds the accounts.
 //
-// { accounts: [{ id, name, admin, salt, locked, forAdmin, version, resetAt }] }
+// accounts.json lists them: { at, admin, accounts, removed }. It's public, so it never holds a password. Every account has a
+// random key, locked with a key made from its password (salt, locked): unlocking it is what signing in means. A second copy
+// (forAdmin) can only be opened by the admin, who can then read that person's progress and set a new password.
+// The admin also has a key to sign changes with, so that nobody else can change the list.
 
-const REPO = 'Clippt/QuizApp';
-const FILE = `https://api.github.com/repos/${REPO}/contents/site/accounts.json`;
 const ROUNDS = 600000; // makes guessing passwords from the public file slow
+const MOST = 200;      // accounts
 export const SHORTEST_PASSWORD = 8;
 export const goodName = name => /^[\p{L}\p{N}._-]{3,16}$/u.test(name);
+export const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+const { subtle } = globalThis.crypto ?? {};
 const toText = bytes => btoa(Array.from(new Uint8Array(bytes), byte => String.fromCharCode(byte)).join(''));
 const toBytes = text => Uint8Array.from(atob(text), char => char.charCodeAt(0));
 const random = length => crypto.getRandomValues(new Uint8Array(length));
-const aesKey = bytes => crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
+const newKey = () => toText(random(32));
+const newId = () => Array.from(random(12), byte => byte.toString(16).padStart(2, '0')).join('');
+
+const aesKey = key => subtle.importKey('raw', toBytes(key), 'AES-GCM', false, ['encrypt', 'decrypt']);
+const aes = (iv, use) => ({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(use) });
+const CURVE = { namedCurve: 'P-256' };
+const SIGN = { name: 'ECDSA', hash: 'SHA-256' };
 
 // Keys are kept as text. What is locked can't be changed unnoticed, nor moved to another account or use.
 export async function lock(key, text, use) {
   const iv = random(12);
-  const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(use) },
-    await aesKey(toBytes(key)), new TextEncoder().encode(text));
-  return `${toText(iv)}.${toText(sealed)}`;
+  return `${toText(iv)}.${toText(await subtle.encrypt(aes(iv, use), await aesKey(key), new TextEncoder().encode(text)))}`;
 }
 
 // Throws when the key is wrong.
 export async function unlock(key, sealed, use) {
   const [iv, data] = sealed.split('.').map(toBytes);
-  return new TextDecoder().decode(await crypto.subtle.decrypt(
-    { name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(use) }, await aesKey(toBytes(key)), data));
+  return new TextDecoder().decode(await subtle.decrypt(aes(iv, use), await aesKey(key), data));
 }
 
 async function passwordKey(password, salt) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
-  return toText(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: toBytes(salt), iterations: ROUNDS }, base, 256));
+  const base = await subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+  return toText(await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: toBytes(salt), iterations: ROUNDS }, base, 256));
 }
 
 async function withPassword(account, key, password) {
@@ -41,80 +45,126 @@ async function withPassword(account, key, password) {
   return { ...account, salt, locked: await lock(await passwordKey(password, salt), key, `${account.id}/password`), version: toText(random(6)) };
 }
 
-const newKey = () => toText(random(32));
-const newId = () => Array.from(random(12), byte => byte.toString(16).padStart(2, '0')).join('');
-export const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
+/* Locking something so that only the owner of a private key can open it */
 
-// Used by scripts/make-admin.mjs.
-export async function newAdmin(name, password) {
+async function sharedKey(privateKey, publicText) {
+  const publicKey = await subtle.importKey('spki', toBytes(publicText), { name: 'ECDH', ...CURVE }, false, []);
+  const bits = await subtle.deriveBits({ name: 'ECDH', public: publicKey }, privateKey, 256);
+  return toText(await subtle.digest('SHA-256', bits));
+}
+
+async function lockFor(publicText, text, use) {
+  const once = await subtle.generateKey({ name: 'ECDH', ...CURVE }, true, ['deriveBits']);
+  return `${toText(await subtle.exportKey('spki', once.publicKey))}.${await lock(await sharedKey(once.privateKey, publicText), text, use)}`;
+}
+
+/* The admin */
+
+async function withNewKeys(admin, password) {
   const key = newKey();
-  return { key, account: await withPassword({ id: newId(), name, admin: true }, key, password) };
-}
-
-export async function newAccount(name, password, adminKey) {
-  const key = newKey();
-  const account = await withPassword({ id: newId(), name }, key, password);
-  return { ...account, forAdmin: await lock(adminKey, key, `${account.id}/admin`) };
-}
-
-// Gives the admin a new password and key, and locks everyone's second copy with that key.
-export async function newAdminPassword(accounts, oldKey, password) {
-  const key = newKey();
-  return { key, accounts: await Promise.all(accounts.map(async account => (account.admin ? withPassword(account, key, password)
-    : { ...account, forAdmin: await lock(key, await keyForAdmin(account, oldKey), `${account.id}/admin`) }))) };
-}
-
-export const keyForAdmin = (account, adminKey) => unlock(adminKey, account.forAdmin, `${account.id}/admin`);
-export const newPassword = async (account, password, adminKey) => withPassword(account, await keyForAdmin(account, adminKey), password);
-
-// The accounts as they are published with the site.
-export async function published() {
-  const response = await fetch(`accounts.json?${Date.now()}`, { cache: 'no-store' });
-  if (response.status === 404) return [];
-  if (!response.ok) throw new Error(`accounts.json returned ${response.status}`);
-  return (await response.json()).accounts;
-}
-
-// Returns { account, key }, or nothing when the name or password is wrong.
-export async function signIn(accounts, name, password) {
-  const account = accounts.find(one => sameName(one.name, name));
-  if (!account) return undefined;
-  try { return { account, key: await unlock(await passwordKey(password, account.salt), account.locked, `${account.id}/password`) }; } catch { return undefined; }
-}
-
-/* Only for the admin: the file in the repository */
-
-async function github(token, options) {
-  const response = await fetch(options ? FILE : `${FILE}?ref=main&t=${Date.now()}`, {
-    cache: 'no-store',
-    ...options,
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
-  });
-  if (!response.ok) throw Object.assign(new Error(`GitHub returned ${response.status}`), { status: response.status });
-  return response.json();
-}
-
-export async function readFile(token) {
-  try {
-    const { content, sha } = await github(token);
-    return { accounts: JSON.parse(new TextDecoder().decode(toBytes(content.replace(/\s/g, '')))).accounts, sha };
-  } catch (error) {
-    if (error.status === 404) return { accounts: [] }; // not there yet
-    throw error;
+  const pairs = {
+    sign: await subtle.generateKey({ name: 'ECDSA', ...CURVE }, true, ['sign', 'verify']),
+    box: await subtle.generateKey({ name: 'ECDH', ...CURVE }, true, ['deriveBits']),
+  };
+  const secrets = {};
+  const open = {};
+  for (const [name, pair] of Object.entries(pairs)) {
+    secrets[name] = toText(await subtle.exportKey('pkcs8', pair.privateKey));
+    open[`${name}Key`] = toText(await subtle.exportKey('spki', pair.publicKey));
   }
+  return { key, admin: await withPassword({ ...admin, ...open, secrets: await lock(key, JSON.stringify(secrets), `${admin.id}/secrets`) }, key, password) };
 }
 
-// Reads the newest file, lets edit(accounts) return the new list, and saves that.
-export async function changeFile(token, message, edit) {
-  for (let attempt = 1; ; attempt++) {
-    const { accounts, sha } = await readFile(token);
-    const changed = await edit(accounts);
-    const content = toText(new TextEncoder().encode(`${JSON.stringify({ accounts: changed }, null, 1)}\n`));
+export const newAdmin = (name, password) => withNewKeys({ id: newId(), name }, password);
+
+// The admin's private keys: { sign, box }.
+export async function openSecrets(admin, key) {
+  const { sign, box } = JSON.parse(await unlock(key, admin.secrets, `${admin.id}/secrets`));
+  return {
+    sign: await subtle.importKey('pkcs8', toBytes(sign), { name: 'ECDSA', ...CURVE }, false, ['sign']),
+    box: await subtle.importKey('pkcs8', toBytes(box), { name: 'ECDH', ...CURVE }, false, ['deriveBits']),
+  };
+}
+
+export async function keyForAdmin(account, secrets) {
+  const [once, ...sealed] = account.forAdmin.split('.');
+  return unlock(await sharedKey(secrets.box, once), sealed.join('.'), `${account.id}/admin`);
+}
+
+// A new password for the admin comes with new keys, because the old ones can still be opened with the old password from the
+// file's history. Returns { key, list }.
+export async function newAdminPassword(list, secrets, password) {
+  const { key, admin } = await withNewKeys(list.admin, password);
+  const accounts = await Promise.all(list.accounts.map(async account => ({
+    ...account, forAdmin: await lockFor(admin.boxKey, await keyForAdmin(account, secrets), `${account.id}/admin`),
+  })));
+  return { key, list: { ...list, admin, accounts } };
+}
+
+/* Everyone else */
+
+// Returns { account, key }.
+export async function newAccount(name, password, admin) {
+  const key = newKey();
+  const id = newId();
+  const account = await withPassword({ id, name, at: Date.now(), forAdmin: await lockFor(admin.boxKey, key, `${id}/admin`) }, key, password);
+  return { account, key };
+}
+
+export const newPassword = async (account, password, secrets) => withPassword(account, await keyForAdmin(account, secrets), password);
+
+// Phones like to add a space after a pasted word, and a capital at the start.
+const readings = password => {
+  const tight = password.trim();
+  return new Set([password, tight, tight.charAt(0).toLowerCase() + tight.slice(1)]);
+};
+
+// Returns { account, key, isAdmin }, or what is wrong: 'unknownName' or 'wrongPassword'.
+export async function signIn(list, name, password) {
+  const account = [list.admin, ...list.accounts].find(one => sameName(one.name, name));
+  if (!account) return 'unknownName';
+  for (const reading of readings(password)) {
     try {
-      await github(token, { method: 'PUT', body: JSON.stringify({ message, content, sha, branch: 'main' }) });
-      return changed;
-    } catch (error) {
-      if (error.status !== 409 || attempt === 3) throw error; // someone else saved in between: again, on top of that
-    }
+      return { account, isAdmin: account === list.admin, key: await unlock(await passwordKey(reading, account.salt), account.locked, `${account.id}/password`) };
+    } catch { /* not this one */ }
   }
+  return 'wrongPassword';
+}
+
+/* The list */
+
+export async function signList(list, secrets) {
+  const data = JSON.stringify(list);
+  return JSON.stringify({ data, signature: toText(await subtle.sign(SIGN, secrets.sign, new TextEncoder().encode(data))) });
+}
+
+// The list in a message, or nothing when the admin didn't sign it.
+export async function readSigned(message, admin) {
+  try {
+    const { data, signature } = JSON.parse(message);
+    const key = await subtle.importKey('spki', toBytes(admin.signKey), { name: 'ECDSA', ...CURVE }, false, ['verify']);
+    return await subtle.verify(SIGN, key, toBytes(signature), new TextEncoder().encode(data)) ? JSON.parse(data) : undefined;
+  } catch { return undefined; }
+}
+
+// Anyone can send a new account, so only what looks like one gets through, and nothing else that came with it.
+export function readNewAccount(message) {
+  try {
+    const { id, name, at, salt, locked, version, forAdmin } = JSON.parse(message);
+    const isCode = text => typeof text === 'string' && text.length <= 400 && /^[A-Za-z0-9+/=.]+$/.test(text);
+    if (!/^[0-9a-f]{24}$/.test(id) || typeof name !== 'string' || !goodName(name) || !Number.isInteger(at) || ![salt, locked, version, forAdmin].every(isCode)) return undefined;
+    return { id, name, at, salt, locked, version, forAdmin };
+  } catch { return undefined; }
+}
+
+// The list as it is now: the file, the admin's newer change if there is one, and new accounts that aren't in it yet.
+export function combine(file, change, signUps) {
+  const base = change?.at > file.at ? change : file;
+  const accounts = [...base.accounts];
+  const inOrder = [...signUps].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  for (const account of [...file.accounts, ...inOrder]) {
+    const isTaken = [base.admin, ...accounts].some(one => one.id === account.id || sameName(one.name, account.name));
+    if (!isTaken && !base.removed.includes(account.id) && accounts.length < MOST) accounts.push(account);
+  }
+  return { ...base, accounts };
 }

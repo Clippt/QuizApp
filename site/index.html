@@ -43,7 +43,11 @@
         <p id="homeError" class="problem" role="alert"></p>
       </form>
       <div id="topics">
-        <div id="today">
+        <div id="todayLocked" class="panel">
+          <p data-text="progressLocked"></p>
+          <button type="button" class="main signIn" data-text="haveAccount"></button>
+        </div>
+        <div id="today" hidden>
           <dl id="todayStats" class="stats"></dl>
           <progress id="goalBar" data-label="dailyGoal"></progress>
           <p id="goalNote"></p>
@@ -240,16 +244,35 @@
 
   <section id="account" hidden>
     <header><button id="accountBack" class="plain" data-text="back"></button></header>
-    <h2 data-text="signIn"></h2>
-    <form id="signInForm" class="stack" novalidate>
-      <p data-text="signInLead"></p>
-      <label for="userName" data-text="userName"></label>
-      <input id="userName" name="username" autocomplete="username" autocapitalize="none" spellcheck="false">
-      <label for="password" data-text="password"></label>
-      <input id="password" name="password" type="password" autocomplete="current-password">
-      <p id="signInError" class="problem" role="alert"></p>
-      <button class="main" data-text="signIn"></button>
-    </form>
+    <div id="signInPart">
+      <h2 data-text="signIn"></h2>
+      <form id="signInForm" class="stack" novalidate>
+        <p data-text="signInLead"></p>
+        <label for="userName" data-text="userName"></label>
+        <input id="userName" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label for="password" data-text="password"></label>
+        <input id="password" name="password" class="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label class="check"><input type="checkbox" class="show"> <span data-text="showPassword"></span></label>
+        <p id="signInError" class="problem" role="alert"></p>
+        <button class="main" data-text="signIn"></button>
+      </form>
+      <p class="other"><span data-text="noAccountYet"></span> <button id="toSignUp" type="button" data-text="createAccount"></button></p>
+    </div>
+    <div id="signUpPart" hidden>
+      <h2 data-text="createAccount"></h2>
+      <form id="signUpForm" class="stack" novalidate>
+        <p data-text="signUpLead"></p>
+        <label for="signUpName" data-text="userName"></label>
+        <input id="signUpName" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label for="signUpPassword" data-text="password"></label>
+        <input id="signUpPassword" name="password" class="password" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <label class="check"><input type="checkbox" class="show"> <span data-text="showPassword"></span></label>
+        <p data-text="passwordTip"></p>
+        <p id="signUpError" class="problem" role="alert"></p>
+        <button class="main" data-text="createAccount"></button>
+      </form>
+      <p class="other"><span data-text="accountAlready"></span> <button id="toSignIn" type="button" data-text="signIn"></button></p>
+    </div>
   </section>
 
   <section id="admin" hidden>
@@ -280,14 +303,6 @@
       <p id="ownPasswordError" class="problem" role="alert"></p>
       <button class="main" data-text="changePassword"></button>
       <p id="ownPasswordDone" role="status"></p>
-    </form>
-    <form id="tokenForm" class="panel stack" novalidate>
-      <h3 data-text="token"></h3>
-      <p data-text="tokenLead"></p>
-      <p class="tokenHelp"><span data-text="tokenHelp"></span> <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-text="makeToken"></a></p>
-      <input id="token" type="password" autocomplete="off" data-label="token">
-      <p id="tokenError" class="problem" role="alert"></p>
-      <button class="main" data-text="saveToken"></button>
     </form>
   </section>
   <p id="error" role="alert" hidden></p>

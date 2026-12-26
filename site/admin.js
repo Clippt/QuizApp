@@ -1,7 +1,8 @@
-// Signing in, and the admin's page: everyone's progress, new accounts and resets.
+// Signing in and up, and the admin's page: everyone's progress, new accounts and resets.
 import { lettersIn } from './game.js';
 import { lessonsIn } from './lessons.js';
-import { published, signIn, sameName, goodName, SHORTEST_PASSWORD, lock, unlock, newAdminPassword, newAccount, newPassword, keyForAdmin, readFile, changeFile } from './accounts.js';
+import { signIn, sameName, goodName, SHORTEST_PASSWORD, lock, unlock, openSecrets, newAdminPassword, newAccount, newPassword, keyForAdmin } from './accounts.js';
+import { list, onDirectory, openDirectory, wholeList, refreshDirectory, addSignUp, canChange, saveChange } from './directory.js';
 import { keep, watchKept } from './net.js';
 import { $, el, store, show } from './page.js';
 import { load, useAccount, onProgress, takeIn, merge, sameProgress, afterReset, streakOf, xpToday, xpInAll, learned, dayOf } from './progress.js';
@@ -12,12 +13,10 @@ const SEND_AFTER = 1500; // waits for more changes before progress is sent
 const LISTEN_FIRST = 4000; // gives progress from another device time to arrive
 
 let data;
-let me;       // { account, key } while signed in
+let me;       // { account, key, isAdmin } while signed in, and for the admin also { secrets }
 let onSignIn; // (name) when someone signed in or out
 let goHome;
 let stopWatching;
-let accounts = []; // the admin's list
-let token;
 const seen = new Map(); // account id → progress, on the admin's page
 
 const topicOf = id => `progress/${id}`;
@@ -27,11 +26,12 @@ const open = async (key, id, sealed) => JSON.parse(await unlock(key, sealed, `${
 /* Who is signed in. The admin's key is forgotten when the browser closes, as it opens everyone's account. */
 
 function remember() {
-  const text = me && JSON.stringify({ id: me.account.id, admin: me.account.admin, version: me.account.version, key: me.key });
   try {
     localStorage.removeItem('quiz-account');
     sessionStorage.removeItem('quiz-account');
-    if (me) (me.account.admin ? sessionStorage : localStorage).setItem('quiz-account', text);
+    if (!me) return;
+    const { account: { id, version, name }, key, isAdmin } = me;
+    (isAdmin ? sessionStorage : localStorage).setItem('quiz-account', JSON.stringify({ id, version, name, key, isAdmin }));
   } catch { /* signed in until the page closes */ }
 }
 
@@ -39,42 +39,59 @@ function remembered() {
   try { return JSON.parse(sessionStorage.getItem('quiz-account') ?? localStorage.getItem('quiz-account')); } catch { return null; }
 }
 
-export async function signInAgain() {
+async function signInAgain() {
   const saved = remembered();
   if (!saved) return;
-  let account;
-  try {
-    account = (await published()).find(one => one.id === saved.id);
-  } catch { account = { ...saved, name: store.get('name') ?? '' }; } // offline: check next time
-  if (account?.version === saved.version) begin({ account, key: saved.key });
-  else remember(); // removed, or the password was reset
+  const { key, isAdmin, ...account } = saved;
+  await begin({ account, key, isAdmin });
+  openDirectory().then(checkAccount, () => { /* offline: checked next time */ });
 }
 
-function begin(signedIn) {
+async function begin(signedIn) {
   me = signedIn;
   remember();
-  if (!me.account.admin) {
+  if (!me.isAdmin) {
     useAccount(me.account);
     startSending();
   }
   drawWho();
 }
 
+// Whenever the accounts change: was this one removed, or its password or progress reset?
+function checkAccount() {
+  if (!me) return;
+  const { admin, accounts } = list();
+  const now = me.isAdmin ? admin : accounts.find(account => account.id === me.account.id);
+  if (now?.version !== me.account.version) {
+    if (me.isAdmin || now || Date.now() - openedAt > LISTEN_FIRST) signOut();
+    else setTimeout(checkAccount, LISTEN_FIRST); // a new account may still have to come from the relays
+    return;
+  }
+  me.account = now;
+  if (!me.isAdmin && (now.resetAt ?? 0) > (load().resetAt ?? 0)) { useAccount(now); if (!$('home').hidden) goHome(); }
+  if (me.isAdmin && !$('admin').hidden) watchEveryone();
+}
+const openedAt = Date.now();
+
 function signOut() {
   stopWatching?.();
-  me = token = undefined;
-  accounts = [];
+  stopWatching = undefined;
+  const wasHome = !$('home').hidden || !$('admin').hidden || !$('myProgress').hidden;
+  me = undefined;
   seen.clear();
   remember();
   useAccount();
   drawWho();
-  onSignIn();
+  if (wasHome) onSignIn();
 }
 
 function drawWho() {
   $('signIn').hidden = Boolean(me);
   $('signOut').hidden = !me;
-  $('openAdmin').hidden = !me?.account.admin;
+  $('openAdmin').hidden = !me?.isAdmin;
+  // Progress and the daily assessment are only for who is signed in.
+  $('today').hidden = !me;
+  $('todayLocked').hidden = Boolean(me);
 }
 
 /* A learner's progress goes, locked, to the relays, which keep the last message for the admin and for other devices. */
@@ -83,7 +100,7 @@ function startSending() {
   const { account, key } = me;
   let timer;
   const later = wait => { clearTimeout(timer); timer = setTimeout(send, wait); };
-  const send = async () => { clearTimeout(timer); timer = undefined; keep(topicOf(account.id), await seal(key, account.id, load())); };
+  const send = async () => { clearTimeout(timer); timer = undefined; keep(topicOf(account.id), await seal(key, account.id, load())).catch(() => {}); };
   const stop = watchKept([topicOf(account.id)], async (_, sealed) => {
     let arrived;
     try { arrived = await open(key, account.id, sealed); } catch { return; } // not ours
@@ -102,7 +119,7 @@ function startSending() {
   };
 }
 
-/* The sign-in screen */
+/* Signing in and up */
 
 function problem(id, key, ...values) { $(id).textContent = key ? t(key, ...values) : ''; }
 
@@ -112,85 +129,109 @@ async function busy(form, errorId, work) {
   problem(errorId);
   for (const button of buttons) button.disabled = true;
   form.ariaBusy = 'true';
-  try { await work(); } catch (error) {
-    problem(errorId, { 401: 'tokenWrong', 403: 'tokenNoAccess', 404: 'tokenNoAccess' }[error.status] ?? 'saveFailed');
-  }
+  try { await work(); } catch { problem(errorId, 'saveFailed'); }
   for (const button of buttons) button.disabled = false;
   form.ariaBusy = 'false';
 }
 
-function openSignIn() {
-  $('signInForm').reset();
+function openAccount(isNew) {
+  for (const form of [$('signInForm'), $('signUpForm')]) {
+    form.reset();
+    for (const box of form.querySelectorAll('.show')) showPassword(box);
+  }
   problem('signInError');
+  problem('signUpError');
+  $('signInPart').hidden = isNew;
+  $('signUpPart').hidden = !isNew;
   show('account');
-  $('userName').focus();
+  $(isNew ? 'signUpName' : 'userName').focus();
+  openDirectory().catch(() => {}); // ahead of time; the forms say so when it fails
+}
+
+function showPassword(box) { box.closest('form').querySelector('.password').type = box.checked ? 'text' : 'password'; }
+
+async function enter(signedIn) {
+  stopWatching?.();
+  await begin(signedIn);
+  onSignIn(signedIn.account.name);
 }
 
 function submitSignIn(event) {
   event.preventDefault();
   busy($('signInForm'), 'signInError', async () => {
-    const name = $('userName').value.trim();
-    const signedIn = await signIn(await published(), name, $('password').value);
-    if (!signedIn) { problem('signInError', 'signInWrong'); $('password').select(); return; }
-    stopWatching?.();
-    begin(signedIn);
-    onSignIn(signedIn.account.name);
-    if (signedIn.account.admin) openAdmin();
+    const signedIn = await signIn(await wholeList(), $('userName').value.trim(), $('password').value);
+    if (typeof signedIn === 'string') { problem('signInError', signedIn); return; }
+    await enter(signedIn);
+    if (signedIn.isAdmin) await openAdmin();
   });
 }
 
-const checkNew = (name, password, taken) => (!goodName(name) ? 'nameRule'
-  : password.length < SHORTEST_PASSWORD ? 'passwordRule'
-    : taken.some(account => sameName(account.name, name)) ? 'nameTaken' : undefined);
+function whatIsWrong(name, password) {
+  if (!goodName(name)) return 'nameRule';
+  if (password.length < SHORTEST_PASSWORD) return 'passwordRule';
+  const { admin, accounts } = list();
+  return [admin, ...accounts].some(account => sameName(account.name, name)) ? 'nameTaken' : undefined;
+}
+
+function submitSignUp(event) {
+  event.preventDefault();
+  busy($('signUpForm'), 'signUpError', async () => {
+    const { admin } = await wholeList();
+    const [name, password] = [$('signUpName').value.trim(), $('signUpPassword').value.trim()];
+    const wrong = whatIsWrong(name, password);
+    if (wrong) { problem('signUpError', wrong, SHORTEST_PASSWORD); return; }
+    const { account, key } = await newAccount(name, password, admin);
+    await addSignUp(account);
+    await enter({ account, key, isAdmin: false });
+  });
+}
 
 /* The admin's page */
-
-const tokenUse = () => `${me.account.id}/token`;
-
-// The token stays in this browser, locked with the admin's key.
-async function saveToken(text) {
-  token = text;
-  store.set('github', await lock(me.key, text, tokenUse()));
-}
 
 async function openAdmin() {
   show('admin');
   $('adminTitle').focus({ preventScroll: true });
-  if (!token) {
-    try { token = await unlock(me.key, store.get('github'), tokenUse()); } catch { /* asks for it */ }
-  }
   await refresh();
 }
 
 async function refresh() {
   problem('adminError');
   try {
-    accounts = token ? (await readFile(token)).accounts : await published();
-  } catch (error) {
-    if ([401, 403].includes(error.status)) token = undefined;
-    problem('adminError', token ? 'saveFailed' : 'tokenWrong');
-  }
-  $('tokenForm').hidden = Boolean(token);
-  $('newAccountForm').hidden = $('ownPasswordForm').hidden = !token;
+    await refreshDirectory();
+    if (!me) return;
+    me.secrets = await openSecrets(list().admin, me.key);
+  } catch { problem('adminError', 'saveFailed'); return; }
   await watchEveryone();
 }
 
-const learners = () => accounts.filter(account => !account.admin);
+// Lets edit(list) return the new list, and sends that. Shows why when it can't.
+async function change(errorId, edit) {
+  if (!canChange()) { problem(errorId, 'waitForFile'); return false; }
+  await saveChange(await edit(list()), me.secrets);
+  return true;
+}
+
+let watching = ''; // whose progress is being watched
 
 async function watchEveryone() {
-  stopWatching?.();
-  const { key: adminKey } = me;
+  const { secrets } = me;
+  if (!secrets) return;
+  const { accounts } = list();
   const keys = new Map();
-  for (const account of learners()) {
-    keys.set(topicOf(account.id), { account, key: await keyForAdmin(account, adminKey) });
+  for (const account of accounts) {
+    // One that was made with something else than the admin's key can't be read.
+    try { keys.set(topicOf(account.id), { account, key: await keyForAdmin(account, secrets) }); } catch { continue; }
     if (!seen.has(account.id)) {
       try { seen.set(account.id, JSON.parse(store.get(`seen-${account.id}`))); } catch { /* nothing yet */ }
     }
   }
-  if (me?.key !== adminKey) return; // signed out meanwhile
+  if (!me) return; // signed out meanwhile
   drawAccounts();
-  if (!keys.size) { stopWatching = undefined; return; }
-  stopWatching = watchKept([...keys.keys()], async (topic, sealed) => {
+  const names = [...keys.keys()].sort().join();
+  if (stopWatching && names === watching) return;
+  stopWatching?.();
+  watching = names;
+  stopWatching = keys.size ? watchKept([...keys.keys()], async (topic, sealed) => {
     const { account, key } = keys.get(topic);
     let arrived;
     try { arrived = await open(key, account.id, sealed); } catch { return; }
@@ -199,16 +240,17 @@ async function watchEveryone() {
     seen.set(account.id, progress);
     store.set(`seen-${account.id}`, JSON.stringify(progress)); // the relays may forget it
     if (!$('admin').hidden) drawAccounts();
-  });
+  }) : undefined;
 }
 
 const progressOf = account => afterReset(seen.get(account.id), account.resetAt);
 
 function drawAccounts() {
   const lessons = data.sets.reduce((sum, set) => sum + lessonsIn(set.letters).length, 0);
-  $('noAccounts').hidden = learners().length > 0;
-  $('accountTable').hidden = !learners().length;
-  $('accountRows').replaceChildren(...learners().map(account => {
+  const { accounts } = list();
+  $('noAccounts').hidden = accounts.length > 0;
+  $('accountTable').hidden = !accounts.length;
+  $('accountRows').replaceChildren(...accounts.map(account => {
     const progress = progressOf(account);
     const known = new Set(learned(data, progress).map(item => item.letter[0]));
     const done = data.sets.flatMap(set => lessonsIn(lettersIn(data, set.id))).filter(letters => letters.every(([kana]) => known.has(kana))).length;
@@ -233,55 +275,39 @@ function drawAccounts() {
   }));
 }
 
-function submitToken(event) {
-  event.preventDefault();
-  busy($('tokenForm'), 'tokenError', async () => {
-    const text = $('token').value.trim();
-    await readFile(text);
-    await saveToken(text);
-    $('tokenForm').reset();
-    await refresh();
-  });
-}
-
 function submitNewAccount(event) {
   event.preventDefault();
   $('created').textContent = '';
   busy($('newAccountForm'), 'newAccountError', async () => {
-    const [name, password] = [$('newName').value.trim(), $('newPassword').value];
-    let wrong = checkNew(name, password, accounts);
-    if (!wrong) {
-      const account = await newAccount(name, password, me.key);
-      accounts = await changeFile(token, 'Add an account', list => {
-        if (list.some(one => sameName(one.name, name))) { wrong = 'nameTaken'; return list; }
-        return [...list, account];
-      });
-    }
+    const [name, password] = [$('newName').value.trim(), $('newPassword').value.trim()];
+    const wrong = whatIsWrong(name, password);
     if (wrong) { problem('newAccountError', wrong, SHORTEST_PASSWORD); return; }
+    const { account } = await newAccount(name, password, list().admin);
+    if (!await change('newAccountError', now => ({ ...now, accounts: [...now.accounts, account] }))) return;
     $('newAccountForm').reset();
     $('created').textContent = t('accountCreated', name);
     await watchEveryone();
   });
 }
 
-// Also changes the admin's key, because the old one can still be opened with the old password from the file's history.
 function submitOwnPassword(event) {
   event.preventDefault();
   $('ownPasswordDone').textContent = '';
   busy($('ownPasswordForm'), 'ownPasswordError', async () => {
-    const password = $('ownPassword').value;
+    const password = $('ownPassword').value.trim();
     if (password.length < SHORTEST_PASSWORD) { problem('ownPasswordError', 'passwordRule', SHORTEST_PASSWORD); return; }
-    let changed;
-    accounts = await changeFile(token, "Change the admin's password", async list => {
-      changed = await newAdminPassword(list, me.key, password);
-      return changed.accounts;
+    let key;
+    const isSaved = await change('ownPasswordError', async now => {
+      const changed = await newAdminPassword(now, me.secrets, password);
+      ({ key } = changed);
+      return changed.list;
     });
-    me = { account: accounts.find(account => account.admin), key: changed.key };
+    if (!isSaved) return;
+    const { admin } = list();
+    me = { account: admin, key, isAdmin: true, secrets: await openSecrets(admin, key) };
     remember();
-    await saveToken(token);
     $('ownPasswordForm').reset();
     $('ownPasswordDone').textContent = t('ownPasswordChanged');
-    await watchEveryone();
   });
 }
 
@@ -292,26 +318,26 @@ function openMember(account) {
   $('manageForm').reset();
   problem('manageError');
   $('managed').textContent = '';
-  $('manage').hidden = !token;
-  const change = (message, edit, after) => busy($('manageForm'), 'manageError', async () => {
-    accounts = await changeFile(token, message, list => Promise.all(list.map(one => (one.id === account.id ? edit(one) : one))).then(all => all.filter(Boolean)));
-    await after();
-  });
+  $('manage').hidden = false;
+  const manage = (edit, after) => busy($('manageForm'), 'manageError', async () => { if (await change('manageError', edit)) await after(); });
+  const editOne = edit => async now => ({ ...now, accounts: await Promise.all(now.accounts.map(one => (one.id === account.id ? edit(one) : one))) });
   $('manageForm').onsubmit = event => {
     event.preventDefault();
-    const password = $('resetPassword').value;
+    const password = $('resetPassword').value.trim();
     if (password.length < SHORTEST_PASSWORD) { problem('manageError', 'passwordRule', SHORTEST_PASSWORD); return; }
-    change('Reset a password', one => newPassword(one, password, me.key), () => {
+    manage(editOne(one => newPassword(one, password, me.secrets)), () => {
       $('manageForm').reset();
       $('managed').textContent = t('passwordReset', account.name);
     });
   };
-  twice($('resetProgress'), 'resetProgress', () => change('Reset progress', one => ({ ...one, resetAt: Date.now() }), () => {
-    openMember(accounts.find(one => one.id === account.id));
+  twice($('resetProgress'), 'resetProgress', () => manage(editOne(one => ({ ...one, resetAt: Date.now() })), () => {
+    openMember(list().accounts.find(one => one.id === account.id));
     $('managed').textContent = t('progressReset', account.name);
   }));
-  twice($('removeAccount'), 'removeAccount', () => change('Remove an account', () => undefined, async () => {
-    keep(topicOf(account.id), ''); // also clears what the relays keep
+  twice($('removeAccount'), 'removeAccount', () => manage(now => ({
+    ...now, accounts: now.accounts.filter(one => one.id !== account.id), removed: [...now.removed, account.id],
+  }), async () => {
+    keep(topicOf(account.id), '').catch(() => {}); // clears what the relays keep
     seen.delete(account.id);
     store.set(`seen-${account.id}`, 'null');
     show('admin');
@@ -334,16 +360,20 @@ function twice(button, key, action) {
 export async function setUpAccounts(quizData, handlers) {
   data = quizData;
   ({ onSignIn, goHome } = handlers);
+  onDirectory(checkAccount);
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
-  for (const button of document.querySelectorAll('.signIn')) button.addEventListener('click', openSignIn);
+  for (const button of document.querySelectorAll('.signIn')) button.addEventListener('click', () => openAccount(false));
+  for (const box of document.querySelectorAll('.show')) box.addEventListener('change', () => showPassword(box));
+  on('toSignUp', 'click', () => openAccount(true));
+  on('toSignIn', 'click', () => openAccount(false));
   on('signOut', 'click', signOut);
   on('openAdmin', 'click', openAdmin);
   on('accountBack', 'click', goHome);
   on('adminBack', 'click', goHome);
   on('refresh', 'click', refresh);
   on('signInForm', 'submit', submitSignIn);
+  on('signUpForm', 'submit', submitSignUp);
   on('ownPasswordForm', 'submit', submitOwnPassword);
-  on('tokenForm', 'submit', submitToken);
   on('newAccountForm', 'submit', submitNewAccount);
   drawWho();
   if (!globalThis.crypto?.subtle) { for (const button of document.querySelectorAll('.signIn')) button.hidden = true; return; }

@@ -40,6 +40,7 @@ export function warmUp() {
       keepalive: 30,
       reconnectPeriod: 2000,
       connectTimeout: 8000,
+      forceNativeWebSocket: true, // the same in Node, for scripts/collect-accounts.mjs
     });
     relay.setMaxListeners(0);
     relay.on('error', () => {}); // it tries again by itself
@@ -76,16 +77,22 @@ function inOrder(deliver) {
 // Messages that the relays keep, so they also reach a page that opens later. The newest one replaces the one before.
 const KEPT = 'clippt-hiragana-quiz/kept/1/';
 
+const KEEP_TIMEOUT = 10000;
+
+// Fails when none of the relays has it in time.
 export function keep(name, text) {
   warmUp();
-  for (const relay of relays) relay.publish(KEPT + name, text, { qos: 1, retain: true });
+  const sent = relays.map(relay => new Promise((resolve, reject) => {
+    relay.publish(KEPT + name, text, { qos: 1, retain: true }, error => (error ? reject(error) : resolve()));
+  }));
+  return Promise.race([Promise.any(sent), new Promise((_, reject) => { setTimeout(() => reject(new Error('No relay answered')), KEEP_TIMEOUT); })]);
 }
 
-// Calls onText(name, text) with what is kept under these names, and with every newer message. Returns a function that stops it.
+// Calls onText(name, text) with what is kept under these names (a name can end in + for everything there), and with every newer message. Returns a function that stops it.
 export function watchKept(names, onText) {
   warmUp();
   const topics = names.map(name => KEPT + name);
-  const onPacket = (topic, payload) => { if (topics.includes(topic) && payload.length) onText(topic.slice(KEPT.length), payload.toString()); };
+  const onPacket = (topic, payload) => { if (payload.length && topics.some(one => one === topic || (one.endsWith('/+') && topic.startsWith(one.slice(0, -1))))) onText(topic.slice(KEPT.length), payload.toString()); };
   let stopped = false;
   for (const relay of relays) {
     relay.on('message', onPacket);

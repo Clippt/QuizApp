@@ -20,7 +20,7 @@ The host has to keep the page open during the game.
 - `site/app.js`: the front page and the quiz
 - `site/learn.js` and `site/lessons.js`: learning alone, with short lessons, cards and a word list
 - `site/progress.js`: XP, day streak, finished lessons and how well each item is known, kept in the browser
-- `site/accounts.js` and `site/admin.js`: accounts, and the admin's page
+- `site/accounts.js`, `site/directory.js` and `site/admin.js`: accounts, where they are kept, and signing in and the admin's page
 - `site/page.js`: what the screens share
 - `site/text.js`: every text on the page, in Indonesian and English
 - `site/audio`: the right answers read aloud. 73 of the vocabulary words are recordings of native Japanese speakers from
@@ -30,17 +30,17 @@ The host has to keep the page open during the game.
 ## Accounts
 
 Playing and learning work without an account. With one, learning progress shows on every device and on the admin's page.
+Anyone can create an account. The admin can also create them, reset a password or progress, or delete an account.
 
-- `node scripts/make-admin.mjs <username> <file for the password>` adds the admin account and writes its password to that file, which must stay out of this repository.
-- The first time, the Admin Page asks for a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new)
-  for this repository only, with the permission Contents: Read and write. The token stays in the admin's browser, locked with the admin's key.
-- The admin creates the accounts, and can reset a password, reset progress, or delete an account. Each change is a commit
-  to `site/accounts.json`, and works once the site is published again, after about 2 minutes.
+- `site/accounts.json` is the list. New accounts and the admin's signed changes first go to the two relays, so they work at once.
+  Every 10 minutes or so `.github/workflows/accounts.yml` saves them in the file. GitHub stops scheduled workflows after 60 days without
+  activity in the repository; turn it on again under Actions.
 - `accounts.json` is public like the rest of this repository. It has the usernames, and random keys locked with each password (PBKDF2 and AES-GCM), never the
   passwords. Someone could still try to guess a weak password from it, so use passwords of their own, not ones used elsewhere.
-- Progress travels encrypted through the same two relays as the game, which keep the last copy. They give no guarantee, but each
+- Progress travels encrypted through the same relays, which keep the last copy. They give no guarantee, but each
   learner's browser and the admin's browser have their own copy too.
-- If the admin's password is lost, empty the list in `site/accounts.json`, make a new admin, and create the accounts again.
+- `node scripts/make-admin.mjs <username> <password file>` makes the admin account. The password file must stay out of this repository.
+  A new admin can't open the accounts that were there before, so it starts with an empty list.
 
 ## Change the letters
 

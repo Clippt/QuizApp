@@ -58,8 +58,8 @@ h2:focus{outline:0}
 #voice{margin-top:24px;font-size:15px}
 #today{display:grid;gap:12px;padding:18px;border-radius:16px;background:var(--paper)}
 #today progress{flex:none;width:100%}
-#today .row button{flex:1 1 150px}
-#today .row{flex-wrap:wrap}
+#today .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#today .row button{padding-inline:8px}
 #today progress{background:#e9e6f0}
 #today progress::-webkit-progress-bar{background:#e9e6f0}
 .stats{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -102,6 +102,9 @@ h2:focus{outline:0}
 .stack button:disabled{opacity:.5}
 #account h2,#adminTitle{margin-bottom:14px}
 #manage{margin-bottom:20px}
+.stack .check{margin:0;font-weight:450}
+.stack .check input{width:22px;min-height:0;height:22px;padding:0}
+.other{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:32px}
 .danger{border-color:#9c0f1b;color:#9c0f1b}
 #admin .panel{margin-top:22px}
 #accountTable{width:100%;margin-top:22px;border:2px solid var(--ink);border-radius:14px;border-spacing:0;overflow:hidden;background:var(--paper);text-align:left;font-variant-numeric:tabular-nums}
