@@ -87,20 +87,22 @@ function drawList() {
   const found = letters.filter(letter => letter.some((text, i) =>
     (i < 2 ? text.replaceAll(' ', '').includes(tight) : text.toLowerCase().includes(search))));
   $('found').textContent = found.length ? t('found', found.length) : t('nothingFound');
-  $('words').replaceChildren(...found.map(letter => {
-    const item = el('li');
-    const text = el('div');
-    text.append(...card(letter));
-    item.append(text, listenButton(letter, true));
-    return item;
-  }));
+  $('words').replaceChildren(...found.map(letter => wordRow(letter, 'li')));
+}
+
+function wordRow(letter, tag) {
+  const row = el(tag);
+  const text = el('div');
+  text.append(...card(letter));
+  row.append(text, listenButton(letter, true));
+  return row;
 }
 
 /* A lesson */
 
 function startLesson(index) {
   const exercises = exercisesFor(lessonsIn(letters)[index], letters);
-  lesson = { index, left: exercises, total: exercises.length, done: 0, asked: exercises.filter(e => e.type !== 'meet').length, wrong: 0 };
+  lesson = { index, left: exercises, total: exercises.length, done: 0, asked: exercises.filter(e => e.type !== 'study').length, wrong: 0 };
   $('lessonEnd').hidden = true;
   $('exercise').hidden = false;
   show('lesson', () => { lesson = undefined; });
@@ -116,9 +118,9 @@ function drawExercise() {
   drawProgress();
   if (!lesson.left.length) { finishLesson(); return; }
   const { type, letter } = lesson.left[0];
-  const isPhrase = letter.length > 2;
+  const isPhrase = lesson.left[0].type !== 'study' && letter.length > 2;
   $('task').textContent = t({
-    meet: 'taskMeet',
+    study: 'taskStudy',
     read: isPhrase ? 'taskMeaning' : 'askReading',
     listen: 'taskListen',
     recall: isPhrase ? 'taskJapanese' : 'askHiragana',
@@ -128,23 +130,22 @@ function drawExercise() {
   $('checked').hidden = true;
   $('check').hidden = true;
   $('choices').replaceChildren();
-  ({ meet: drawMeet, build: drawBuild })[type]?.();
-  if (type !== 'meet' && type !== 'build') drawPick();
+  ({ study: drawStudy, build: drawBuild }[type] ?? drawPick)();
   $('task').focus({ preventScroll: true });
   scrollTo(0, 0);
 }
 
 function setPrompt(...parts) { $('asked').replaceChildren(...parts); }
 
-function drawMeet() {
-  const { letter } = lesson.left[0];
-  $('asked').className = 'meet';
-  setPrompt(...card(letter), listenButton(letter));
+function drawStudy() {
+  const studied = lesson.left[0].letters;
+  $('asked').className = `study ${studied[0].length > 2 ? 'wordRows' : 'letterCards'}`;
+  setPrompt(...studied.map(letter => wordRow(letter, 'div')));
   $('checked').hidden = false;
   $('checked').className = '';
   $('outcome').textContent = '';
   $('solution').replaceChildren();
-  $('continue').textContent = t('gotIt');
+  $('continue').textContent = t('startQuiz');
 }
 
 function drawPick() {

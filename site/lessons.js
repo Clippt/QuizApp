@@ -38,15 +38,16 @@ function wordBank(letter, letters) {
   return shuffle([...words, ...new Set(others.slice(0, 2))]);
 }
 
-// The exercises of one lesson. "meet" introduces something new, and the others ask about it:
+// One lesson: first everything in it on one page ("study"), then a short quiz that asks each of them twice.
 // read (hiragana, pick the meaning or reading), listen (a sound, pick the hiragana),
 // recall (meaning or reading, pick the hiragana) and build (put the words of a phrase in order).
 export function exercisesFor(lesson, letters) {
   const ask = (type, letter) => ({ type, letter, options: options(letter, letters) });
-  const first = shuffle(lesson).flatMap(letter => [{ type: 'meet', letter }, ask('read', letter)]);
-  const second = shuffle(lesson).map(letter => ask('listen', letter));
-  const third = shuffle(lesson).map(letter => (letter[0].split(' ').length > 2
-    ? { type: 'build', letter, words: wordBank(letter, letters) }
-    : ask('recall', letter)));
-  return [...first, ...second, ...third];
+  const first = shuffle(lesson).map(letter => ask('read', letter));
+  const second = shuffle(lesson).map((letter, i) => {
+    if (i % 2 === 0) return ask('listen', letter);
+    if (letter[0].split(' ').length > 2) return { type: 'build', letter, words: wordBank(letter, letters) };
+    return ask('recall', letter);
+  });
+  return [{ type: 'study', letters: lesson }, ...first, ...second];
 }
