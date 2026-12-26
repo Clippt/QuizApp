@@ -120,7 +120,7 @@ function setJoining(joining) {
   for (const id of ['joinSubmit', 'joinCode', 'buzzer', 'rename']) $(id).disabled = joining;
 }
 
-// Whoever enters a code first opens that room. Everyone who enters the same code after that joins it.
+// Joining never opens a room: only Create room makes someone the host.
 function enterCode() {
   const code = cleanCode($('joinCode').value);
   if (code.length !== CODE_LENGTH) {
@@ -130,41 +130,33 @@ function enterCode() {
   }
   showHome();
   setJoining(true);
-  host(code);
+  join(code);
+  const joining = room;
+  setTimeout(() => {
+    if (room === joining && !$('home').hidden) $('homeError').textContent = `Still looking for room ${code}. The host needs to keep the quiz open on their screen.`;
+  }, 5000);
 }
 
-// Opens a room: with the code someone entered, or with a new one.
-function host(wanted) {
+function host() {
   leaveRoom();
-  if (!wanted) {
-    startHosting();
-    $('code').textContent = '…';
-    $('roomStatus').textContent = 'Connecting to get your room code…';
-  }
+  startHosting();
+  $('code').textContent = '…';
+  $('roomStatus').textContent = 'Connecting to get your room code…';
   const failed = () => {
     if (gameCode) return;
-    if (!game) { showHome("Couldn't connect. Check your internet connection and try again."); return; }
     $('codeLine').hidden = true;
     $('retry').hidden = false;
     $('roomStatus').textContent = "The room couldn't connect, so there is no room code yet. Check your internet connection and try again, or start alone.";
   };
   try {
     room = openRoom({
-      wanted,
       onOpen(code) {
         if (gameCode === code) return;
-        if (!game) startHosting();
         gameCode = code;
         $('code').textContent = code;
         $('codeLine').hidden = false;
         $('retry').hidden = true;
-        $('roomStatus').textContent = wanted
-          ? "You're the first one here. Anyone who enters this code on the front page joins you."
-          : 'Friends enter this code on the front page to join. Keep this page open while you play.';
-      },
-      // If others opened the room again while I was away, for example in another app, I join them.
-      onTaken(code) {
-        if (!game || (game.phase === 'lobby' && game.players.length === 1)) join(code);
+        $('roomStatus').textContent = 'Friends enter this code on the front page to join. Keep this page open while you play.';
       },
       onMessage(id, message) {
         if (message.type === 'hello') {
@@ -411,11 +403,12 @@ async function checkForUpdate() {
     latest = (await response.text()).trim();
   } catch { return; } // offline: try again next time
   const typing = document.activeElement?.matches('input') && document.activeElement.value;
-  if (!latest || latest === VERSION || room || game || typing || $('joinCode').value) return;
+  if (!latest || latest === VERSION || room || game || typing) return;
   try {
     // Once per version, in case the browser is still given the old page.
     if (sessionStorage.getItem('quiz-updated-to') === latest) return;
     sessionStorage.setItem('quiz-updated-to', latest);
+    sessionStorage.setItem('quiz-code', $('joinCode').value); // an entered code survives the reload
   } catch { return; }
   location.reload();
 }
@@ -428,6 +421,10 @@ async function boot() {
   $('timedLabel').textContent = `${data.secondsPerQuestion} seconds per question`;
   $('myPodium').append(podium('Your name'));
   myName = store.get('name') ?? '';
+  try {
+    $('joinCode').value = sessionStorage.getItem('quiz-code') ?? '';
+    sessionStorage.removeItem('quiz-code');
+  } catch { /* no storage: start empty */ }
 
   $('directions').append(...choices('direction', directions, directions[0].id));
   $('phraseSets').append(...choices('set', setsIn('phrases'), data.sets[0].id));

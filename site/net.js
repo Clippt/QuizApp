@@ -12,8 +12,7 @@ export const CODE_LENGTH = 5;
 const BEAT = 4000; // how often the host and the players show that they're still there
 const GONE_AFTER = 25000;
 const CONNECT_TIMEOUT = 15000;
-const RELAY_WAIT = 5000; // how long to wait for the slower relay
-const HOST_WAIT = 2500; // how long to wait for the host of a room to answer
+const HOST_WAIT = 20000; // how long to look for the host of a room, who may be on a slow connection or in another app
 const GAP_WAIT = 1500; // how long to wait for a message that another relay may still deliver
 
 const randomText = length => Array.from(crypto.getRandomValues(new Uint8Array(length)), n => CHARACTERS[n % CHARACTERS.length]).join('');
@@ -96,17 +95,8 @@ function openLine(code, listenTo, onMessage) {
 
   return {
     id,
-    // Calls onReady for each relay once it's listening, and onSettled when all are, or when it's not worth waiting longer.
-    listen(onReady, onSettled) {
-      let ready = 0;
-      let late = false;
-      let settled = false;
-      const settle = () => {
-        if (settled || closed || !ready || !(late || ready === relays.length)) return;
-        settled = true;
-        onSettled();
-      };
-      setTimeout(() => { late = true; settle(); }, RELAY_WAIT);
+    // Calls onReady for each relay once it's listening.
+    listen(onReady) {
       for (const relay of relays) {
         relay.on('message', onPacket);
         const subscribe = () => {
@@ -114,9 +104,7 @@ function openLine(code, listenTo, onMessage) {
           relay.subscribe(topics, { qos: 1 }, error => {
             if (closed) return;
             if (error) { relay.once('connect', subscribe); return; } // not connected at the moment
-            ready++;
             onReady();
-            settle();
           });
         };
         subscribe();
@@ -143,33 +131,23 @@ function openLine(code, listenTo, onMessage) {
   };
 }
 
-// Opens a room with the wanted code, or with a new random one.
-// onTaken says that the wanted room is already open, or that others reopened ours while we were away.
-export function openRoom({ wanted, onTaken, onOpen, onMessage, onLeave, onError }) {
+// Opens a room with a new random code.
+export function openRoom({ onOpen, onMessage, onLeave, onError }) {
   warmUp();
-  const code = wanted ?? newCode();
+  const code = newCode();
   const guests = new Map(); // id → when we last heard from them
   let opened = false;
   let closed = false;
   let lastBeat = 0;
-  let hostTimer;
 
   const beat = () => {
     lastBeat = Date.now();
-    line.send('down', { type: 'here', guests: guests.size });
+    line.send('down', { type: 'here' });
   };
   const leave = id => { if (guests.delete(id)) onLeave(id); };
 
-  const line = openLine(code, ['up', 'down'], (name, from, message) => {
-    if (closed) return;
-    if (name === 'down') {
-      // Another host in this room. The one with more players stays, or else the one with the lower id.
-      if (message.type !== 'here') return;
-      const theyStay = message.guests - guests.size || (from < line.id ? 1 : -1);
-      if (!opened || theyStay > 0) onTaken(code);
-      return;
-    }
-    if (!opened) return;
+  const line = openLine(code, ['up'], (name, from, message) => {
+    if (closed || !opened) return;
     if (message.type === 'who') { beat(); return; }
     if (message.type === 'bye') { leave(from); return; }
     if (message.type === 'hello') guests.set(from, Date.now());
@@ -187,17 +165,17 @@ export function openRoom({ wanted, onTaken, onOpen, onMessage, onLeave, onError 
     onOpen(code);
     beat();
   };
-  const timeout = setTimeout(() => { if (!closed && !opened && !hostTimer) onError(); }, CONNECT_TIMEOUT);
+  const timeout = setTimeout(() => { if (!closed && !opened) onError(); }, CONNECT_TIMEOUT);
   const timer = setInterval(() => {
     if (!opened) return;
     beat();
     for (const [id, heard] of guests) if (Date.now() - heard > GONE_AFTER) leave(id);
   }, BEAT);
 
-  line.listen(
-    () => { if (wanted) { if (!opened) line.send('up', { type: 'who' }); } else open(); },
-    () => { if (wanted) hostTimer = setTimeout(open, HOST_WAIT); },
-  );
+  // Coming back from another app, for example after sharing the code: answer whoever is waiting right away.
+  const onVisible = () => { if (opened && !document.hidden) beat(); };
+  document.addEventListener('visibilitychange', onVisible);
+  line.listen(open);
 
   return {
     send(id, message) { line.send('down', message, id); },
@@ -207,8 +185,8 @@ export function openRoom({ wanted, onTaken, onOpen, onMessage, onLeave, onError 
       if (opened) line.send('down', { type: 'closed' });
       closed = true;
       clearTimeout(timeout);
-      clearTimeout(hostTimer);
       clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisible);
       line.close();
     },
   };
@@ -244,13 +222,13 @@ export function joinRoom(code, { onOpen, onMessage, onClose }) {
     else onMessage(message);
   });
 
-  const timeout = setTimeout(() => finish(`Room ${code} didn't answer. Check the code and try again.`), CONNECT_TIMEOUT);
+  const timeout = setTimeout(() => finish(`Room ${code} didn't answer. Check the code, and ask the host to keep the quiz open on their screen. If it still fails, both of you refresh the page and use a new code.`), HOST_WAIT);
   const timer = setInterval(() => {
-    if (!host) return;
+    if (!host) { line.send('up', { type: 'who' }); return; }
     if (Date.now() - heard > GONE_AFTER) finish('The connection to the host was lost.');
     else line.send('up', { type: 'alive' });
   }, BEAT);
-  line.listen(() => { if (!host) line.send('up', { type: 'who' }); }, () => {});
+  line.listen(() => { if (!host) line.send('up', { type: 'who' }); });
 
   return {
     send(message) { line.send('up', message); },

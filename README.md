@@ -1,7 +1,7 @@
 # Hiragana quiz
 
 A multiplayer browser game for learning to read hiragana. Put your name on a podium, and hit the buzzer to create a room
-with a five-character code. Everyone who enters the same code on the front page plays together. Everyone gets the same 15, 20, 50 or 100 questions, hiragana to romaji, romaji to hiragana, or both.
+with a five-character code. Friends enter that code on the front page to join. Everyone gets the same 15, 20, 50 or 100 questions, hiragana to romaji, romaji to hiragana, or both.
 A correct answer is worth 100 points, plus up to 50 for speed when the timer is on.
 You can also play alone. There are no accounts.
 
