@@ -72,9 +72,9 @@ function drawPodiums(target, players, note) {
 
 function showName() {
   $('nameLead').textContent = invited()
-    ? 'You have been invited to a game. Put your name on a podium to join.'
+    ? 'You have been invited to a room. Put your name on a podium to join.'
     : 'Put your name on a podium to play.';
-  $('nameSubmit').textContent = invited() ? 'Join the game' : 'Continue';
+  $('nameSubmit').textContent = invited() ? 'Join the room' : 'Continue';
   $('playerName').value = myName;
   drawMyPlate();
   show('name');
@@ -109,7 +109,7 @@ function leave() {
   room?.close();
   game = room = gameCode = current = undefined;
   $('joinSubmit').disabled = false;
-  $('joinSubmit').textContent = 'Join';
+  $('joinSubmit').textContent = 'Join room';
 }
 
 function host() {
@@ -121,7 +121,7 @@ function host() {
   });
   $('code').textContent = '…';
   $('invite').hidden = true;
-  $('roomStatus').textContent = 'Getting a game code. You can already start on your own.';
+  $('roomStatus').textContent = 'Getting a room code. You can already start on your own.';
   game.add(HOST, myName);
   game.setup(chosenSetup());
   try {
@@ -151,12 +151,12 @@ function host() {
 function noRoom() {
   if (gameCode) return;
   $('code').textContent = 'Solo';
-  $('roomStatus').textContent = "Couldn't open the game to other players. You can still play on your own.";
+  $('roomStatus').textContent = "Couldn't open the room to other players. You can still play on your own.";
 }
 
 function join(text) {
   const code = cleanCode(text);
-  if (!code) { showHome('Enter the code the host gave you.'); return; }
+  if (!code) { showHome('Enter the room code the host gave you.'); return; }
   leave();
   showHome();
   $('joinCode').value = code.toUpperCase();
@@ -189,7 +189,7 @@ function showLobby({ players, set, direction, timed }) {
   for (const node of document.querySelectorAll('.hostOnly')) node.hidden = !hosting();
   $('guestSetup').hidden = hosting();
   $('guestSetup').textContent = `${nameOf(directions, direction)}. Letters: ${nameOf(allSets(), set)}. ${timed ? 'Against the clock' : 'No timer'}. The host starts the game.`;
-  $('lobbyTitle').textContent = hosting() ? 'Your game' : "You're in";
+  $('lobbyTitle').textContent = hosting() ? 'Your room' : "You're in";
   $('lobbyCount').textContent = players.length === 1 ? '1 player' : `${players.length} players`;
   drawPodiums($('lobbyPodiums'), players, player => (player.id === HOST ? 'Host' : 'Ready'));
   for (const input of document.querySelectorAll('[name=set]')) {

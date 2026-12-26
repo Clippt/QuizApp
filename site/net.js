@@ -76,7 +76,7 @@ export function joinRoom(code, { onOpen, onMessage, onClose }) {
     peer.destroy();
     onClose(reason);
   };
-  const timer = setTimeout(() => finish("Couldn't reach that game. Check the code, or try another network."), JOIN_TIMEOUT);
+  const timer = setTimeout(() => finish("Couldn't reach that room. Check the code, or try another network."), JOIN_TIMEOUT);
   let connection;
   peer.on('open', () => {
     if (connection) return;
@@ -87,10 +87,10 @@ export function joinRoom(code, { onOpen, onMessage, onClose }) {
       onOpen();
     });
     connection.on('data', message => { if (!done && message && message.type !== 'ping') onMessage(message); });
-    connection.on('close', () => finish('The host ended the game.'));
+    connection.on('close', () => finish('The host closed the room.'));
   });
   peer.on('error', error => {
-    if (error.type === 'peer-unavailable') finish("There's no open game with that code.");
+    if (error.type === 'peer-unavailable') finish("There's no open room with that code.");
     else if (!connection?.open) finish("Couldn't connect. Check your internet connection and try again.");
   });
 

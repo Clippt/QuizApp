@@ -55,7 +55,7 @@ svg{display:block;width:100%}
 .note{font:650 30px Archivo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,system-ui,sans-serif}
 #buzzer{border:0;padding:0;background:none;border-radius:32px}
 #buzzer svg{display:block;width:100%}
-#buzzer text{font:850 58px Archivo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,system-ui,sans-serif;font-stretch:120%}
+#buzzer text{font:850 43px Archivo,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",Meiryo,system-ui,sans-serif;font-stretch:120%}
 .dome{transition:transform .12s}
 #buzzer:hover .dome{transform:translateY(5px)}
 #buzzer:active .dome{transform:translateY(26px)}
