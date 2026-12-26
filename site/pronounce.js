@@ -1,4 +1,4 @@
-// Checks what someone said, on their own device: a small neural network (sounds.bin, trained on VOICEVOX Nemo voices) hears
+// Checks what someone said, on their own device: a small neural network (sounds.bin, made by scripts/train-sounds.py) hears
 // which Japanese sounds are in a recording, and those are compared with the letter or word that was asked. Nothing is sent anywhere.
 
 const RATE = 16000;
