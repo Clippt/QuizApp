@@ -2,13 +2,15 @@
 
 It learns from letters, made-up words and the app's own phrases, spoken by all nine VOICEVOX Nemo voices, and from letters
 and made-up words in the Indonesian of eSpeak NG: Indonesians round their lips for u, which someone who only knows Japanese
-hears as o. All are changed at random to sound like other people, rooms and microphones. The recordings of real people from recordings.py are not
+hears as o. Voices made from recordings of people who do the same (SVOX Pico, Festival, MBROLA) keep that from being tied to eSpeak's
+mechanical sound. All are changed at random to sound like other people, rooms and microphones. The recordings of real people from recordings.py are not
 used for learning, so they show how well it works for a voice that it doesn't know.
 
 Run from the main folder. Making the sounds needs the same as make-audio.py; learning needs: pip install jax optax scipy
   python3 scripts/train-sounds.py speak <folder> <minutes> <libvoicevox_onnxruntime.so> <n0.vvm>
   python3 scripts/train-sounds.py indonesian <folder> <minutes>   (needs espeak-ng)
-  python3 scripts/train-sounds.py learn <folder> <minutes>
+  python3 scripts/train-sounds.py people <folder> 0              (needs pico2wave, and festival and mbrola with their voices)
+  python3 scripts/train-sounds.py learn <folder> <minutes> [more]  (more: go on from the site/sounds.bin that is there)
 """
 import json
 import random
@@ -122,6 +124,85 @@ def indonesian(folder, minutes):
     keep(folder, waves, spoken)
 
 
+# Voices cut from recordings of real people whose u is as round as in Indonesian: SVOX Pico, and diphone voices of Festival.
+# For each: how to write the sounds that its language has.
+SAMPA = {'': '', 'k': 'k', 'g': 'g', 's': 's', 't': 't', 'd': 'd', 'n': 'n', 'f': 'f', 'b': 'b', 'p': 'p', 'm': 'm'}
+PICO = {
+    'es-ES': SAMPA | {'ch': 'tS', 'ny': 'J', 'r': '4', 'y': 'j', 'w': 'w', 'ky': 'kj', 'by': 'bj', 'py': 'pj', 'my': 'mj'},
+    'it-IT': SAMPA | {'sh': 'S', 'ch': 'tS', 'ts': 'ts', 'j': 'dZ', 'z': 'dz', 'ny': 'J', 'r': 'r', 'y': 'j', 'w': 'w', 'ky': 'kj', 'by': 'bj', 'py': 'pj', 'my': 'mj'},
+    'de-DE': SAMPA | {'sh': 'S', 'ch': 'tS', 'ts': 'ts', 'h': 'h', 'y': 'j'},
+    'fr-FR': SAMPA | {'sh': 'S', 'j': 'Z', 'z': 'z', 'ny': 'J', 'y': 'j', 'w': 'w'},
+}
+PLAIN = {one: one for one in ['', 't', 'd', 'n', 'b', 'p', 'm', 'r', 's']}
+ITALIAN = PLAIN | {'f': 'f', 'k': 'c', 'g': 'g', 'sh': 'sci', 'ch': 'ci', 'j': 'gi', 'ny': 'gn', 'ts': 'z'}
+FINNISH = PLAIN | {'k': 'k', 'g': 'g', 'h': 'h', 'y': 'j', 'f': 'f'}
+SPANISH = PLAIN | {'k': 'k', 'f': 'f', 'ch': 'ch', 'ny': 'ñ'}
+FESTIVAL = {'lp_diphone': ITALIAN, 'el_diphone': SPANISH, 'suo_fi_lj_diphone': FINNISH, 'hy_fi_mv_diphone': FINNISH}  # pc_diphone is left out, to test with
+
+
+# Diphone voices of MBROLA, made for free use that isn't sold. id1 is Indonesian and ma1 Malay, so they count more.
+MBROLA = 'id1 id1 id1 id1 id1 id1 ma1 ma1 ma1 es1 es2 es3 es4 mx1 mx2 vz1 it1 it3 it4 ro1 tr1 tr2 cr1 pl1 gr2 la1 br1 br3 lt1 hu1 de6 de7 ee1 in1 tl1'.split()
+PHONEMES = SAMPA | {'sh': 'S', 'ch': 'tS', 'j': 'dZ', 'ts': 'ts', 'z': 'z', 'h': 'h', 'ny': 'n^', 'r': 'r', 'y': 'j', 'w': 'w'}
+
+
+def italian(consonant, vowel):
+    if vowel in 'ie' and consonant in ('k', 'g'):
+        return {'k': 'ch', 'g': 'gh'}[consonant] + vowel
+    return ITALIAN[consonant].removesuffix('i' if vowel in 'ie' else ' ') + vowel
+
+
+def people(folder):
+    """The same letters and short made-up words, by voices made from recordings of people."""
+    made = Path(folder) / 'people'
+    made.mkdir(exist_ok=True, parents=True)
+    jobs = []
+    for language, spell in PICO.items():
+        for consonant, vowel in [(c, v) for c in spell for v in 'aiueo'] * 4:
+            sounds = [consonant, vowel]
+            text = spell[consonant] + vowel
+            if random.random() < 0.3:
+                more, end = random.choice(list(spell)), random.choice('aiueo')
+                sounds += [more, end]
+                text += spell[more] + end
+            text = f'<pitch level="{random.randint(75, 135)}"><speed level="{random.randint(70, 125)}"><phoneme alphabet="xsampa" ph="{text}"/></speed></pitch>'
+            jobs.append((language, [sound for sound in sounds if sound], text, made / f'{len(jobs)}.wav'))
+    with ThreadPoolExecutor(4) as workers:
+        list(workers.map(lambda job: subprocess.run(['pico2wave', '-l', job[0], '-w', job[3], job[2]], capture_output=True), jobs))
+    for name, spell in FESTIVAL.items():
+        lines = [f'(voice_{name})']
+        for consonant, vowel in [(c, v) for c in spell for v in 'aiueo'] * 4:
+            text = italian(consonant, vowel) if spell is ITALIAN else spell[consonant] + vowel
+            jobs.append((name, [sound for sound in (consonant, vowel) if sound], text, made / f'{len(jobs)}.wav'))
+            lines.append(f"(Parameter.set 'Duration_Stretch {random.uniform(0.9, 1.6):.2f})")
+            lines.append(f'(unwind-protect (utt.save.wave (utt.synth (Utterance Text "{text}")) "{jobs[-1][3]}"))')
+        script = made / f'{name}.scm'
+        script.write_text('\n'.join(lines), 'latin-1')
+        subprocess.run(['festival', '-b', script], capture_output=True)
+    for name in MBROLA:
+        for consonant, vowel in [(c, v) for c in PHONEMES for v in 'aiueo'] * 3:
+            jobs.append((name, [sound for sound in (consonant, vowel) if sound], f'[[{PHONEMES[consonant]}{vowel}]]', made / f'{len(jobs)}.wav'))
+
+    def mbrola(job):
+        done = subprocess.run(['espeak-ng', '-v', f'mb/mb-{job[0]}', '-s', str(random.randint(80, 150)), '-p', str(random.randint(30, 70)),
+                               '-w', job[3], job[2]], capture_output=True, text=True, errors='replace')
+        if done.stderr.strip():  # this voice doesn't have that pair of sounds
+            job[3].unlink(missing_ok=True)
+
+    with ThreadPoolExecutor(4) as workers:
+        list(workers.map(mbrola, [job for job in jobs if job[0] in MBROLA]))
+    waves, spoken, missing = [], [], {}
+    for person, sounds, text, file in jobs:
+        sound = subprocess.run(['ffmpeg', '-v', 'error', '-i', file, '-ac', '1', '-ar', str(MADE_AT), '-f', 's16le', '-'], capture_output=True).stdout
+        wave = np.frombuffer(sound, np.int16)
+        if len(wave) < MADE_AT / 20 or np.abs(wave).max() < 300:
+            missing[person] = missing.get(person, 0) + 1
+            continue
+        waves.append(wave)
+        spoken.append(('people', sounds))
+    keep(folder, waves, spoken)
+    print('not made:', missing)
+
+
 def load(folder):
     """(person, sounds as numbers, samples) for everything that was made."""
     numbers = {sound: i + 1 for i, sound in enumerate(SOUNDS)}
@@ -171,7 +252,7 @@ def another(wave, chance):
     from scipy.signal import oaconvolve
 
     noise = lambda length: chance.standard_normal(length, dtype=np.float32)
-    wave = np.interp(np.arange(0, len(wave) - 1, chance.uniform(0.8, 1.25)), np.arange(len(wave)), wave).astype(np.float32)
+    wave = np.interp(np.arange(0, len(wave) - 1, chance.uniform(0.87, 1.16)), np.arange(len(wave)), wave).astype(np.float32)
     if chance.random() < 0.6:
         length = int(chance.uniform(0.05, 0.35) * RATE)
         echo = noise(length) * np.exp(-6.9 * np.arange(length, dtype=np.float32) / length)
@@ -194,7 +275,7 @@ def another(wave, chance):
     return seen
 
 
-def learn(folder, minutes):
+def learn(folder, minutes, more=None):
     import jax
     import jax.numpy as jnp
     import optax
@@ -236,17 +317,18 @@ def learn(folder, minutes):
 
     made = load(folder)
     foreign = [one for one in made if one[0] == 'indonesian']
-    made = [one for one in made if one[0] != 'indonesian']
+    real = [one for one in made if one[0] == 'people']
+    made = [one for one in made if one[0] not in ('indonesian', 'people')]
     short = [one for one in made if len(one[2]) < 1.5 * RATE]
     long = [one for one in made if 1.1 * RATE <= len(one[2]) < 3.6 * RATE]
 
     def batch(seed):
         chance = np.random.default_rng(seed)
-        pool, count, frames, most = (long, 16, 520, 48) if chance.random() < 0.3 else (short, 48, 260, 12)
+        pool, count, frames, most = (long, 16, 520, 48) if chance.random() < 0.4 else (short, 48, 260, 12)
         seen, wanted = np.zeros((count, frames, BANDS), np.float32), np.zeros((count, most), np.int32)
         lengths, amounts = [], []
         while len(lengths) < count:
-            some = foreign if pool is short and chance.random() < 0.45 else pool
+            some = pool if pool is long else [pool, foreign, real][chance.choice(3, p=[0.5, 0.12, 0.38])]
             _, sounds, wave = some[chance.integers(len(some))]
             one = another(wave, chance)
             if len(one) > frames or len(sounds) > most:
@@ -257,13 +339,13 @@ def learn(folder, minutes):
             amounts.append(len(sounds))
         return seen, np.array(lengths), wanted, np.array(amounts)
 
-    net = first(jax.random.PRNGKey(0))
+    net = saved(first(jax.random.PRNGKey(0))) if more else first(jax.random.PRNGKey(0))
     state = optimizer.init(net)
     start, count, recent = time.time(), 0, deque(maxlen=100)
     with ThreadPoolExecutor(3) as workers:
         coming = deque(workers.submit(batch, seed) for seed in range(8))
         while (part := (time.time() - start) / 60 / minutes) < 1:
-            rate = 3e-3 * min(1, part * 20) * (0.5 + 0.5 * np.cos(np.pi * part)) + 2e-5
+            rate = (1.5e-3 if more else 3e-3) * min(1, part * 20) * (0.5 + 0.5 * np.cos(np.pi * part)) + 2e-5
             net, state, value = step(net, state, jnp.float32(rate), *coming.popleft().result(), jax.random.PRNGKey(count))
             coming.append(workers.submit(batch, count + 8))
             recent.append(float(value))
@@ -273,6 +355,18 @@ def learn(folder, minutes):
         for one in coming:
             one.cancel()
     save({name: np.asarray(values) for name, values in net.items()})
+
+
+def saved(net):
+    """What save() wrote, in the shapes of net."""
+    data = (ROOT / 'site/sounds.bin').read_bytes()
+    length = struct.unpack('<I', data[:4])[0]
+    numbers, at = np.frombuffer(data[4 + length:], np.int8), 0
+    for one in json.loads(data[4:4 + length])['tensors']:
+        rows = numbers[at:at + one['size']].reshape(-1, len(one['rows'])).astype(np.float32) * np.array(one['rows'], np.float32)
+        net[one['name']] = rows.reshape(net[one['name']].shape)
+        at += one['size']
+    return {name: np.asarray(values) for name, values in net.items()}
 
 
 def save(net):
@@ -289,4 +383,4 @@ def save(net):
 
 if __name__ == '__main__':
     task, folder, minutes, *rest = sys.argv[1:]
-    {'speak': speak, 'indonesian': indonesian, 'learn': learn}[task](folder, float(minutes), *rest)
+    {'speak': speak, 'indonesian': indonesian, 'people': lambda folder, _: people(folder), 'learn': learn}[task](folder, float(minutes), *rest)

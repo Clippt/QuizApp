@@ -24,6 +24,8 @@ The host has to keep the page open during the game.
 - `site/kana.js`: turns typed romaji into hiragana, and checks typed answers
 - `site/record.js`: records a voice to play it back. Nothing is sent anywhere
 - `site/pronounce.js` and `site/sounds.bin`: check on the device what someone said, with a small neural network
+  that learned from VOICEVOX Nemo, eSpeak NG, SVOX Pico, Festival and MBROLA voices. The MBROLA voices may only be used in
+  things that aren't sold, so train it again without them before selling the app
 - `site/settings.js`: choosing the daily goal, and the settings page
 - `site/page.js`: what the screens share
 - `site/text.js`: every text on the page, in Indonesian and English
