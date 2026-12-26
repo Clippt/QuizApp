@@ -2,7 +2,10 @@
   "title": "Hiragana quiz",
   "questionCounts": [15, 20, 50, 100],
   "questionsPerRound": 50,
+  "timeChoices": [0, 10, 20, 30, 60],
   "secondsPerQuestion": 20,
+  "pauseChoices": [3, 5, 10, 15],
+  "secondsBetweenQuestions": 5,
   "lookAlikes": ["あお", "いり", "うつ", "きさち", "けはほ", "こに", "しつ", "すむ", "たに", "ぬめ", "ねれわ", "のめ", "はほま", "まも", "るろ", "らろ", "くへ", "ばぼぱぽ", "ぎざ", "ぐべ"],
   "sets": [
     { "id": "daily", "group": "phrases", "name": "Daily life", "letters": [

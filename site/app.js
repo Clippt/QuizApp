@@ -33,7 +33,7 @@ let ticker;
 
 const hosting = () => Boolean(game);
 const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
-const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), count: Number(chosen('count')), timed: $('timed').checked });
+const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), count: Number(chosen('count')), seconds: Number(chosen('seconds')), pause: Number(chosen('pause')) });
 const bestKey = ({ set, direction, count }) => `points-${set}-${direction}-${count}`;
 
 const directions = [
@@ -67,6 +67,7 @@ function setPlate(svg, name, note = '') {
 function drawPodiums(target, players, note) {
   target.replaceChildren(...players.map((player, i) => {
     const item = el('li', undefined, player.id === myId ? 'me' : '');
+    item.classList.toggle('notReady', !player.ready);
     item.append(podium(player.name, note(player, i)), el('span', `${player.name}, ${note(player, i)}`, 'sr'));
     return item;
   }));
@@ -141,6 +142,7 @@ function host() {
   leaveRoom();
   startHosting();
   $('code').textContent = '…';
+  $('copy').disabled = true;
   $('roomStatus').textContent = 'Connecting to get your room code…';
   const failed = () => {
     if (gameCode) return;
@@ -154,6 +156,7 @@ function host() {
         if (gameCode === code) return;
         gameCode = code;
         $('code').textContent = code;
+        $('copy').disabled = false;
         $('codeLine').hidden = false;
         $('retry').hidden = true;
         $('roomStatus').textContent = 'Friends enter this code on the front page to join. Keep this page open while you play.';
@@ -165,6 +168,8 @@ function host() {
           if (refusal) room.send(id, { type: 'refused', reason: refusal });
         } else if (message.type === 'pick') {
           game.pick(id, message.index, message.option);
+        } else if (message.type === 'ready') {
+          game.setReady(id, message.ready);
         }
       },
       onLeave: id => game?.remove(id),
@@ -181,8 +186,19 @@ function startHosting() {
   });
   $('codeLine').hidden = false;
   $('retry').hidden = true;
-  game.add(HOST, myName);
+  game.add(HOST, myName, true);
   game.setup(chosenSetup());
+}
+
+async function copyCode() {
+  try {
+    await navigator.clipboard.writeText(gameCode);
+    $('copy').textContent = 'Copied!';
+  } catch { // the browser doesn't allow it: select the code, so it can be copied by hand
+    getSelection().selectAllChildren($('code'));
+    $('copy').textContent = 'Press Ctrl+C';
+  }
+  setTimeout(() => { $('copy').textContent = 'Copy code'; }, 2500);
 }
 
 function join(code) {
@@ -210,18 +226,36 @@ function receive(message) {
   })[message.type]?.(message);
 }
 
-function showLobby({ players, set, direction, count, timed }) {
+function showLobby({ players, set, direction, count, seconds, pause }) {
   for (const node of document.querySelectorAll('.hostOnly')) node.hidden = !hosting();
   $('guestSetup').hidden = hosting();
-  $('guestSetup').textContent = `${count} questions, ${nameOf(allSets(), set)}. ${nameOf(directions, direction)}. ${timed ? 'Against the clock' : 'No timer'}. The host starts the game.`;
+  $('summary').replaceChildren(...[
+    ['Topic', nameOf(allSets(), set)],
+    ['Direction', nameOf(directions, direction)],
+    ['Questions', count],
+    ['Time per question', seconds ? `${seconds} seconds` : 'No timer'],
+    ['Pause between questions', `${pause} seconds`],
+  ].map(([term, value]) => {
+    const item = el('div');
+    item.append(el('dt', term), el('dd', value));
+    return item;
+  }));
   $('lobbyTitle').textContent = hosting() ? 'Your room' : "You're in";
   $('lobbyCount').textContent = players.length === 1 ? '1 player' : `${players.length} players`;
-  drawPodiums($('lobbyPodiums'), players, player => (player.id === HOST ? 'Host' : 'Ready'));
+  drawPodiums($('lobbyPodiums'), players, player => (player.id === HOST ? 'Host' : player.ready ? 'Ready' : 'Not ready'));
   for (const input of document.querySelectorAll('[name=set]')) {
     const best = store.get(bestKey({ set: input.value, direction, count }));
     input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} ${input.dataset.group}${best === null ? '' : `, best ${points(Number(best))}`}`;
   }
+  const ready = players.find(p => p.id === myId)?.ready;
+  $('ready').hidden = hosting();
+  $('ready').textContent = ready ? "I'm not ready" : "I'm ready";
+  $('ready').classList.toggle('main', !ready);
+  $('ready').onclick = () => room.send({ type: 'ready', ready: !ready });
+  const others = players.filter(p => !p.ready).map(p => p.name);
   $('start').textContent = players.length === 1 ? 'Start alone' : 'Start game';
+  $('start').disabled = others.length > 0;
+  $('notReady').textContent = others.length ? `Waiting until ready: ${others.join(', ')}` : players.length > 1 ? 'Everyone is ready.' : '';
   show('lobby');
 }
 
@@ -238,12 +272,17 @@ function drawBoard(players, waiting) {
   $('score').textContent = `Score ${points(me?.score ?? 0)}`;
   $('gained').textContent = me?.gained && !waiting ? `+${me.gained}` : '';
   $('board').hidden = players.length < 2;
-  $('board').replaceChildren(...players.map(player => {
-    const item = el('li', undefined, player.id === myId ? 'me' : '');
-    item.append(el('span', player.name), el('strong', points(player.score)));
-    if (!waiting) item.append(el('small', player.gained ? `+${player.gained}` : '+0'));
-    if (waiting) item.append(el('small', waiting.includes(player.id) ? 'Thinking' : 'Answered'));
-    return item;
+  $('boardRows').replaceChildren(...players.map((player, i) => {
+    const row = el('tr', undefined, player.id === myId ? 'me' : '');
+    const [state, kind] = waiting
+      ? (waiting.includes(player.id) ? ['Thinking', ''] : ['Answered', 'answered'])
+      : [`+${player.gained}`, player.gained ? 'won' : ''];
+    const status = el('td');
+    status.append(el('span', state, `state ${kind}`));
+    const name = el('th', player.name);
+    name.scope = 'row';
+    row.append(el('td', i + 1), name, status, el('td', points(player.score)));
+    return row;
   }));
 }
 
@@ -259,6 +298,7 @@ function showQuestion(message) {
   $('options').lang = message.toRomaji ? 'en' : 'ja';
   $('verdict').textContent = '';
   $('next').hidden = true;
+  $('pause').hidden = true;
   $('options').replaceChildren(...message.options.map((option, i) => {
     const button = el('button');
     button.append(el('b', i + 1), el('span', option));
@@ -288,6 +328,19 @@ function startClock(seconds) {
   };
   tick();
   ticker = setInterval(tick, 100);
+}
+
+// Counts down to the next question, so everyone knows how long they can read the answer.
+function startPause(seconds, last) {
+  $('pause').hidden = !seconds;
+  if (!seconds) return;
+  const ends = Date.now() + seconds * 1000;
+  const tick = () => {
+    const left = Math.max(1, Math.ceil((ends - Date.now()) / 1000));
+    $('pause').replaceChildren(last ? 'Scores in ' : 'Next question in ', el('strong', left));
+  };
+  tick();
+  ticker = setInterval(tick, 200);
 }
 
 function pick(option, button) {
@@ -321,7 +374,7 @@ function showWaiting({ waiting }) {
   }
 }
 
-function showAnswer({ answer, letter, picks, players, last, auto }) {
+function showAnswer({ answer, letter, picks, players, last, pause }) {
   clearInterval(ticker);
   const mine = picks[myId];
   if (mine !== answer && !missed.some(m => m[0] === letter[0])) missed.push(letter);
@@ -338,13 +391,15 @@ function showAnswer({ answer, letter, picks, players, last, auto }) {
     if (label) button.append(el('em', label));
   });
   const opening = mine === answer ? 'Correct!' : mine === undefined ? "Time's up." : 'Not this time.';
-  $('verdict').textContent = `${opening}${letter.length > 2 ? '' : ` ${letter[0]} is ${letter[1]}.`}${hosting() || auto ? '' : ' The host goes on when ready.'}`;
+  $('verdict').textContent = `${opening}${letter.length > 2 ? '' : ` ${letter[0]} is ${letter[1]}.`}`;
   $('meaning').hidden = letter.length < 3;
   $('meaning').replaceChildren(...card(letter));
   drawLamps(current.total);
   drawBoard(players);
-  $('next').hidden = !hosting();
-  if (hosting()) {
+  startPause(pause, last);
+  // Nobody can cut the pause short for the others.
+  $('next').hidden = players.length > 1;
+  if (players.length === 1) {
     $('next').textContent = last ? 'See the scores' : 'Next question';
     $('next').focus({ preventScroll: true });
   }
@@ -418,7 +473,6 @@ async function boot() {
   if (!response.ok) throw new Error(`hiragana.json returned ${response.status}`);
   data = await response.json();
   for (const heading of document.querySelectorAll('.title')) heading.textContent = data.title;
-  $('timedLabel').textContent = `${data.secondsPerQuestion} seconds per question`;
   $('myPodium').append(podium('Your name'));
   myName = store.get('name') ?? '';
   try {
@@ -432,6 +486,8 @@ async function boot() {
   for (const input of document.querySelectorAll('#letterSets input')) input.dataset.group = 'letters';
   for (const input of document.querySelectorAll('#phraseSets input')) input.dataset.group = 'phrases';
   $('counts').append(...choices('count', data.questionCounts.map(n => ({ id: n, name: n })), data.questionsPerRound));
+  $('times').append(...choices('seconds', data.timeChoices.map(n => ({ id: n, name: n ? `${n} sec` : 'No timer' })), data.secondsPerQuestion));
+  $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: `${n} sec` })), data.secondsBetweenQuestions));
 
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('nameForm', 'submit', submitName);
@@ -441,6 +497,7 @@ async function boot() {
   on('joinForm', 'submit', event => { event.preventDefault(); enterCode(); });
   on('joinCode', 'input', () => { $('joinCode').value = cleanCode($('joinCode').value).slice(0, CODE_LENGTH); });
   on('retry', 'click', () => host());
+  on('copy', 'click', copyCode);
   on('setup', 'change', () => game.setup(chosenSetup()));
   on('start', 'click', () => game.start());
   on('next', 'click', () => (game.phase === 'question' ? game.reveal() : game.next()));

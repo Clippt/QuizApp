@@ -5,8 +5,6 @@
 const MAX_PLAYERS = 12;
 const POINTS = 100; // for a correct answer
 const SPEED_BONUS = 50; // extra for an instant answer, shrinking to 0 as the clock runs out
-const SHOW_ANSWER = 3000; // ms before a timed game moves on by itself
-const SHOW_MEANING = 6000; // the same, when there is a meaning to read
 const TIMER_GRACE = 500; // ms, so an answer sent at the last moment still arrives in time
 
 function shuffle(list) {
@@ -68,17 +66,18 @@ export class Game {
     this.set = data.sets[0].id;
     this.direction = 'read'; // read (hiragana to romaji), write (romaji to hiragana) or both
     this.count = data.questionsPerRound;
-    this.timed = true;
+    this.seconds = data.secondsPerQuestion; // 0 is no timer
+    this.pause = data.secondsBetweenQuestions;
   }
 
-  // Returns a reason if the player can't come in.
-  add(id, rawName) {
+  // Returns a reason if the player can't come in. The host is always ready; the others say so themselves.
+  add(id, rawName, isHost = false) {
     if (this.phase === 'question' || this.phase === 'reveal') return 'The game in that room has already started. Try again when the round is over.';
     if (this.players.length >= MAX_PLAYERS) return `That room is full (${MAX_PLAYERS} players).`;
     const base = String(rawName ?? '').trim().slice(0, 16) || 'Player';
     let name = base;
     for (let n = 2; this.players.some(p => p.name === name); n++) name = `${base} ${n}`;
-    this.players.push({ id, name, score: 0, gained: 0, correct: 0, time: 0 });
+    this.players.push({ id, name, isHost, ready: isHost, score: 0, gained: 0, correct: 0, time: 0 });
     if (this.phase === 'lobby') this.sendLobby();
     else this.send(id, this.lobbyMessage());
     return null;
@@ -92,22 +91,31 @@ export class Game {
   }
 
   lobbyMessage() {
-    return { type: 'lobby', players: this.standings(), set: this.set, direction: this.direction, count: this.count, timed: this.timed };
+    return { type: 'lobby', players: this.standings(), set: this.set, direction: this.direction, count: this.count, seconds: this.seconds, pause: this.pause };
   }
 
   sendLobby() { this.broadcast(this.lobbyMessage()); }
 
-  setup({ set, direction, count, timed }) {
-    Object.assign(this, { set, direction, count, timed });
+  setup({ set, direction, count, seconds, pause }) {
+    Object.assign(this, { set, direction, count, seconds, pause });
+    this.sendLobby();
+  }
+
+  setReady(id, ready) {
+    const player = this.players.find(p => p.id === id);
+    if (!player || player.isHost || this.phase !== 'lobby') return;
+    player.ready = Boolean(ready);
     this.sendLobby();
   }
 
   backToLobby() {
     this.phase = 'lobby';
+    for (const player of this.players) player.ready = player.isHost;
     this.sendLobby();
   }
 
   start() {
+    if (this.phase !== 'lobby' || this.players.some(p => !p.ready)) return;
     const letters = lettersIn(this.data, this.set);
     this.questions = drawLetters(letters, this.count).map(letter => {
       const toRomaji = this.direction === 'both' ? Math.random() < 0.5 : this.direction === 'read';
@@ -131,7 +139,7 @@ export class Game {
     for (const player of this.players) player.gained = 0;
     this.askedAt = Date.now();
     const { letter, prompt, toRomaji, options } = this.questions[this.index];
-    const seconds = this.timed ? this.data.secondsPerQuestion : null;
+    const { seconds } = this;
     this.broadcast({ type: 'question', index: this.index, total: this.questions.length, prompt, toRomaji, phrase: letter.length > 2, options, seconds, players: this.standings() });
     if (seconds) this.timer = setTimeout(() => this.reveal(), seconds * 1000 + TIMER_GRACE);
   }
@@ -144,7 +152,7 @@ export class Game {
     this.picks[id] = option;
     if (option === item.answer) {
       const took = Date.now() - this.askedAt;
-      const left = this.timed ? Math.max(0, 1 - took / (this.data.secondsPerQuestion * 1000)) : 0;
+      const left = this.seconds ? Math.max(0, 1 - took / (this.seconds * 1000)) : 0;
       player.gained = POINTS + Math.round(SPEED_BONUS * left);
       player.score += player.gained;
       player.correct++;
@@ -164,14 +172,16 @@ export class Game {
     clearTimeout(this.timer);
     this.phase = 'reveal';
     const { answer, letter } = this.questions[this.index];
-    this.broadcast({ type: 'reveal', answer, letter, picks: this.picks, players: this.standings(), last: this.index === this.questions.length - 1, auto: this.timed });
-    if (this.timed) this.timer = setTimeout(() => this.next(), letter.length > 2 ? SHOW_MEANING : SHOW_ANSWER);
+    // Everyone gets the same pause to read the answer. Only someone playing alone without a timer goes on by hand.
+    const pause = this.seconds || this.players.length > 1 ? this.pause : 0;
+    this.broadcast({ type: 'reveal', answer, letter, picks: this.picks, players: this.standings(), last: this.index === this.questions.length - 1, pause });
+    if (pause) this.timer = setTimeout(() => this.next(), pause * 1000);
   }
 
   // Most points first. A tie goes to whoever was quicker on the ones they got right.
   standings() {
     return [...this.players].sort((a, b) => b.score - a.score || a.time - b.time)
-      .map(({ id, name, score, gained, correct }) => ({ id, name, score, gained, correct }));
+      .map(({ id, name, ready, score, gained, correct }) => ({ id, name, ready, score, gained, correct }));
   }
 
   stop() { clearTimeout(this.timer); }

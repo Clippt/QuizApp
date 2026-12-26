@@ -6,11 +6,17 @@ const problems = [];
 const isText = value => typeof value === 'string' && value.trim() !== '';
 
 if (!isText(data.title)) problems.push('"title" is missing');
-for (const key of ['questionsPerRound', 'secondsPerQuestion']) {
+for (const key of ['questionsPerRound', 'secondsPerQuestion', 'secondsBetweenQuestions']) {
   if (!Number.isInteger(data[key]) || data[key] < 1) problems.push(`"${key}" must be a whole number above 0`);
 }
 if (!data.questionCounts?.every(n => Number.isInteger(n) && n > 0) || !data.questionCounts.includes(data.questionsPerRound)) {
   problems.push('"questionCounts" must be whole numbers, and include "questionsPerRound"');
+}
+if (!data.timeChoices?.every(n => Number.isInteger(n) && n >= 0) || !data.timeChoices.includes(data.secondsPerQuestion)) {
+  problems.push('"timeChoices" must be whole numbers (0 is no timer), and include "secondsPerQuestion"');
+}
+if (!data.pauseChoices?.every(n => Number.isInteger(n) && n > 0) || !data.pauseChoices.includes(data.secondsBetweenQuestions)) {
+  problems.push('"pauseChoices" must be whole numbers above 0, and include "secondsBetweenQuestions"');
 }
 if (!Array.isArray(data.lookAlikes) || !data.lookAlikes.every(isText)) problems.push('"lookAlikes" must be a list of texts');
 if (!Array.isArray(data.sets) || !data.sets.length) problems.push('"sets" is empty');

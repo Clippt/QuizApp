@@ -63,21 +63,28 @@
     <div class="lobbyTop">
       <h2 id="lobbyTitle"></h2>
       <div class="hostOnly">
-        <p id="codeLine" class="codeLine">Room code <strong id="code"></strong></p>
+        <p id="codeLine" class="codeLine">Room code <strong id="code"></strong> <button id="copy" type="button">Copy code</button></p>
         <p id="roomStatus" role="status"></p>
         <button id="retry" type="button" hidden>Try again</button>
       </div>
-      <p id="guestSetup"></p>
+      <div id="guestSetup">
+        <p>The host starts the game once everyone is ready.</p>
+        <h3>Game settings</h3>
+        <dl id="summary"></dl>
+      </div>
     </div>
     <ul id="lobbyPodiums" class="podiums"></ul>
+    <button id="ready" type="button" hidden></button>
     <form id="setup" class="hostOnly">
       <fieldset id="directions"><legend>Direction</legend></fieldset>
       <fieldset id="phraseSets"><legend>Words and phrases, with their meaning</legend></fieldset>
       <fieldset id="letterSets"><legend>Single letters</legend></fieldset>
       <fieldset id="counts"><legend>Number of questions</legend></fieldset>
+      <fieldset id="times"><legend>Time per question</legend></fieldset>
+      <fieldset id="pauses"><legend>Pause before the next question</legend></fieldset>
       <div class="row">
-        <label class="check"><input type="checkbox" id="timed" checked> <span id="timedLabel"></span></label>
         <button id="start" type="button" class="main">Start game</button>
+        <p id="notReady" role="status"></p>
       </div>
     </form>
   </section>
@@ -95,9 +102,14 @@
     <div id="meaning" hidden></div>
     <div id="feedback">
       <p id="verdict" role="status"></p>
+      <p id="pause" hidden></p>
       <button id="next" class="main" hidden>Next question</button>
     </div>
-    <ol id="board" aria-label="Scores"></ol>
+    <table id="board" hidden>
+      <caption class="sr">Leaderboard</caption>
+      <thead><tr><th scope="col"><span aria-hidden="true">#</span><span class="sr">Place</span></th><th scope="col">Player</th><th scope="col">This question</th><th scope="col">Score</th></tr></thead>
+      <tbody id="boardRows"></tbody>
+    </table>
   </section>
 
   <section id="done" hidden>
@@ -122,8 +134,8 @@
     <ellipse cx="216" cy="372" rx="170" ry="24" fill="#d99a00"/>
     <path d="M66 148h268l-26 222H92z" fill="#3b2760"/>
     <path d="M262 148h72l-26 222h-60z" fill="#2a1a49"/>
-    <path d="M160 106c0-34 14-54 40-54s40 20 40 54z" fill="#e3262e"/>
-    <path d="M216 55c15 8 24 25 24 51h-18c3-20 1-37-6-51z" fill="#b3131f"/>
+    <path class="light" d="M160 106c0-34 14-54 40-54s40 20 40 54z" fill="#e3262e"/>
+    <path class="shade" d="M216 55c15 8 24 25 24 51h-18c3-20 1-37-6-51z" fill="#b3131f"/>
     <path d="M44 106h312l-16 46H60z" fill="#1f1235"/>
     <rect x="52" y="184" width="296" height="90" rx="12" fill="#140a26"/>
     <rect class="sign" x="60" y="192" width="280" height="74" rx="6" fill="#fff"/>
