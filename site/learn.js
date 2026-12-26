@@ -488,7 +488,9 @@ function answer(isRight, picked) {
   $('checked').hidden = false;
   $('checked').className = isRight ? 'good' : 'bad';
   $('outcome').textContent = t(isRight ? 'right' : lesson.once ? 'wrong' : 'comesBack');
-  $('solution').replaceChildren(...card(exercise.letter), listenButton(exercise.letter));
+  const text = el('div');
+  text.append(...card(exercise.letter));
+  $('solution').replaceChildren(text, listenButton(exercise.letter));
   $('recordAgain').hidden = isRight || exercise.type !== 'speak';
   $('continue').textContent = t('continue');
   $('continue').focus({ preventScroll: true });

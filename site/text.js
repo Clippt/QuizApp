@@ -233,6 +233,7 @@ const texts = {
   settings: ['Pengaturan', 'Settings'],
   settingsSaved: ['Tersimpan.', 'Saved.'],
   dailyGoal: ['Target Harian', 'Daily Goal'],
+  volume: ['Volume Suara', 'Sound Volume'],
   nickname: ['Nickname', 'Nickname'],
   nicknameLead: ['Nama yang dilihat pemain lain saat bermain.', 'The name other players see during a game.'],
   changeNickname: ['Ganti Nickname', 'Change Nickname'],

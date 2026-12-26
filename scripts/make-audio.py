@@ -23,6 +23,7 @@ from loudness import finish
 ROOT = Path(__file__).parent.parent
 VOICE = 10005  # a woman's voice, "女声1"
 SPEED = 0.85  # 1 is normal speech; a little slower is easier to follow. Delete site/audio to apply a change.
+LETTER_LENGTHS = 0.11, 0.13  # seconds, before SPEED
 SAME_SOUND = {'ヲ': 'オ', 'ヂ': 'ジ', 'ヅ': 'ズ'}
 
 
@@ -46,6 +47,18 @@ def sounds_of_speech(query):
     return long_vowels(sounds)
 
 
+def letter_query(voice, kana):
+    """The voice keeps one pitch for each letter, which sounds like a robot when a letter is said alone.
+    People let it fall, so the vowel is made of two short halves, the second one lower."""
+    katakana = ''.join(chr(ord(c) + 0x60) for c in kana)
+    katakana = SAME_SOUND.get(katakana, katakana)
+    vowel = {'a': 'ア', 'i': 'イ', 'u': 'ウ', 'e': 'エ', 'o': 'オ', 'N': 'ン'}[voice.create_audio_query_from_kana(f"{katakana}'", VOICE).accent_phrases[0].moras[0].vowel]
+    query = voice.create_audio_query_from_kana(f"{katakana}'{vowel}", VOICE)
+    first, second = query.accent_phrases[0].moras
+    first.vowel_length, second.vowel_length = LETTER_LENGTHS
+    return query
+
+
 def main(runtime, model):
     data = json.loads((ROOT / 'site/hiragana.json').read_text('utf8'))
     lines = (ROOT / 'scripts/spoken.txt').read_text('utf8').splitlines()
@@ -65,10 +78,8 @@ def main(runtime, model):
             if meanings:
                 query = voice.create_audio_query(spelling.get(kana, kana.replace(' ', '')), VOICE)
             else:
-                katakana = ''.join(chr(ord(c) + 0x60) for c in kana)
-                katakana = SAME_SOUND.get(katakana, katakana)
-                query = voice.create_audio_query_from_kana(f"{katakana}'", VOICE)
-            if sounds_of_speech(query) != sounds_of_romaji(romaji):
+                query = letter_query(voice, kana)
+            if meanings and sounds_of_speech(query) != sounds_of_romaji(romaji):
                 print(f'Check how this is read: {kana} ({romaji}) sounds like {sounds_of_speech(query)}')
             query.speed_scale = SPEED
             wave = voice.synthesis(query, VOICE)

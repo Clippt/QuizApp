@@ -1,6 +1,8 @@
 // What a lesson asks, without knowing anything about the page. A letter is a [hiragana, romaji] pair;
 // a word or phrase also has its meaning in Indonesian and in English after those two.
 
+import { isLikeIt } from './game.js';
+
 const PER_LESSON = 5;
 const TILES = 10; // hiragana to choose from when putting a word together
 
@@ -23,10 +25,12 @@ export function lessonsIn(letters) {
 
 const same = (a, b) => a[0] === b[0] || a[1] === b[1] || (a[2] !== undefined && (a[2] === b[2] || a[3] === b[3]));
 
-// Four options: the right one and three others that can't be right as well.
-function options(letter, letters) {
+// Four options: the right one and three others that can't be right as well. The others are first of all from the same
+// lesson, and then about as long, or the right one would stand out: a single i between ta, yu and se.
+function options(letter, letters, lesson = []) {
   const wrong = [];
-  for (const other of shuffle(letters)) {
+  const others = shuffle(letters);
+  for (const other of [...shuffle(lesson), ...others.filter(one => isLikeIt(one, letter)), ...others]) {
     if (wrong.length < 3 && ![letter, ...wrong].some(taken => same(taken, other))) wrong.push(other);
   }
   return shuffle([letter, ...wrong]);
@@ -78,7 +82,7 @@ export function assessmentFor(items, count, poolOf) {
 // read (hiragana, pick the meaning or reading), listen (a sound, pick the hiragana),
 // recall (meaning or reading, pick the hiragana) and build (put the words of a phrase in order).
 export function exercisesFor(lesson, letters) {
-  const ask = (type, letter) => ({ type, letter, options: options(letter, letters) });
+  const ask = (type, letter) => ({ type, letter, options: options(letter, letters, lesson) });
   const first = shuffle(lesson).map(letter => ask('read', letter));
   const second = shuffle(lesson).map((letter, i) => {
     if (i % 2 === 0) return ask('listen', letter);

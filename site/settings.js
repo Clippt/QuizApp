@@ -1,6 +1,6 @@
 // The daily goal: chosen when someone starts with an account, and changed afterwards on the settings page.
 import { goals, load, setGoal } from './progress.js';
-import { $, chosen, choices, show } from './page.js';
+import { $, chosen, choices, show, volume, setVolume, listenButton } from './page.js';
 import { t } from './text.js';
 
 let onChosen;
@@ -17,14 +17,22 @@ export function askGoal(done) {
 function openSettings() {
   $('goals').replaceChildren($('goals').firstElementChild, ...goalChoices('goal', load().goal));
   $('settingsSaved').textContent = '';
+  $('volume').value = volume();
+  drawVolume();
   show('settings');
   $('settingsTitle').focus({ preventScroll: true });
 }
 
+function drawVolume() { $('volumeNow').textContent = `${volume()}%`; }
+
 export function setUpSettings(onBack) {
+  const example = listenButton(['こんにちは', 'konnichiwa']);
+  $('volumeRow').append(example);
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   for (const button of document.querySelectorAll('.openSettings')) button.addEventListener('click', openSettings);
   on('settingsBack', 'click', onBack);
+  on('volume', 'input', () => { setVolume(Number($('volume').value)); drawVolume(); });
+  on('volume', 'change', () => example.click());
   on('goals', 'change', () => {
     setGoal(Number(chosen('goal')));
     $('settingsSaved').textContent = t('settingsSaved');

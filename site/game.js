@@ -40,6 +40,10 @@ function similarPhrases([, romaji], others) {
   return others.map(other => [distance(other), other]).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
 }
 
+// Whether one doesn't stand out next to the other, as a single i would between ta, yu and se.
+const isSingle = ([, romaji]) => /^[aiueon]$/.test(romaji);
+export const isLikeIt = (a, b) => isSingle(a) === isSingle(b) && a[0].length === b[0].length && Math.abs(a[1].length - b[1].length) < 2;
+
 // A letter is a [hiragana, romaji] pair. A phrase also has its meanings after those two.
 // Wrong options for a letter come from the same set, with up to two that are easy to confuse with it.
 function makeQuestion(letter, letters, toRomaji, lookAlikes) {
@@ -47,9 +51,9 @@ function makeQuestion(letter, letters, toRomaji, lookAlikes) {
   const similar = lookAlikes.filter(group => group.includes(kana)).join('');
   // じ and ぢ are both "ji", and ず and づ are both "zu", so they are never offered against each other.
   const others = shuffle(letters).filter(other => other[1] !== romaji);
-  const confusing = others.filter(other => similar.includes(other[0])).slice(0, 2);
+  const confusing = others.filter(other => similar.includes(other[0]) && isLikeIt(other, letter)).slice(0, 2);
   const wrong = [];
-  for (const other of letter.length > 2 ? similarPhrases(letter, others) : [...confusing, ...others]) {
+  for (const other of letter.length > 2 ? similarPhrases(letter, others) : [...confusing, ...others.filter(other => isLikeIt(other, letter)), ...others]) {
     if (wrong.length < 3 && !wrong.some(w => w[1] === other[1])) wrong.push(other);
   }
   const side = toRomaji ? 1 : 0;

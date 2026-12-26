@@ -161,7 +161,12 @@ progress::-moz-progress-bar{background:var(--right);border-radius:8px}
 #outcome{font-size:20px;font-weight:800}
 #outcome:empty,#solution:empty{display:none}
 #checked.bad #outcome{color:#9c0f1b}
-#solution{display:grid;justify-items:start;gap:2px}
+#solution{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+#solution>div:first-child{display:grid;justify-items:start;gap:2px;flex:1 1 0;min-width:0}
+#solution .listen{margin:0}
+#volumeRow{display:flex;align-items:center;gap:14px;max-width:420px}
+#volume{flex:1;min-width:0;height:44px;accent-color:var(--ink)}
+#volumeNow{min-width:3.5em;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
 #solution b{font-size:24px;line-height:1.35}
 #checked.good .listen{border-color:#fff}
 #checked.good .listen:hover{background:#0f7f66}
@@ -197,8 +202,10 @@ button:hover{background:#ffd45c}
 .languages button{min-height:44px;padding:6px 16px;border:0;border-radius:0}
 .languages button[aria-pressed=true]{background:var(--ink);color:#fff}
 .languages button:focus-visible{outline-offset:-6px}
-#modes{grid-column:1/-1;width:100%;max-width:420px;margin-bottom:20px}
-#modes span{text-align:center}
+#modes{grid-column:1/-1;justify-self:end;display:inline-flex;gap:0;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+#modes label{display:block}
+#modes span{min-height:44px;height:auto;display:grid;place-items:center;padding:6px 20px;border:0;border-radius:0}
+#modes input:focus-visible+span{outline-offset:-6px}
 #topics{display:grid;gap:18px}
 .lead{margin:14px 0 26px;font-size:20px;max-width:26em}
 fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -342,7 +349,7 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
 #home.learning .lead{margin-bottom:0}
 @media(min-width:641px){
   #home{grid-template-rows:auto 1fr;row-gap:20px}
-  #modes{grid-column:2;grid-row:1;max-width:none}
+  #modes{grid-column:2;grid-row:1}
   #intro{grid-column:1;grid-row:1/3;align-self:start}
   #home :is(#learnStatus,#buzzer){grid-column:2;grid-row:2}
   #home.learning{grid-template-rows:auto auto auto}

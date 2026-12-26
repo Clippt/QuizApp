@@ -77,6 +77,30 @@ export function card([kana, romaji, indonesian, english]) {
   return parts;
 }
 
+const USUAL_VOLUME = 50; // percent
+export const volume = () => { const kept = Number(store.get('volume') ?? USUAL_VOLUME); return kept >= 0 && kept <= 100 ? kept : USUAL_VOLUME; };
+
+export function setVolume(percent) {
+  store.set('volume', percent);
+  if (sound) applyVolume(sound);
+}
+
+// iPhones don't let a page change the volume of a sound, so there it goes through a volume control of our own.
+let context;
+const controls = new WeakMap();
+function applyVolume(audio) {
+  audio.volume = volume() / 100;
+  if (Math.abs(audio.volume - volume() / 100) < 0.01 || !globalThis.AudioContext) return;
+  context ??= new AudioContext();
+  if (context.state !== 'running') context.resume();
+  if (!controls.has(audio)) {
+    const control = context.createGain();
+    context.createMediaElementSource(audio).connect(control).connect(context.destination);
+    controls.set(audio, control);
+  }
+  controls.get(audio).gain.value = volume() / 100;
+}
+
 let sound; // the answer being read aloud
 export const stopSound = () => sound?.pause();
 
@@ -101,6 +125,7 @@ export function listenButton([, romaji], small) {
     if (sound !== mine) stopSound();
     sound = mine;
     mine.currentTime = 0;
+    applyVolume(mine);
     try { await mine.play(); } catch (error) {
       if (error.name !== 'AbortError') label.textContent = t('noSound');
     }
