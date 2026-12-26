@@ -15,8 +15,8 @@ if (!data.questionCounts?.every(n => Number.isInteger(n) && n > 0) || !data.ques
 if (!data.timeChoices?.every(n => Number.isInteger(n) && n >= 0) || !data.timeChoices.includes(data.secondsPerQuestion)) {
   problems.push('"timeChoices" must be whole numbers (0 is no timer), and include "secondsPerQuestion"');
 }
-if (!data.pauseChoices?.every(n => Number.isInteger(n) && n > 0) || !data.pauseChoices.includes(data.secondsBetweenQuestions)) {
-  problems.push('"pauseChoices" must be whole numbers above 0, and include "secondsBetweenQuestions"');
+if (!data.pauseChoices?.every(n => Number.isInteger(n) && n >= 0) || !data.pauseChoices.includes(data.secondsBetweenQuestions)) {
+  problems.push('"pauseChoices" must be whole numbers (0 is manual), and include "secondsBetweenQuestions"');
 }
 if (!Array.isArray(data.lookAlikes) || !data.lookAlikes.every(isText)) problems.push('"lookAlikes" must be a list of texts');
 if (!Array.isArray(data.sets) || !data.sets.length) problems.push('"sets" is empty');

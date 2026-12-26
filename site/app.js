@@ -234,7 +234,7 @@ function showLobby({ players, set, direction, count, seconds, pause }) {
     ['Direction', nameOf(directions, direction)],
     ['Questions', count],
     ['Time per question', seconds ? `${seconds} seconds` : 'No timer'],
-    ['Pause between questions', `${pause} seconds`],
+    ['Pause between questions', pause ? `${pause} seconds` : 'Until the host goes on'],
   ].map(([term, value]) => {
     const item = el('div');
     item.append(el('dt', term), el('dd', value));
@@ -332,8 +332,11 @@ function startClock(seconds) {
 
 // Counts down to the next question, so everyone knows how long they can read the answer.
 function startPause(seconds, last) {
-  $('pause').hidden = !seconds;
-  if (!seconds) return;
+  $('pause').hidden = !seconds && hosting();
+  if (!seconds) {
+    $('pause').textContent = 'Waiting for the host to go on.';
+    return;
+  }
   const ends = Date.now() + seconds * 1000;
   const tick = () => {
     const left = Math.max(1, Math.ceil((ends - Date.now()) / 1000));
@@ -398,9 +401,9 @@ function showAnswer({ answer, letter, picks, players, last, pause }) {
   drawLamps(current.total);
   drawBoard(players);
   startPause(pause, last);
-  // Nobody can cut the pause short for the others.
-  $('next').hidden = players.length > 1;
-  if (players.length === 1) {
+  // The host goes on by hand only when the pause is set to manual.
+  $('next').hidden = Boolean(pause) || !hosting();
+  if (!pause && hosting()) {
     $('next').textContent = last ? 'See the scores' : 'Next question';
     $('next').focus({ preventScroll: true });
   }
@@ -488,7 +491,7 @@ async function boot() {
   for (const input of document.querySelectorAll('#phraseSets input')) input.dataset.group = 'phrases';
   $('counts').append(...choices('count', data.questionCounts.map(n => ({ id: n, name: n })), data.questionsPerRound));
   $('times').append(...choices('seconds', data.timeChoices.map(n => ({ id: n, name: n ? `${n} sec` : 'No timer' })), data.secondsPerQuestion));
-  $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: `${n} sec` })), data.secondsBetweenQuestions));
+  $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: n ? `${n} sec` : 'Manual' })), data.secondsBetweenQuestions));
 
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('nameForm', 'submit', submitName);

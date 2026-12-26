@@ -67,7 +67,7 @@ export class Game {
     this.direction = 'read'; // read (hiragana to romaji), write (romaji to hiragana) or both
     this.count = data.questionsPerRound;
     this.seconds = data.secondsPerQuestion; // 0 is no timer
-    this.pause = data.secondsBetweenQuestions;
+    this.pause = data.secondsBetweenQuestions; // 0 is until the host goes on
   }
 
   // Returns a reason if the player can't come in. The host is always ready; the others say so themselves.
@@ -172,8 +172,7 @@ export class Game {
     clearTimeout(this.timer);
     this.phase = 'reveal';
     const { answer, letter } = this.questions[this.index];
-    // Everyone gets the same pause to read the answer. Only someone playing alone without a timer goes on by hand.
-    const pause = this.seconds || this.players.length > 1 ? this.pause : 0;
+    const { pause } = this;
     this.broadcast({ type: 'reveal', answer, letter, picks: this.picks, players: this.standings(), last: this.index === this.questions.length - 1, pause });
     if (pause) this.timer = setTimeout(() => this.next(), pause * 1000);
   }

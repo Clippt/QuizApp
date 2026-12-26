@@ -21,7 +21,7 @@ The host has to keep the page open during the game.
 
 ## Change the letters
 
-Everything is in [`site/hiragana.json`](site/hiragana.json): the title, the choices for the number of questions, seconds per question (0 is no timer), and the pause between questions,
+Everything is in [`site/hiragana.json`](site/hiragana.json): the title, the choices for the number of questions, seconds per question (0 is no timer), and the pause between questions (0 lets the host go on by hand),
 the phrases with their meanings, the letter sets, and which letters look alike. Look-alike letters are used as wrong options.
 Check the file with `node scripts/check-letters.mjs`. A mistake there stops the site from being updated.
 
