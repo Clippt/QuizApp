@@ -19,10 +19,11 @@ export const store = {
 export const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
 export const nameOf = (list, id) => list.find(item => item.id === id)?.name;
 
+// In the order to learn them.
 const groups = {
+  letters: { all: 'allLetters', amount: 'amountLetters' },
   words: { all: 'allWords', amount: 'amountWords' },
   phrases: { all: 'allPhrases', amount: 'amountPhrases' },
-  letters: { all: 'allLetters', amount: 'amountLetters' },
 };
 
 export const setsIn = (data, group) => [
@@ -30,6 +31,7 @@ export const setsIn = (data, group) => [
   { id: `all-${group}`, name: t(groups[group].all) },
 ];
 export const allSets = data => Object.keys(groups).flatMap(group => setsIn(data, group));
+export const inLearningOrder = data => Object.keys(groups).flatMap(group => data.sets.filter(set => set.group === group));
 export function amountIn(data, set) {
   const group = data.sets.find(s => s.id === set)?.group ?? set.slice('all-'.length);
   return t(groups[group].amount, lettersIn(data, set).length);

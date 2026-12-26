@@ -1,7 +1,7 @@
 // Learning alone: a topic with its lessons, cards and word list, and the screen of one lesson.
 import { lettersIn } from './game.js';
 import { lessonsIn, exercisesFor, assessmentFor } from './lessons.js';
-import { $, el, store, chosen, nameOf, allSets, show, choices, card, listenButton, stopSound } from './page.js';
+import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound } from './page.js';
 import { goals, load, setGoal, saveAnswer, saveLesson, saveTest, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
 import { t, language } from './text.js';
 
@@ -151,7 +151,7 @@ function drawProgressPage() {
   drawWeek(progress);
   $(`goal-${progress.goal}`).checked = true;
   const known = new Set(items.map(item => item.letter[0]));
-  $('topicBars').replaceChildren(...data.sets.map(set => topicRow(set, known)));
+  $('topicBars').replaceChildren(...inLearningOrder(data).map(set => topicRow(set, known)));
 
   // Answered wrong the last time they were asked.
   const weak = items.filter(item => item.time && item.strength === 0).slice(0, MOST_WEAK);

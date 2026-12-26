@@ -480,9 +480,9 @@ async function boot() {
   $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: n ? t('sec', n) : t('manual') })), data.secondsBetweenQuestions));
 
   $('modes').append(...choices('mode', [{ id: 'quiz', name: t('modeQuiz') }, { id: 'learn', name: t('modeLearn') }], store.get('mode') === 'learn' ? 'learn' : 'quiz'));
-  $('learnWords').append(...choices('topic', topics('words'), topics('words')[0].id));
+  $('learnWords').append(...choices('topic', topics('words')));
   $('learnPhrases').append(...choices('topic', topics('phrases')));
-  $('learnLetters').append(...choices('topic', topics('letters')));
+  $('learnLetters').append(...choices('topic', topics('letters'), topics('letters')[0].id));
   setUpLearning(data, {
     onBack: () => showHome(),
     onQuiz: topic => { $(`set-${topic}`).checked = true; host(); },
