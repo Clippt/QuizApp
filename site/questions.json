@@ -1,0 +1,79 @@
+{
+  "title": "Quiz",
+  "questionsPerRound": 10,
+  "secondsPerQuestion": 20,
+  "categories": [
+    {
+      "id": "science",
+      "name": "Science",
+      "questions": [
+        { "q": "Which planet is the largest in our solar system?", "options": ["Jupiter", "Saturn", "Neptune", "Earth"], "answer": "Jupiter", "why": "Jupiter has more than twice the mass of all the other planets combined." },
+        { "q": "What is the chemical symbol for gold?", "options": ["Au", "Ag", "Go", "Gd"], "answer": "Au", "why": "Au comes from aurum, the Latin word for gold." },
+        { "q": "Which gas do plants take in for photosynthesis?", "options": ["Carbon dioxide", "Oxygen", "Nitrogen", "Hydrogen"], "answer": "Carbon dioxide", "why": "Plants use light to turn carbon dioxide and water into sugar, and release oxygen." },
+        { "q": "How many bones does a typical adult human have?", "options": ["206", "186", "226", "306"], "answer": "206", "why": "Babies are born with more, and some fuse together as they grow." },
+        { "q": "What is the hardest natural mineral on the Mohs scale?", "options": ["Diamond", "Quartz", "Topaz", "Corundum"], "answer": "Diamond", "why": "Diamond is 10 on the Mohs scale. Corundum comes next at 9." },
+        { "q": "Which part of the cell contains most of its DNA?", "options": ["Nucleus", "Ribosome", "Cell membrane", "Golgi apparatus"], "answer": "Nucleus", "why": "A small amount of DNA is also found in the mitochondria." },
+        { "q": "What does a seismometer measure?", "options": ["Ground movement", "Air pressure", "Wind speed", "Humidity"], "answer": "Ground movement", "why": "Seismometers record the shaking caused by earthquakes." },
+        { "q": "Which blood cells carry oxygen?", "options": ["Red blood cells", "White blood cells", "Platelets", "Plasma cells"], "answer": "Red blood cells", "why": "They contain haemoglobin, a protein that binds oxygen." },
+        { "q": "What is the SI unit of force?", "options": ["Newton", "Joule", "Watt", "Pascal"], "answer": "Newton", "why": "One newton accelerates one kilogram by one metre per second squared." },
+        { "q": "Which element has the atomic number 1?", "options": ["Hydrogen", "Helium", "Oxygen", "Carbon"], "answer": "Hydrogen", "why": "A hydrogen atom has a single proton." },
+        { "q": "What kind of animal is a dolphin?", "options": ["Mammal", "Fish", "Reptile", "Amphibian"], "answer": "Mammal", "why": "Dolphins breathe air and feed their young with milk." },
+        { "q": "Which planet is closest to the Sun?", "options": ["Mercury", "Venus", "Mars", "Earth"], "answer": "Mercury", "why": "Mercury goes around the Sun in about 88 days." }
+      ]
+    },
+    {
+      "id": "geography",
+      "name": "Geography",
+      "questions": [
+        { "q": "What is the capital of Australia?", "options": ["Canberra", "Sydney", "Melbourne", "Perth"], "answer": "Canberra", "why": "Canberra was purpose-built as a compromise between Sydney and Melbourne." },
+        { "q": "Which is the largest ocean?", "options": ["Pacific", "Atlantic", "Indian", "Arctic"], "answer": "Pacific", "why": "The Pacific covers about a third of the Earth's surface." },
+        { "q": "Which country is made up of more than 17,000 islands?", "options": ["Indonesia", "Madagascar", "Sri Lanka", "Cuba"], "answer": "Indonesia", "why": "Indonesia is the world's largest archipelagic state." },
+        { "q": "What is the highest mountain above sea level?", "options": ["Mount Everest", "K2", "Kilimanjaro", "Denali"], "answer": "Mount Everest", "why": "Everest stands about 8,849 metres above sea level." },
+        { "q": "Which continent is the Sahara in?", "options": ["Africa", "Asia", "Australia", "South America"], "answer": "Africa", "why": "The Sahara is the largest hot desert in the world." },
+        { "q": "What is the capital of Canada?", "options": ["Ottawa", "Toronto", "Vancouver", "Montreal"], "answer": "Ottawa", "why": "Toronto is the largest city, but Ottawa is the capital." },
+        { "q": "Which river flows through Paris?", "options": ["Seine", "Rhine", "Loire", "Danube"], "answer": "Seine", "why": "The Seine runs through the city and on to the English Channel." },
+        { "q": "What is the smallest country by area?", "options": ["Vatican City", "Monaco", "San Marino", "Liechtenstein"], "answer": "Vatican City", "why": "It covers less than half a square kilometre, inside Rome." },
+        { "q": "Which line of latitude is at zero degrees?", "options": ["The Equator", "The Tropic of Cancer", "The Arctic Circle", "The Tropic of Capricorn"], "answer": "The Equator", "why": "The Equator divides the northern and southern hemispheres." },
+        { "q": "Which country is Machu Picchu in?", "options": ["Peru", "Bolivia", "Mexico", "Chile"], "answer": "Peru", "why": "The Inca site sits high in the Andes, northwest of Cusco." },
+        { "q": "Which sea lies between Europe and Africa?", "options": ["Mediterranean Sea", "Baltic Sea", "Caribbean Sea", "Coral Sea"], "answer": "Mediterranean Sea", "why": "It meets the Atlantic at the Strait of Gibraltar." },
+        { "q": "What is the capital of Japan?", "options": ["Tokyo", "Kyoto", "Osaka", "Sapporo"], "answer": "Tokyo", "why": "Kyoto was the imperial capital for many centuries before Tokyo." }
+      ]
+    },
+    {
+      "id": "history",
+      "name": "History",
+      "questions": [
+        { "q": "In which year did the Second World War end?", "options": ["1945", "1939", "1918", "1950"], "answer": "1945", "why": "It ended in Europe in May and in the Pacific in September." },
+        { "q": "Who was the first person to walk on the Moon?", "options": ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "John Glenn"], "answer": "Neil Armstrong", "why": "Armstrong stepped out during Apollo 11 in July 1969." },
+        { "q": "Which wall came down in November 1989?", "options": ["The Berlin Wall", "Hadrian's Wall", "The Great Wall of China", "The Western Wall"], "answer": "The Berlin Wall", "why": "It had divided the city since 1961." },
+        { "q": "Which ancient civilisation built the pyramids at Giza?", "options": ["Egyptians", "Romans", "Greeks", "Persians"], "answer": "Egyptians", "why": "The Great Pyramid was built for the pharaoh Khufu." },
+        { "q": "In which year did Indonesia declare independence?", "options": ["1945", "1928", "1955", "1965"], "answer": "1945", "why": "Sukarno read the proclamation on 17 August 1945." },
+        { "q": "Which ship sank on its first voyage in 1912?", "options": ["Titanic", "Lusitania", "Bismarck", "Mary Rose"], "answer": "Titanic", "why": "The Titanic hit an iceberg in the North Atlantic." },
+        { "q": "Who became South Africa's president in 1994?", "options": ["Nelson Mandela", "Desmond Tutu", "F. W. de Klerk", "Thabo Mbeki"], "answer": "Nelson Mandela", "why": "He was elected in the country's first fully democratic election." },
+        { "q": "Which city was buried when Vesuvius erupted in AD 79?", "options": ["Pompeii", "Athens", "Carthage", "Troy"], "answer": "Pompeii", "why": "Nearby Herculaneum was buried as well." },
+        { "q": "In which country did the Renaissance begin?", "options": ["Italy", "France", "Spain", "England"], "answer": "Italy", "why": "Florence was one of its most important early centres." },
+        { "q": "Who was the first president of the United States?", "options": ["George Washington", "Thomas Jefferson", "Abraham Lincoln", "John Adams"], "answer": "George Washington", "why": "Washington served from 1789 to 1797." },
+        { "q": "The storming of the Bastille was part of which revolution?", "options": ["French Revolution", "Russian Revolution", "American Revolution", "Industrial Revolution"], "answer": "French Revolution", "why": "It took place in Paris on 14 July 1789." },
+        { "q": "Which empire was ruled by Genghis Khan?", "options": ["Mongol Empire", "Ottoman Empire", "Roman Empire", "Mughal Empire"], "answer": "Mongol Empire", "why": "He founded it in 1206 after uniting the Mongol tribes." }
+      ]
+    },
+    {
+      "id": "tech",
+      "name": "Technology",
+      "questions": [
+        { "q": "What does CPU stand for?", "options": ["Central processing unit", "Computer power unit", "Core program utility", "Central printing unit"], "answer": "Central processing unit", "why": "The CPU carries out a program's instructions." },
+        { "q": "Who invented the World Wide Web?", "options": ["Tim Berners-Lee", "Bill Gates", "Steve Jobs", "Linus Torvalds"], "answer": "Tim Berners-Lee", "why": "He proposed it in 1989 while working at CERN." },
+        { "q": "How many bits are in a byte?", "options": ["8", "4", "16", "10"], "answer": "8", "why": "Eight bits can represent 256 different values." },
+        { "q": "What does HTML describe?", "options": ["The structure of a web page", "The speed of a network", "The size of a database", "The colour of a screen"], "answer": "The structure of a web page", "why": "HTML stands for HyperText Markup Language." },
+        { "q": "What is 101 in binary as a decimal number?", "options": ["5", "3", "6", "101"], "answer": "5", "why": "It is one 4, no 2s and one 1." },
+        { "q": "Which tool did Linus Torvalds create to manage source code?", "options": ["Git", "Docker", "Jenkins", "Subversion"], "answer": "Git", "why": "He started it in 2005 for work on the Linux kernel." },
+        { "q": "What does the S in HTTPS stand for?", "options": ["Secure", "Server", "Speed", "Simple"], "answer": "Secure", "why": "HTTPS encrypts the traffic between browser and website." },
+        { "q": "Which of these is an operating system?", "options": ["Linux", "Python", "Chrome", "Excel"], "answer": "Linux", "why": "Linux runs most web servers and sits underneath Android." },
+        { "q": "Which key combination usually copies text on Windows?", "options": ["Ctrl + C", "Ctrl + V", "Ctrl + X", "Ctrl + Z"], "answer": "Ctrl + C", "why": "Ctrl + V pastes, Ctrl + X cuts and Ctrl + Z undoes." },
+        { "q": "What does RAM stand for?", "options": ["Random access memory", "Rapid action module", "Read any media", "Remote access machine"], "answer": "Random access memory", "why": "RAM holds what a computer is working on and is cleared at power-off." },
+        { "q": "Which data structure is last in, first out?", "options": ["Stack", "Queue", "Tree", "Graph"], "answer": "Stack", "why": "It works like a pile of plates: you take the top one first." },
+        { "q": "Which company makes the iPhone?", "options": ["Apple", "Samsung", "Google", "Nokia"], "answer": "Apple", "why": "Apple released the first iPhone in 2007." }
+      ]
+    }
+  ]
+}

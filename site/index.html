@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiz night</title>
+<meta name="claude:search" content="A trivia quiz game played in the browser. Pick a category, press the big red buzzer, and answer ten timed multiple-choice questions with instant explanations. Bright yellow game-show look with a row of score lamps.">
+<meta name="description" content="Ten questions, one buzzer. Pick a category and play in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f1235'/%3E%3Ccircle cx='16' cy='15' r='10' fill='%23e3262e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="home">
+    <div class="intro">
+      <h1 id="title">Quiz</h1>
+      <p id="dare">Ten questions. Pick a category and hit the buzzer.</p>
+      <fieldset id="cats"><legend>Category</legend></fieldset>
+      <label class="check"><input type="checkbox" id="timed" checked> <span id="timedLabel">20 seconds per question</span></label>
+      <p id="best"></p>
+    </div>
+    <button id="start" disabled aria-label="Start the quiz">
+      <svg viewBox="0 0 400 340" aria-hidden="true">
+        <ellipse cx="212" cy="300" rx="180" ry="34" fill="#d99a00"/>
+        <path d="M30 222v44c0 38 76 66 170 66s170-28 170-66v-44z" fill="#1f1235"/>
+        <ellipse cx="200" cy="222" rx="170" ry="66" fill="#3b2760"/>
+        <ellipse cx="200" cy="216" rx="140" ry="52" fill="#140a26"/>
+        <g class="dome">
+          <path d="M74 206C74 96 128 40 200 40s126 56 126 166c0 28-56 50-126 50S74 234 74 206z" fill="#e3262e"/>
+          <path d="M248 50c50 24 78 78 78 156 0 28-56 50-126 50 66-18 92-110 48-206z" fill="#b3131f"/>
+          <path d="M108 142c8-38 28-62 56-72" fill="none" stroke="#ff9a8f" stroke-width="14" stroke-linecap="round"/>
+          <text x="196" y="178" text-anchor="middle" fill="#fff">Play</text>
+        </g>
+      </svg>
+    </button>
+  </section>
+
+  <section id="play" hidden>
+    <header>
+      <button id="quit" class="plain">Quit</button>
+      <p id="count"></p>
+      <p id="score"></p>
+    </header>
+    <ol class="lamps" aria-hidden="true"></ol>
+    <h2 id="question" tabindex="-1"></h2>
+    <div id="clock" aria-hidden="true"><i></i></div>
+    <div id="options"></div>
+    <div id="feedback">
+      <p id="verdict" role="status"></p>
+      <button id="next" class="main" hidden>Next question</button>
+    </div>
+  </section>
+
+  <section id="done" hidden>
+    <h2 id="result" tabindex="-1"></h2>
+    <ol class="lamps" aria-hidden="true"></ol>
+    <p id="remark"></p>
+    <div class="actions">
+      <button id="again" class="main">Play again</button>
+      <button id="share">Copy challenge link</button>
+      <button id="change">Change category</button>
+    </div>
+    <p id="shared" role="status"></p>
+    <h3>Your answers</h3>
+    <ol id="review"></ol>
+  </section>
+  <p id="error" role="alert" hidden></p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
