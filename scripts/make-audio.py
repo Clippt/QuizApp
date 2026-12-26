@@ -13,7 +13,7 @@ import pyopenjtalk
 import soundfile
 
 SITE = Path(__file__).parent.parent / 'site'
-SPEED = 0.65  # 1 is normal speech; slower is easier to follow for beginners. Delete site/audio to apply a change.
+SPEED = 0.75  # 1 is normal speech; slower is easier to follow for beginners. Delete site/audio to apply a change.
 SPOKEN_AS = {'はいって': '入って'}  # would otherwise be read as は + いって, "waitte"
 
 
