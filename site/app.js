@@ -15,6 +15,9 @@ const store = {
   set(key, value) { try { localStorage.setItem('quiz-' + key, value); } catch { /* not saved */ } },
 };
 
+const VERSION = 'dev'; // filled in when the site is published
+const CHECK_UPDATE_EVERY = 30000;
+
 const HOST = 'host'; // the host's player id; guests use their connection id
 
 let data;     // hiragana.json
@@ -392,6 +395,25 @@ function choices(group, list, checked) {
   });
 }
 
+// Reloads the page when a newer version is online, but never during a game or while someone is typing.
+async function checkForUpdate() {
+  if (VERSION === 'dev' || document.hidden) return;
+  let latest;
+  try {
+    const response = await fetch(`version.txt?${Date.now()}`, { cache: 'no-store' });
+    if (!response.ok) return;
+    latest = (await response.text()).trim();
+  } catch { return; } // offline: try again next time
+  const typing = document.activeElement?.matches('input') && document.activeElement.value;
+  if (!latest || latest === VERSION || room || game || typing || $('joinCode').value) return;
+  try {
+    // Once per version, in case the browser is still given the old page.
+    if (sessionStorage.getItem('quiz-updated-to') === latest) return;
+    sessionStorage.setItem('quiz-updated-to', latest);
+  } catch { return; }
+  location.reload();
+}
+
 async function boot() {
   const response = await fetch('hiragana.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error(`hiragana.json returned ${response.status}`);
@@ -427,6 +449,8 @@ async function boot() {
     const button = $('options').children[Number(event.key) - 1];
     if (button && !button.disabled) button.click();
   });
+  setInterval(checkForUpdate, CHECK_UPDATE_EVERY);
+  document.addEventListener('visibilitychange', checkForUpdate);
   if (myName) showHome(); else showName();
 }
 
