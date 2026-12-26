@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Hiragana quiz</title>
-<meta name="claude:search" content="A multiplayer hiragana quiz game for the browser, for people learning to read Japanese. Put your name on a podium, press the big red buzzer to create a room, invite others with a code or link, and match hiragana to romaji or romaji to hiragana in ten quick questions. Bright yellow game-show look.">
+<meta name="claude:search" content="A multiplayer hiragana quiz game for the browser, for people learning to read Japanese. Put your name on a podium, press the big red buzzer to create a room, invite others with a code or link, and match hiragana to romaji or romaji to hiragana in stages of 50 quick questions. Bright yellow game-show look.">
 <meta name="description" content="Learn to read hiragana by playing. Create a room, share the link, and see who reads faster.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f1235'/%3E%3Ccircle cx='16' cy='15' r='10' fill='%23e3262e'/%3E%3C/svg%3E">
@@ -87,6 +87,7 @@
     <header>
       <button class="plain leave">Leave</button>
       <p id="count"></p>
+      <p id="scoreLine"><span id="gained"></span> <strong id="score"></strong></p>
     </header>
     <ol class="lamps" aria-hidden="true"></ol>
     <h2 id="question" tabindex="-1"><span id="ask"></span> <strong id="prompt"></strong></h2>

@@ -74,13 +74,21 @@ svg{display:block;width:100%}
 #board li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;overflow-wrap:anywhere}
 #board .me span{font-weight:800}
 #board small{grid-column:1/-1;font-size:14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:650;font-variant-numeric:tabular-nums}
+header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-between;gap:12px;font-weight:650;font-variant-numeric:tabular-nums}
 .plain{border-color:transparent;padding-inline:0;text-decoration:underline;text-underline-offset:4px}
 .lamps{list-style:none;display:flex;gap:clamp(4px,1vw,10px);margin:14px 0 clamp(24px,4vw,40px);padding:12px;background:var(--ink);border-radius:14px}
 .lamps li{flex:1;height:22px;border-radius:11px;background:#4a3870}
 .lamps .now{background:#fff}
 .lamps .hit{background:#3fe0b5}
 .lamps .miss{background:repeating-linear-gradient(135deg,#ff5a5f 0 6px,#a81722 6px 12px)}
+.lamps.many{gap:1px;padding:10px}
+.many li{border-radius:2px}
+.many .miss{background:#ff5a5f}
+#count,#scoreLine{white-space:nowrap}
+#scoreLine{position:relative}
+#gained{position:absolute;right:0;top:100%;line-height:1}
+#score{font-size:22px;font-weight:850}
+#gained{color:#0b5a48;font-weight:800}
 #clock{height:10px;margin:24px 0 18px;border-radius:5px;background:var(--dim);overflow:hidden}
 #clock i{display:block;height:100%;background:var(--ink);transform-origin:left}
 #clock.low i{background:var(--red)}
@@ -103,6 +111,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;fo
 @media(max-width:640px){
   .split{grid-template-columns:minmax(0,1fr)}
   #buzzer{max-width:300px;margin:auto}
+  header{font-size:15px}
+  #score{font-size:18px}
   #myPodium{max-width:240px;margin:auto}
   #options{grid-template-columns:minmax(0,1fr);gap:10px}
   #options button{min-height:58px;font-size:17px}

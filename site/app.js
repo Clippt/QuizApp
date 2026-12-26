@@ -31,7 +31,7 @@ let ticker;
 const hosting = () => Boolean(game);
 const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
 const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), timed: $('timed').checked });
-const bestKey = ({ set, direction }) => `best-${set}-${direction}`;
+const bestKey = ({ set, direction }) => `points-${set}-${direction}`;
 
 const directions = [
   { id: 'read', name: 'Hiragana to romaji' },
@@ -39,6 +39,7 @@ const directions = [
   { id: 'both', name: 'Both ways' },
 ];
 const allSets = () => [...data.sets, { id: 'all', name: 'Everything' }];
+const points = number => number.toLocaleString('en');
 const nameOf = (list, id) => list.find(item => item.id === id)?.name;
 const invited = () => /^#join-([a-z]+)$/.exec(location.hash)?.[1];
 
@@ -195,7 +196,7 @@ function showLobby({ players, set, direction, timed }) {
   drawPodiums($('lobbyPodiums'), players, player => (player.id === HOST ? 'Host' : 'Ready'));
   for (const input of document.querySelectorAll('[name=set]')) {
     const best = store.get(bestKey({ set: input.value, direction }));
-    input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} letters${best === null ? '' : `, best ${best}`}`;
+    input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} letters${best === null ? '' : `, best ${points(Number(best))}`}`;
   }
   $('start').textContent = players.length === 1 ? 'Start alone' : 'Start';
   show('lobby');
@@ -214,16 +215,21 @@ function showCountdown({ countdown }) {
 
 function drawLamps(total) {
   for (const list of document.querySelectorAll('.lamps')) {
+    list.classList.toggle('many', total > 20);
     list.replaceChildren(...Array.from({ length: total }, (_, i) =>
       el('li', undefined, lamps[i] ?? (i === lamps.length ? 'now' : ''))));
   }
 }
 
 function drawBoard(players, waiting) {
+  const me = players.find(p => p.id === myId);
+  $('score').textContent = `Score ${points(me?.score ?? 0)}`;
+  $('gained').textContent = me?.gained && !waiting ? `+${me.gained}` : '';
   $('board').hidden = players.length < 2;
   $('board').replaceChildren(...players.map(player => {
     const item = el('li', undefined, player.id === myId ? 'me' : '');
-    item.append(el('span', player.name), el('strong', player.score));
+    item.append(el('span', player.name), el('strong', points(player.score)));
+    if (!waiting) item.append(el('small', player.gained ? `+${player.gained}` : '+0'));
     if (waiting) item.append(el('small', waiting.includes(player.id) ? 'Thinking' : 'Answered'));
     return item;
   }));
@@ -288,10 +294,10 @@ function showWaiting({ waiting }) {
   }
 }
 
-function showAnswer({ answer, letter, picks, players, last }) {
+function showAnswer({ answer, letter, picks, players, last, auto }) {
   clearInterval(ticker);
   const mine = picks[myId];
-  if (mine !== answer) missed.push(letter);
+  if (mine !== answer && !missed.some(m => m[0] === letter[0])) missed.push(letter);
   lamps[current.index] = mine === answer ? 'hit' : 'miss';
   [...$('options').children].forEach((button, i) => {
     const option = current.options[i];
@@ -305,7 +311,7 @@ function showAnswer({ answer, letter, picks, players, last }) {
     if (label) button.append(el('em', label));
   });
   const opening = mine === answer ? 'Correct!' : mine === undefined ? "Time's up." : 'Not this time.';
-  $('verdict').textContent = `${opening} ${letter[0]} is ${letter[1]}.${hosting() ? '' : ' The host goes on when ready.'}`;
+  $('verdict').textContent = `${opening} ${letter[0]} is ${letter[1]}.${hosting() || auto ? '' : ' The host goes on when ready.'}`;
   drawLamps(current.total);
   drawBoard(players);
   $('next').hidden = !hosting();
@@ -318,13 +324,13 @@ function showAnswer({ answer, letter, picks, players, last }) {
 
 function showResult({ players, total }) {
   const place = players.findIndex(p => p.id === myId);
-  const { score } = players[place];
+  const { score, correct } = players[place];
   if (players.length === 1) {
-    $('result').textContent = `You got ${score} out of ${total}`;
-    $('remark').textContent = score === total ? 'A perfect round.' : 'Invite someone next time and see who wins.';
+    $('result').textContent = `You scored ${points(score)}`;
+    $('remark').textContent = `${correct} of ${total} correct.${correct === total ? ' A perfect stage!' : ''}`;
   } else {
     $('result').textContent = place === 0 ? 'You win!' : `${players[0].name} wins`;
-    $('remark').textContent = `You got ${score} out of ${total}.`
+    $('remark').textContent = `You scored ${points(score)}, with ${correct} of ${total} correct.`
       + (players[0].score === players[1].score ? ' The tie at the top went to the quicker player.' : '');
   }
   if (hosting()) {
@@ -332,7 +338,7 @@ function showResult({ players, total }) {
     if (score > Number(store.get(key) ?? -1)) store.set(key, score);
   }
   drawLamps(total);
-  drawPodiums($('finalPodiums'), players, (player, i) => `${i + 1}. ${player.score} of ${total}`);
+  drawPodiums($('finalPodiums'), players, (player, i) => `${i + 1}. ${points(player.score)}`);
   $('practice').hidden = !missed.length;
   $('missed').replaceChildren(...missed.map(([kana, romaji]) => {
     const item = el('li');
