@@ -21,6 +21,7 @@ The host has to keep the page open during the game.
 - `site/learn.js` and `site/lessons.js`: learning alone, with short lessons, cards and a word list
 - `site/progress.js`: XP, day streak, finished lessons and how well each item is known, kept in the browser
 - `site/accounts.js`, `site/directory.js` and `site/admin.js`: accounts, where they are kept, and signing in and the admin's page
+- `site/settings.js`: choosing the daily goal, and the settings page
 - `site/page.js`: what the screens share
 - `site/text.js`: every text on the page, in Indonesian and English
 - `site/audio`: the right answers read aloud. 73 of the vocabulary words are recordings of native Japanese speakers from

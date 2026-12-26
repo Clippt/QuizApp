@@ -30,7 +30,7 @@
   <section id="home" class="split" hidden>
     <div class="languages" role="group"></div>
     <div>
-      <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button> <button id="signIn" class="plain signIn" data-text="signIn"></button> <button id="openAdmin" class="plain" data-text="adminPage" hidden></button> <button id="signOut" class="plain" data-text="signOut" hidden></button></p>
+      <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button> <button id="signIn" class="plain signIn" data-text="signIn"></button> <button id="openAdmin" class="plain" data-text="adminPage" hidden></button> <button id="settingsLink" class="plain openSettings" data-text="settings" hidden></button> <button id="signOut" class="plain" data-text="signOut" hidden></button></p>
       <h1 class="title">Hiragana Quiz</h1>
       <fieldset id="modes"><legend class="sr" data-text="mode"></legend></fieldset>
       <p id="modeLead" class="lead"></p>
@@ -204,7 +204,7 @@
     </div>
     <h3 data-text="thisWeek"></h3>
     <ol id="week"></ol>
-    <fieldset id="goals"><legend data-text="dailyGoal"></legend></fieldset>
+    <p id="goalLine"><span id="goalNow"></span> <button type="button" class="openSettings" data-text="changeInSettings"></button></p>
     <h3 data-text="topicProgress"></h3>
     <p id="topicLead" data-text="topicLead"></p>
     <ul id="topicBars"></ul>
@@ -240,6 +240,22 @@
         <button id="endBack" type="button"></button>
       </div>
     </div>
+  </section>
+
+  <section id="goalScreen" hidden>
+    <h2 id="goalTitle" tabindex="-1" data-text="chooseGoal"></h2>
+    <p class="lead" data-text="chooseGoalLead"></p>
+    <form id="goalForm">
+      <fieldset id="firstGoals"><legend class="sr" data-text="dailyGoal"></legend></fieldset>
+      <button class="main" data-text="continue"></button>
+    </form>
+  </section>
+
+  <section id="settings" hidden>
+    <header><button id="settingsBack" class="plain" data-text="back"></button></header>
+    <h2 id="settingsTitle" tabindex="-1" data-text="settings"></h2>
+    <fieldset id="goals"><legend data-text="dailyGoal"></legend></fieldset>
+    <p id="settingsSaved" role="status"></p>
   </section>
 
   <section id="account" hidden>

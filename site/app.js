@@ -2,7 +2,8 @@ import { Game } from './game.js';
 import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
 import { $, el, store, chosen, nameOf, setsIn, allSets, amountIn, show, choices, card, listenButton, stopSound } from './page.js';
 import { setUpLearning, openTopic, drawToday } from './learn.js';
-import { setUpAccounts } from './admin.js';
+import { setUpAccounts, needsGoal } from './admin.js';
+import { setUpSettings, askGoal } from './settings.js';
 import { t, fillPage, language, languages, saveLanguage } from './text.js';
 
 const VERSION = 'dev'; // filled in when the site is published
@@ -80,6 +81,7 @@ function showHome(message = '') {
   leave();
   $('player').textContent = t('playingAs', myName);
   $('homeError').textContent = message;
+  if (needsGoal()) { askGoal(() => showHome()); return; }
   drawToday();
   show('home');
 }
@@ -488,6 +490,7 @@ async function boot() {
     onQuiz: topic => { $(`set-${topic}`).checked = true; host(); },
   });
   drawMode();
+  setUpSettings(() => showHome());
   await setUpAccounts(data, {
     goHome: () => (myName ? showHome() : showName()),
     onSignIn(name) {

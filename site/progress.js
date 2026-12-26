@@ -41,8 +41,11 @@ function change(edit) {
 
 export function onProgress(handler) { onChange = handler; }
 
-// What the admin cleared stays cleared, also when an older copy turns up.
-export const afterReset = (progress, resetAt = 0) => (progress && (progress.resetAt ?? 0) >= resetAt ? { ...empty(), ...progress } : empty(resetAt));
+// What the admin cleared stays cleared, also when an older copy turns up. Only the goal stays.
+export function afterReset(progress, resetAt = 0) {
+  const { goal, goalAt } = { ...empty(), ...progress };
+  return progress && (progress.resetAt ?? 0) >= resetAt ? { ...empty(), ...progress } : { ...empty(resetAt), goal, goalAt };
+}
 
 // Switches to the progress of an account, or without one, to that of whoever isn't signed in.
 // The first account to sign in here takes over what was learned before.

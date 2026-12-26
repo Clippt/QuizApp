@@ -10,6 +10,7 @@ import { openProgress } from './learn.js';
 import { t, language } from './text.js';
 
 const SEND_AFTER = 1500; // waits for more changes before progress is sent
+const GOAL_WAIT = 2500;
 const LISTEN_FIRST = 4000; // gives progress from another device time to arrive
 
 let data;
@@ -17,6 +18,7 @@ let me;       // { account, key, isAdmin } while signed in, and for the admin al
 let onSignIn; // (name) when someone signed in or out
 let goHome;
 let stopWatching;
+let onArrival = () => {}; // when progress came from another device
 const seen = new Map(); // account id → progress, on the admin's page
 
 const topicOf = id => `progress/${id}`;
@@ -87,7 +89,7 @@ function signOut() {
 
 function drawWho() {
   $('signIn').hidden = Boolean(me);
-  $('signOut').hidden = !me;
+  $('signOut').hidden = $('settingsLink').hidden = !me;
   $('openAdmin').hidden = !me?.isAdmin;
   // Progress and the daily assessment are only for who is signed in.
   $('today').hidden = !me;
@@ -105,6 +107,8 @@ function startSending() {
     let arrived;
     try { arrived = await open(key, account.id, sealed); } catch { return; } // not ours
     takeIn(arrived);
+    onArrival();
+    if (!$('goalScreen').hidden && !needsGoal()) goHome(); // chosen on another device
     if (!sameProgress(load(), arrived)) later(SEND_AFTER);
   });
   onProgress(() => later(SEND_AFTER));
@@ -118,6 +122,9 @@ function startSending() {
     document.removeEventListener('visibilitychange', now);
   };
 }
+
+// Someone with an account chooses a daily goal first.
+export const needsGoal = () => Boolean(me) && !me.isAdmin && !load().goalAt;
 
 /* Signing in and up */
 
@@ -150,9 +157,11 @@ function openAccount(isNew) {
 
 function showPassword(box) { box.closest('form').querySelector('.password').type = box.checked ? 'text' : 'password'; }
 
-async function enter(signedIn) {
+async function enter(signedIn, isNew) {
   stopWatching?.();
   await begin(signedIn);
+  // An account that is new to this device may have a goal already.
+  if (needsGoal() && !isNew) await new Promise(resolve => { onArrival = resolve; setTimeout(resolve, GOAL_WAIT); });
   onSignIn(signedIn.account.name);
 }
 
@@ -182,7 +191,7 @@ function submitSignUp(event) {
     if (wrong) { problem('signUpError', wrong, SHORTEST_PASSWORD); return; }
     const { account, key } = await newAccount(name, password, admin);
     await addSignUp(account);
-    await enter({ account, key, isAdmin: false });
+    await enter({ account, key, isAdmin: false }, true);
   });
 }
 

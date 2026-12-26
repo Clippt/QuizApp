@@ -79,8 +79,12 @@ h2:focus{outline:0}
 #week .reached i{background:var(--right)}
 #week em{font-style:normal;font-size:15px}
 #week small{font-size:15px;font-weight:650}
-#goals{grid-template-columns:repeat(3,minmax(0,1fr))}
-#goals span{text-align:center}
+#goalLine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;font-weight:650}
+#firstGoals,#goals{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+#goalForm{display:grid;gap:22px;justify-items:start}
+#goalForm fieldset{width:100%}
+#settings fieldset{margin-top:22px}
+#settingsSaved{min-height:1.5em;margin-top:12px}
 #topicBars{list-style:none;margin:0;padding:18px;display:grid;gap:16px;border-radius:14px;background:var(--paper)}
 #topicLead{margin-bottom:12px}
 #topicBars li{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px}
@@ -218,7 +222,7 @@ svg{display:block;width:100%}
 #buzzer:active .dome{transform:translateY(26px)}
 #buzzer:disabled{opacity:.5;cursor:default}
 
-#play,#done,#lobby,#topic,#lesson,#myProgress,#account,#admin{width:100%;max-width:860px;margin:auto}
+#play,#done,#lobby,#topic,#lesson,#myProgress,#account,#admin,#goalScreen,#settings{width:100%;max-width:860px;margin:auto}
 .lobbyTop{margin:16px 0 8px}
 .lobbyTop h2{margin-bottom:10px}
 .codeLine{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}

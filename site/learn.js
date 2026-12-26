@@ -2,7 +2,7 @@
 import { lettersIn } from './game.js';
 import { lessonsIn, exercisesFor, assessmentFor } from './lessons.js';
 import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound } from './page.js';
-import { goals, load, setGoal, saveAnswer, saveLesson, saveTest, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
+import { load, saveAnswer, saveLesson, saveTest, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
 import { t, language } from './text.js';
 
 const ASSESSMENT = 10; // questions
@@ -131,7 +131,7 @@ export function drawToday() {
 export function openProgress(someone) {
   viewed = someone;
   $('progressTitle').textContent = someone?.name ?? t('progressTitle');
-  $('assessmentPanel').hidden = $('goals').hidden = $('topicLead').hidden = Boolean(someone);
+  $('assessmentPanel').hidden = $('goalLine').hidden = $('topicLead').hidden = Boolean(someone);
   $('manage').hidden = true;
   drawProgressPage();
   show('myProgress');
@@ -149,7 +149,7 @@ function drawProgressPage() {
   $('startAssessment').disabled = !items.length;
 
   drawWeek(progress);
-  $(`goal-${progress.goal}`).checked = true;
+  $('goalNow').textContent = t('goalNow', progress.goal);
   const known = new Set(items.map(item => item.letter[0]));
   $('topicBars').replaceChildren(...inLearningOrder(data).map(set => topicRow(set, known)));
 
@@ -362,7 +362,6 @@ function onKey(event) {
 export function setUpLearning(quizData, { onBack, onQuiz }) {
   data = quizData;
   importOldLessons(data);
-  $('goals').append(...choices('goal', goals.map(xp => ({ id: xp, name: `${xp} XP` }))));
   $('views').append(...choices('view', ['lessons', 'cards', 'list'].map(id => ({ id, name: t(`view-${id}`) })), 'lessons'));
   drawView();
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
@@ -380,7 +379,6 @@ export function setUpLearning(quizData, { onBack, onQuiz }) {
   on('startAssessment', 'click', startAssessment);
   on('seeProgress', 'click', () => openProgress());
   on('progressBack', 'click', () => (viewed ? viewed.onBack() : onBack()));
-  on('goals', 'change', () => { setGoal(Number(chosen('goal'))); drawProgressPage(); });
   on('continue', 'click', goOn);
   on('nextLesson', 'click', () => startLesson(lesson.index + 1));
   addEventListener('keydown', onKey);
