@@ -104,9 +104,6 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
 #options .wrong:disabled{background:var(--red);border-color:var(--red);color:#fff}
 #feedback{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:96px;margin-top:14px}
 #next{flex:none}
-#ready{text-align:center}
-#countdown{font-size:clamp(88px,22vw,220px);font-stretch:120%;font-weight:850;line-height:1}
-#result{margin-top:10px;font-size:28px;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
 #remark{font-size:20px;margin-top:10px}
 @media(max-width:640px){
   .split{grid-template-columns:minmax(0,1fr)}

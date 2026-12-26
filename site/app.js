@@ -179,7 +179,6 @@ function receive(message) {
   ({
     you() { myId = message.id; },
     lobby: showLobby,
-    start: showCountdown,
     question: showQuestion,
     waiting: showWaiting,
     reveal: showAnswer,
@@ -198,19 +197,8 @@ function showLobby({ players, set, direction, timed }) {
     const best = store.get(bestKey({ set: input.value, direction }));
     input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} letters${best === null ? '' : `, best ${points(Number(best))}`}`;
   }
-  $('start').textContent = players.length === 1 ? 'Start alone' : 'Start';
+  $('start').textContent = players.length === 1 ? 'Start alone' : 'Start game';
   show('lobby');
-}
-
-// 3, 2, 1, Start! in four equal steps, then the host sends the first question.
-function showCountdown({ countdown }) {
-  const steps = ['3', '2', '1', 'Start!'];
-  show('ready');
-  $('countdown').textContent = steps.shift();
-  ticker = setInterval(() => {
-    $('countdown').textContent = steps.shift();
-    if (!steps.length) clearInterval(ticker);
-  }, countdown / 4);
 }
 
 function drawLamps(total) {
@@ -350,7 +338,7 @@ function showResult({ players, total }) {
   $('again').hidden = !hosting();
   $('guestAgain').hidden = hosting();
   show('done');
-  $('resultTitle').focus({ preventScroll: true });
+  $('result').focus({ preventScroll: true });
 }
 
 async function copyInvite() {

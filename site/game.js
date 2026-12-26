@@ -3,7 +3,6 @@
 // and broadcast(message).
 
 const MAX_PLAYERS = 12;
-const COUNTDOWN = 3000; // ms between the host pressing Start and the first question
 const POINTS = 100; // for a correct answer
 const SPEED_BONUS = 50; // extra for an instant answer, shrinking to 0 as the clock runs out
 const SHOW_ANSWER = 3000; // ms before a timed game moves on by itself
@@ -55,7 +54,7 @@ export class Game {
     this.send = send;
     this.broadcast = broadcast;
     this.players = [];
-    this.phase = 'lobby'; // lobby, starting, question, reveal, done
+    this.phase = 'lobby'; // lobby, question, reveal, done
     this.set = data.sets[0].id;
     this.direction = 'read'; // read (hiragana to romaji), write (romaji to hiragana) or both
     this.timed = true;
@@ -63,7 +62,7 @@ export class Game {
 
   // Returns a reason if the player can't come in.
   add(id, rawName) {
-    if (['starting', 'question', 'reveal'].includes(this.phase)) return 'The game in that room has already started. Try again when the round is over.';
+    if (this.phase === 'question' || this.phase === 'reveal') return 'The game in that room has already started. Try again when the round is over.';
     if (this.players.length >= MAX_PLAYERS) return `That room is full (${MAX_PLAYERS} players).`;
     const base = String(rawName ?? '').trim().slice(0, 16) || 'Player';
     let name = base;
@@ -105,9 +104,7 @@ export class Game {
     });
     this.index = -1;
     for (const player of this.players) Object.assign(player, { score: 0, gained: 0, correct: 0, time: 0 });
-    this.phase = 'starting';
-    this.broadcast({ type: 'start', countdown: COUNTDOWN });
-    this.timer = setTimeout(() => this.next(), COUNTDOWN);
+    this.next();
   }
 
   next() {
