@@ -22,6 +22,7 @@ h2:focus{outline:0}
 #meaning b{font-size:24px;line-height:1.35}
 #meaning strong{margin-top:6px;font-size:26px;line-height:1.25}
 .listen{display:inline-flex;align-items:center;gap:10px;margin-top:12px}
+.listen svg{flex:none;width:24px}
 #meaning em,#missed em{font-style:normal}
 .phrases li{flex:1 1 230px;justify-items:start!important;align-content:start}
 .phrases li b{font-size:21px!important}
