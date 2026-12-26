@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hiragana quiz</title>
+<title>Hiragana Quiz</title>
 <meta name="claude:search" content="A multiplayer hiragana quiz game for the browser, for people learning to read Japanese. Put your name on a podium, press the big red buzzer to create a room, play with everyone who enters the same room code, and match Japanese phrases or letters between hiragana and romaji, learning what each phrase means. Bright yellow game-show look.">
 <meta name="description" content="Learn to read hiragana by playing. Create a room, share the code, and see who reads faster.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
   <section id="name" class="split" hidden>
     <div class="languages" role="group"></div>
     <div>
-      <h1 class="title">Hiragana quiz</h1>
+      <h1 class="title">Hiragana Quiz</h1>
       <p class="lead" data-text="nameLead"></p>
       <form id="nameForm" novalidate>
         <label for="playerName" data-text="yourName"></label>
@@ -30,7 +30,7 @@
     <div class="languages" role="group"></div>
     <div>
       <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button></p>
-      <h1 class="title">Hiragana quiz</h1>
+      <h1 class="title">Hiragana Quiz</h1>
       <fieldset id="modes"><legend class="sr" data-text="mode"></legend></fieldset>
       <p id="modeLead" class="lead"></p>
       <form id="joinForm" novalidate>
@@ -42,6 +42,15 @@
         <p id="homeError" class="problem" role="alert"></p>
       </form>
       <div id="topics">
+        <div id="today">
+          <dl id="todayStats" class="stats"></dl>
+          <progress id="goalBar" data-label="dailyGoal"></progress>
+          <p id="goalNote"></p>
+          <div class="row">
+            <button id="assessment" type="button" class="main" data-text="assessment"></button>
+            <button id="seeProgress" type="button" data-text="seeProgress"></button>
+          </div>
+        </div>
         <fieldset id="learnWords"><legend data-text="wordSets"></legend></fieldset>
         <fieldset id="learnPhrases"><legend data-text="phraseSets"></legend></fieldset>
         <fieldset id="learnLetters"><legend data-text="letterSets"></legend></fieldset>
@@ -160,7 +169,28 @@
       <ul id="words" class="wordRows"></ul>
     </div>
     <button id="quizThis" type="button" data-text="quizThis"></button>
-    <p id="voice" data-text="voice"></p>
+    <p id="voice"><span data-text="voice"></span> <a href="https://kanjialive.com" target="_blank" rel="noopener">Kanji alive</a> <span data-text="voiceRest"></span></p>
+  </section>
+
+  <section id="myProgress" hidden>
+    <header><button id="progressBack" class="plain" data-text="back"></button></header>
+    <h2 id="progressTitle" tabindex="-1" data-text="progressTitle"></h2>
+    <dl id="stats" class="stats"></dl>
+    <div class="panel">
+      <h3 data-text="assessment"></h3>
+      <p id="assessmentNote"></p>
+      <button id="startAssessment" type="button" class="main"></button>
+    </div>
+    <h3 data-text="thisWeek"></h3>
+    <ol id="week"></ol>
+    <fieldset id="goals"><legend data-text="dailyGoal"></legend></fieldset>
+    <h3 data-text="topicProgress"></h3>
+    <p id="topicLead" data-text="topicLead"></p>
+    <ul id="topicBars"></ul>
+    <div id="weak">
+      <h3 data-text="toRepeat"></h3>
+      <ul id="weakWords" class="wordRows"></ul>
+    </div>
   </section>
 
   <section id="lesson" hidden>
@@ -182,9 +212,11 @@
     <div id="lessonEnd" hidden>
       <h2 id="endTitle" tabindex="-1"></h2>
       <p id="endRemark"></p>
+      <p id="endXp"></p>
+      <ul id="endMissed" class="wordRows"></ul>
       <div class="row">
         <button id="nextLesson" type="button" class="main" data-text="nextLesson"></button>
-        <button id="endBack" type="button" data-text="toTopic"></button>
+        <button id="endBack" type="button"></button>
       </div>
     </div>
   </section>

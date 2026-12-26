@@ -1,5 +1,5 @@
 {
-  "title": { "id": "Kuis hiragana", "en": "Hiragana quiz" },
+  "title": { "id": "Kuis Hiragana", "en": "Hiragana Quiz" },
   "questionCounts": [15, 20, 50, 100],
   "questionsPerRound": 50,
   "timeChoices": [0, 10, 20, 30, 60],
@@ -8,7 +8,7 @@
   "secondsBetweenQuestions": 10,
   "lookAlikes": ["あお", "いり", "うつ", "きさち", "けはほ", "こに", "しつ", "すむ", "たに", "ぬめ", "ねれわ", "のめ", "はほま", "まも", "るろ", "らろ", "くへ", "ばぼぱぽ", "ぎざ", "ぐべ"],
   "sets": [
-    { "id": "daily", "group": "phrases", "name": { "id": "Sehari-hari", "en": "Daily life" }, "letters": [
+    { "id": "daily", "group": "phrases", "name": { "id": "Sehari-hari", "en": "Daily Life" }, "letters": [
       ["おはよう ございます", "ohayou gozaimasu", "Selamat pagi", "Good morning"],
       ["こんにちは", "konnichiwa", "Halo / selamat siang", "Hello"],
       ["こんばんは", "konbanwa", "Selamat malam (menyapa)", "Good evening"],
@@ -60,7 +60,7 @@
       ["て を あらいます", "te o araimasu", "Saya mencuci tangan", "I wash my hands"],
       ["そら が きれい です", "sora ga kirei desu", "Langitnya indah", "The sky is beautiful"]
     ] },
-    { "id": "talk", "group": "phrases", "name": { "id": "Tanya jawab", "en": "Questions and replies" }, "letters": [
+    { "id": "talk", "group": "phrases", "name": { "id": "Tanya Jawab", "en": "Questions and Replies" }, "letters": [
       ["ほんとう です か", "hontou desu ka", "Benarkah?", "Really?"],
       ["おげんき です か", "ogenki desu ka", "Apa kabar?", "How are you?"],
       ["はい、げんき です", "hai, genki desu", "Ya, saya baik", "Yes, I'm fine"],
@@ -112,7 +112,7 @@
       ["きに しないで ください", "kini shinaide kudasai", "Jangan dipikirkan", "Don't mind it"],
       ["やくそく です よ", "yakusoku desu yo", "Janji ya", "It's a promise"]
     ] },
-    { "id": "out", "group": "phrases", "name": { "id": "Bepergian", "en": "Out and about" }, "letters": [
+    { "id": "out", "group": "phrases", "name": { "id": "Bepergian", "en": "Out and About" }, "letters": [
       ["いくら です か", "ikura desu ka", "Berapa harganya?", "How much is it?"],
       ["たかい です ね", "takai desu ne", "Mahal ya", "It's expensive, isn't it"],
       ["やすい です", "yasui desu", "Murah", "It's cheap"],
@@ -164,19 +164,19 @@
       ["あぶない です よ", "abunai desu yo", "Awas, bahaya", "That's dangerous"],
       ["また きます", "mata kimasu", "Saya akan datang lagi", "I'll come again"]
     ] },
-    { "id": "home", "group": "words", "name": { "id": "Orang dan rumah", "en": "People and home" }, "letters": [
+    { "id": "home", "group": "words", "name": { "id": "Orang dan Rumah", "en": "People and Home" }, "letters": [
       ["かぞく", "kazoku", "Keluarga", "Family"],
-      ["ちち", "chichi", "Ayah (saya)", "(My) father"],
-      ["はは", "haha", "Ibu (saya)", "(My) mother"],
-      ["あに", "ani", "Kakak laki-laki (saya)", "(My) older brother"],
-      ["あね", "ane", "Kakak perempuan (saya)", "(My) older sister"],
-      ["おとうと", "otouto", "Adik laki-laki", "Younger brother"],
-      ["いもうと", "imouto", "Adik perempuan", "Younger sister"],
+      ["ちち", "chichi", "Ayah (Saya)", "(My) Father"],
+      ["はは", "haha", "Ibu (Saya)", "(My) Mother"],
+      ["あに", "ani", "Kakak Laki-laki (Saya)", "(My) Older Brother"],
+      ["あね", "ane", "Kakak Perempuan (Saya)", "(My) Older Sister"],
+      ["おとうと", "otouto", "Adik Laki-laki", "Younger Brother"],
+      ["いもうと", "imouto", "Adik Perempuan", "Younger Sister"],
       ["ともだち", "tomodachi", "Teman", "Friend"],
       ["せんせい", "sensei", "Guru", "Teacher"],
       ["がくせい", "gakusei", "Pelajar", "Student"],
       ["こども", "kodomo", "Anak", "Child"],
-      ["おとな", "otona", "Orang dewasa", "Adult"],
+      ["おとな", "otona", "Orang Dewasa", "Adult"],
       ["ひと", "hito", "Orang", "Person"],
       ["なまえ", "namae", "Nama", "Name"],
       ["いえ", "ie", "Rumah", "House"],
@@ -196,8 +196,8 @@
       ["ねこ", "neko", "Kucing", "Cat"],
       ["いぬ", "inu", "Anjing", "Dog"]
     ] },
-    { "id": "food", "group": "words", "name": { "id": "Makanan dan tempat", "en": "Food and places" }, "letters": [
-      ["ごはん", "gohan", "Nasi, makanan", "Rice, meal"],
+    { "id": "food", "group": "words", "name": { "id": "Makanan dan Tempat", "en": "Food and Places" }, "letters": [
+      ["ごはん", "gohan", "Nasi, Makanan", "Rice, Meal"],
       ["みず", "mizu", "Air", "Water"],
       ["おちゃ", "ocha", "Teh", "Tea"],
       ["ぎゅうにゅう", "gyuunyuu", "Susu", "Milk"],
@@ -207,41 +207,41 @@
       ["やさい", "yasai", "Sayur", "Vegetables"],
       ["くだもの", "kudamono", "Buah", "Fruit"],
       ["りんご", "ringo", "Apel", "Apple"],
-      ["みかん", "mikan", "Jeruk mandarin", "Mandarin orange"],
+      ["みかん", "mikan", "Jeruk Mandarin", "Mandarin Orange"],
       ["いちご", "ichigo", "Stroberi", "Strawberry"],
       ["しお", "shio", "Garam", "Salt"],
       ["さとう", "satou", "Gula", "Sugar"],
       ["あさごはん", "asagohan", "Sarapan", "Breakfast"],
-      ["ひるごはん", "hirugohan", "Makan siang", "Lunch"],
-      ["ばんごはん", "bangohan", "Makan malam", "Dinner"],
+      ["ひるごはん", "hirugohan", "Makan Siang", "Lunch"],
+      ["ばんごはん", "bangohan", "Makan Malam", "Dinner"],
       ["えき", "eki", "Stasiun", "Station"],
       ["みせ", "mise", "Toko", "Shop"],
       ["がっこう", "gakkou", "Sekolah", "School"],
       ["だいがく", "daigaku", "Universitas", "University"],
       ["かいしゃ", "kaisha", "Perusahaan", "Company"],
-      ["びょういん", "byouin", "Rumah sakit", "Hospital"],
+      ["びょういん", "byouin", "Rumah Sakit", "Hospital"],
       ["ぎんこう", "ginkou", "Bank", "Bank"],
-      ["ゆうびんきょく", "yuubinkyoku", "Kantor pos", "Post office"],
+      ["ゆうびんきょく", "yuubinkyoku", "Kantor Pos", "Post Office"],
       ["としょかん", "toshokan", "Perpustakaan", "Library"],
       ["こうえん", "kouen", "Taman", "Park"],
       ["くるま", "kuruma", "Mobil", "Car"],
       ["でんしゃ", "densha", "Kereta", "Train"],
       ["じてんしゃ", "jitensha", "Sepeda", "Bicycle"]
     ] },
-    { "id": "time", "group": "words", "name": { "id": "Waktu, alam, dan sifat", "en": "Time, nature and describing" }, "letters": [
+    { "id": "time", "group": "words", "name": { "id": "Waktu, Alam, dan Sifat", "en": "Time, Nature and Describing" }, "letters": [
       ["いま", "ima", "Sekarang", "Now"],
-      ["きょう", "kyou", "Hari ini", "Today"],
+      ["きょう", "kyou", "Hari Ini", "Today"],
       ["あした", "ashita", "Besok", "Tomorrow"],
       ["きのう", "kinou", "Kemarin", "Yesterday"],
       ["あさ", "asa", "Pagi", "Morning"],
       ["ひる", "hiru", "Siang", "Daytime"],
       ["よる", "yoru", "Malam", "Night"],
-      ["まいにち", "mainichi", "Setiap hari", "Every day"],
-      ["ことし", "kotoshi", "Tahun ini", "This year"],
-      ["はる", "haru", "Musim semi", "Spring"],
-      ["なつ", "natsu", "Musim panas", "Summer"],
-      ["あき", "aki", "Musim gugur", "Autumn"],
-      ["ふゆ", "fuyu", "Musim dingin", "Winter"],
+      ["まいにち", "mainichi", "Setiap Hari", "Every Day"],
+      ["ことし", "kotoshi", "Tahun Ini", "This Year"],
+      ["はる", "haru", "Musim Semi", "Spring"],
+      ["なつ", "natsu", "Musim Panas", "Summer"],
+      ["あき", "aki", "Musim Gugur", "Autumn"],
+      ["ふゆ", "fuyu", "Musim Dingin", "Winter"],
       ["あめ", "ame", "Hujan", "Rain"],
       ["ゆき", "yuki", "Salju", "Snow"],
       ["そら", "sora", "Langit", "Sky"],
@@ -251,12 +251,12 @@
       ["おおきい", "ookii", "Besar", "Big"],
       ["ちいさい", "chiisai", "Kecil", "Small"],
       ["あたらしい", "atarashii", "Baru", "New"],
-      ["ふるい", "furui", "Lama, tua (benda)", "Old (things)"],
-      ["たかい", "takai", "Tinggi, mahal", "High, expensive"],
+      ["ふるい", "furui", "Lama, Tua (Benda)", "Old (Things)"],
+      ["たかい", "takai", "Tinggi, Mahal", "High, Expensive"],
       ["やすい", "yasui", "Murah", "Cheap"],
       ["おいしい", "oishii", "Enak", "Delicious"],
       ["あつい", "atsui", "Panas", "Hot"],
-      ["さむい", "samui", "Dingin (cuaca)", "Cold (weather)"],
+      ["さむい", "samui", "Dingin (Cuaca)", "Cold (Weather)"],
       ["たのしい", "tanoshii", "Menyenangkan", "Fun"],
       ["むずかしい", "muzukashii", "Sulit", "Difficult"]
     ] },

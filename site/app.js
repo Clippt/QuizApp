@@ -1,7 +1,7 @@
 import { Game } from './game.js';
 import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
 import { $, el, store, chosen, nameOf, setsIn, allSets, amountIn, show, choices, card, listenButton, stopSound } from './page.js';
-import { setUpLearning, openTopic } from './learn.js';
+import { setUpLearning, openTopic, drawToday } from './learn.js';
 import { t, fillPage, language, languages, saveLanguage } from './text.js';
 
 const VERSION = 'dev'; // filled in when the site is published
@@ -79,6 +79,7 @@ function showHome(message = '') {
   leave();
   $('player').textContent = t('playingAs', myName);
   $('homeError').textContent = message;
+  drawToday();
   show('home');
 }
 

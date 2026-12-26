@@ -1,20 +1,24 @@
 // Learning alone: a topic with its lessons, cards and word list, and the screen of one lesson.
 import { lettersIn } from './game.js';
-import { lessonsIn, exercisesFor } from './lessons.js';
+import { lessonsIn, exercisesFor, assessmentFor } from './lessons.js';
 import { $, el, store, chosen, nameOf, allSets, show, choices, card, listenButton, stopSound } from './page.js';
+import { goals, load, setGoal, saveAnswer, saveLesson, saveTest, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
 import { t, language } from './text.js';
+
+const ASSESSMENT = 10; // questions
+const MOST_WEAK = 8;   // items shown under "worth repeating"
 
 let data;
 let topic;    // the chosen set
 let letters;  // everything in it
 let at = 0;   // the card on screen
-let lesson;   // the lesson being done: { index, left, total, done, asked, wrong }
+let lesson;   // the lesson or daily assessment being done: { index, isTest, left, total, done, asked, wrong }
 
 const meaningOf = letter => letter[language === 'id' ? 2 : 3];
 // What the hiragana stands for: the meaning of a word or phrase, or the reading of a letter.
 const answerOf = letter => meaningOf(letter) ?? letter[1];
 const japanese = (tag, text) => { const node = el(tag, text); node.lang = 'ja'; return node; };
-const lessonKey = index => `lesson-${topic}-${index}`;
+const lessonKey = index => `${topic}-${index}`;
 
 function button(text, className, onClick) {
   const node = el('button', text, className);
@@ -25,9 +29,13 @@ function button(text, className, onClick) {
 
 /* A topic */
 
-export function openTopic(id) {
+function selectTopic(id) {
   topic = id;
   letters = lettersIn(data, topic);
+}
+
+export function openTopic(id) {
+  selectTopic(id);
   const last = Number(store.get(`card-${topic}`));
   at = last < letters.length ? last : 0;
   $('search').value = '';
@@ -46,12 +54,13 @@ function drawView() {
 
 function drawLessons() {
   const lessons = lessonsIn(letters);
-  const results = lessons.map((_, i) => store.get(lessonKey(i)));
-  const next = results.indexOf(null);
-  $('lessonsDone').textContent = t('lessonsDone', results.filter(r => r !== null).length, lessons.length);
+  const done = load().lessons;
+  const results = lessons.map((_, i) => done[lessonKey(i)]);
+  const next = results.indexOf(undefined);
+  $('lessonsDone').textContent = t('lessonsDone', results.filter(r => r !== undefined).length, lessons.length);
   $('lessonList').replaceChildren(...lessons.map((items, i) => {
     const item = el('li');
-    const state = results[i] === null ? '' : 'done';
+    const state = results[i] === undefined ? '' : 'done';
     const start = button(undefined, `${state} ${i === next ? 'upNext' : ''}`, () => startLesson(i));
     const text = el('span');
     text.append(el('strong', t('lesson', i + 1)), japanese('small', items.map(letter => letter[0]).join('、')));
@@ -98,11 +107,102 @@ function wordRow(letter, tag) {
   return row;
 }
 
-/* A lesson */
+/* Progress */
+
+function drawStats(target, stats) {
+  $(target).replaceChildren(...stats.map(([name, value]) => {
+    const item = el('div');
+    item.append(el('dt', t(name)), el('dd', value.toLocaleString(language)));
+    return item;
+  }));
+}
+
+// The short version on the front page.
+export function drawToday() {
+  const progress = load();
+  const xp = xpToday(progress);
+  drawStats('todayStats', [['streak', streakOf(progress)], ['xpToday', xp], ['itemsLearned', learned(data, progress).length]]);
+  $('goalBar').max = progress.goal;
+  $('goalBar').value = xp;
+  $('goalNote').textContent = xp < progress.goal ? t('goalLeft', progress.goal - xp) : t('goalReached');
+}
+
+function openProgress() {
+  drawProgressPage();
+  show('myProgress');
+  $('progressTitle').focus({ preventScroll: true });
+}
+
+function drawProgressPage() {
+  const progress = load();
+  const items = learned(data, progress);
+  drawStats('stats', [['streak', streakOf(progress)], ['xpToday', xpToday(progress)], ['xpTotal', xpInAll(progress)], ['itemsLearned', items.length]]);
+
+  const test = progress.days[dayOf(new Date())]?.test;
+  $('assessmentNote').textContent = !items.length ? t('assessmentLocked') : test ? t('assessmentToday', test.right, test.asked) : t('assessmentLead');
+  $('startAssessment').textContent = t(test ? 'repeatAssessment' : 'startAssessment');
+  $('startAssessment').disabled = !items.length;
+
+  drawWeek(progress);
+  $(`goal-${progress.goal}`).checked = true;
+  const known = new Set(items.map(item => item.letter[0]));
+  $('topicBars').replaceChildren(...data.sets.map(set => topicRow(set, known)));
+
+  // Answered wrong the last time they were asked.
+  const weak = items.filter(item => item.day && item.strength === 0).slice(0, MOST_WEAK);
+  $('weak').hidden = !weak.length;
+  $('weakWords').replaceChildren(...weak.map(item => wordRow(item.letter, 'li')));
+}
+
+// A topic with a numbered button for each lesson, which shows whether it's done and opens it.
+function topicRow(set, known) {
+  const lessons = lessonsIn(set.letters);
+  const isDone = index => lessons[index].every(([kana]) => known.has(kana)); // also when learned through "All vocabulary"
+  const done = lessons.filter((_, i) => isDone(i)).length;
+  const row = el('li');
+  const state = done === lessons.length ? 'finished' : done ? 'underway' : 'notStarted';
+  const numbers = el('div');
+  numbers.append(...lessons.map((_, i) => {
+    const open = button(isDone(i) ? '✓' : i + 1, isDone(i) ? 'done' : '', () => { selectTopic(set.id); startLesson(i); });
+    open.ariaLabel = `${t('lesson', i + 1)}: ${t(isDone(i) ? 'finished' : 'notDone')}`;
+    open.title = open.ariaLabel;
+    return open;
+  }));
+  row.append(el('strong', set.name[language]), el('span', t(state), `state ${state}`), el('p', t('lessonsDone', done, lessons.length)), numbers);
+  return row;
+}
+
+function drawWeek(progress) {
+  const days = [6, 5, 4, 3, 2, 1, 0].map(daysAgo).map(date => ({ date, ...progress.days[dayOf(date)] }));
+  const highest = Math.max(progress.goal, ...days.map(day => day.xp ?? 0));
+  $('week').replaceChildren(...days.map(({ date, xp = 0, test }) => {
+    const item = el('li', undefined, xp >= progress.goal ? 'reached' : '');
+    const bar = el('i');
+    bar.style.height = `${100 * xp / highest}%`;
+    const column = el('span');
+    column.append(bar);
+    item.append(el('strong', xp), column, el('small', date.toLocaleDateString(language, { weekday: 'short' })),
+      el('em', test ? `${test.right}/${test.asked}` : '–'));
+    item.title = `${date.toLocaleDateString(language, { dateStyle: 'full' })}: ${xp} XP`;
+    return item;
+  }));
+}
+
+function startAssessment() {
+  const items = learned(data, load());
+  if (!items.length) { openProgress(); return; }
+  const poolOf = group => lettersIn(data, `all-${group}`);
+  begin({ isTest: true, left: assessmentFor(items, ASSESSMENT, poolOf), missed: [] });
+}
+
+/* A lesson, or the daily assessment */
 
 function startLesson(index) {
-  const exercises = exercisesFor(lessonsIn(letters)[index], letters);
-  lesson = { index, left: exercises, total: exercises.length, done: 0, asked: exercises.filter(e => e.type !== 'study').length, wrong: 0 };
+  begin({ index, left: exercisesFor(lessonsIn(letters)[index], letters) });
+}
+
+function begin(started) {
+  lesson = { ...started, total: started.left.length, done: 0, asked: started.left.filter(e => e.type !== 'study').length, wrong: 0 };
   $('lessonEnd').hidden = true;
   $('exercise').hidden = false;
   show('lesson', () => { lesson = undefined; });
@@ -204,36 +304,44 @@ function answer(isRight, picked) {
   if (!isRight) {
     picked?.classList.add('wrong');
     if (!exercise.again) lesson.wrong++;
+    if (lesson.isTest) lesson.missed.push(exercise.letter);
   }
+  if (!exercise.again) saveAnswer(exercise.letter, isRight);
   exercise.failed = !isRight;
   $('check').hidden = true;
   $('checked').hidden = false;
   $('checked').className = isRight ? 'good' : 'bad';
-  $('outcome').textContent = t(isRight ? 'right' : 'comesBack');
+  $('outcome').textContent = t(isRight ? 'right' : lesson.isTest ? 'wrong' : 'comesBack');
   $('solution').replaceChildren(...card(exercise.letter), listenButton(exercise.letter));
   $('continue').textContent = t('continue');
   $('continue').focus({ preventScroll: true });
   $('checked').scrollIntoView({ block: 'nearest' });
 }
 
-// What went wrong comes back at the end of the lesson, until it's right.
+// What went wrong comes back at the end of the lesson, until it's right. The assessment asks everything once.
 function goOn() {
   const exercise = lesson.left.shift();
-  if (exercise.failed) lesson.left.push({ ...exercise, failed: false, again: true });
+  if (exercise.failed && !lesson.isTest) lesson.left.push({ ...exercise, failed: false, again: true });
   else lesson.done++;
   drawExercise();
 }
 
 function finishLesson() {
   stopSound();
-  const { index, asked, wrong } = lesson;
-  const score = Math.round(100 * (asked - wrong) / asked);
-  store.set(lessonKey(index), Math.max(score, Number(store.get(lessonKey(index)) ?? 0)));
+  const { index, isTest, asked, wrong } = lesson;
+  const right = asked - wrong;
+  const xp = isTest ? saveTest(right, asked) : saveLesson(lessonKey(index), right, asked);
+  const missed = isTest ? [...new Set(lesson.missed)] : [];
   $('exercise').hidden = true;
   $('lessonEnd').hidden = false;
-  $('endTitle').textContent = t('lessonFinished', index + 1);
-  $('endRemark').textContent = t('firstTry', asked - wrong, asked) + (wrong ? '' : t('perfect'));
-  $('nextLesson').hidden = index + 1 >= lessonsIn(letters).length;
+  $('endTitle').textContent = isTest ? t('assessmentDone') : t('lessonFinished', index + 1);
+  $('endRemark').textContent = t(isTest ? 'correctOf' : 'firstTry', right, asked) + (wrong ? '' : t('perfect'));
+  $('endXp').hidden = !xp;
+  $('endXp').textContent = t('earned', xp);
+  $('endMissed').hidden = !missed.length;
+  $('endMissed').replaceChildren(...missed.map(letter => wordRow(letter, 'li')));
+  $('nextLesson').hidden = isTest || index + 1 >= lessonsIn(letters).length;
+  $('endBack').textContent = t(isTest ? 'seeProgress' : 'toTopic');
   $('endTitle').focus({ preventScroll: true });
 }
 
@@ -247,6 +355,8 @@ function onKey(event) {
 
 export function setUpLearning(quizData, { onBack, onQuiz }) {
   data = quizData;
+  importOldLessons(data);
+  $('goals').append(...choices('goal', goals.map(xp => ({ id: xp, name: `${xp} XP` }))));
   $('views').append(...choices('view', ['lessons', 'cards', 'list'].map(id => ({ id, name: t(`view-${id}`) })), 'lessons'));
   drawView();
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
@@ -257,8 +367,14 @@ export function setUpLearning(quizData, { onBack, onQuiz }) {
   on('hideAnswer', 'change', () => drawCard());
   on('search', 'input', drawList);
   on('quizThis', 'click', () => onQuiz(topic));
-  on('lessonBack', 'click', () => openTopic(topic));
-  on('endBack', 'click', () => openTopic(topic));
+  const leaveLesson = () => (lesson.isTest ? openProgress() : openTopic(topic));
+  on('lessonBack', 'click', leaveLesson);
+  on('endBack', 'click', leaveLesson);
+  on('assessment', 'click', startAssessment);
+  on('startAssessment', 'click', startAssessment);
+  on('seeProgress', 'click', openProgress);
+  on('progressBack', 'click', onBack);
+  on('goals', 'change', () => { setGoal(Number(chosen('goal'))); drawProgressPage(); });
   on('continue', 'click', goOn);
   on('nextLesson', 'click', () => startLesson(lesson.index + 1));
   addEventListener('keydown', onKey);

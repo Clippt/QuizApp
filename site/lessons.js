@@ -38,6 +38,20 @@ function wordBank(letter, letters) {
   return shuffle([...words, ...new Set(others.slice(0, 2))]);
 }
 
+// The daily assessment: the least known items first, and among those the ones not seen for longest.
+// items: { letter, group, strength, day } of everything learned; poolOf(group) gives the letters to take wrong options from.
+export function assessmentFor(items, count, poolOf) {
+  const order = shuffle(items).sort((a, b) => a.strength - b.strength || (a.day < b.day ? -1 : a.day > b.day ? 1 : 0)).slice(0, count);
+  const types = ['read', 'listen', 'recall'];
+  return Array.from({ length: count }, (_, i) => {
+    const { letter, group } = order[i % order.length];
+    const pool = poolOf(group);
+    const type = types[(i + Math.floor(i / order.length)) % types.length]; // the second time around, asked another way
+    if (type === 'recall' && letter[0].split(' ').length > 2) return { type: 'build', letter, words: wordBank(letter, pool) };
+    return { type, letter, options: options(letter, pool) };
+  });
+}
+
 // One lesson: first everything in it on one page ("study"), then a short quiz that asks each of them twice.
 // read (hiragana, pick the meaning or reading), listen (a sound, pick the hiragana),
 // recall (meaning or reading, pick the hiragana) and build (put the words of a phrase in order).

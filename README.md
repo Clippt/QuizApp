@@ -1,4 +1,4 @@
-# Hiragana quiz
+# Hiragana Quiz
 
 A multiplayer browser game for learning to read hiragana. Put your name on a podium, and hit the buzzer to create a room
 with a five-character code. Friends enter that code on the front page to join. Everyone gets the same 15, 20, 50 or 100 questions, hiragana to romaji, romaji to hiragana, or both.
@@ -19,10 +19,12 @@ The host has to keep the page open during the game.
 - `site/net.js`: connecting players
 - `site/app.js`: the front page and the quiz
 - `site/learn.js` and `site/lessons.js`: learning alone, with short lessons, cards and a word list
+- `site/progress.js`: XP, day streak, finished lessons and how well each item is known, kept in the browser
 - `site/page.js`: what the screens share
 - `site/text.js`: every text on the page, in Indonesian and English
-- `site/audio`: the right answers read aloud. Made with
-  [VOICEVOX Nemo](https://voicevox.hiroshiba.jp/nemo/) (credit: VOICEVOX Nemo)
+- `site/audio`: the right answers read aloud. 73 of the vocabulary words are recordings of native Japanese speakers from
+  [Kanji alive](https://kanjialive.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), trimmed and with their loudness
+  evened out by `scripts/recordings.py`. The others are made with [VOICEVOX Nemo](https://voicevox.hiroshiba.jp/nemo/) (credit: VOICEVOX Nemo)
 
 ## Change the letters
 
