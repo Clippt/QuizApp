@@ -133,6 +133,12 @@ export function saveLesson(key, right, asked) {
   return xp;
 }
 
+// For practice, which has no lesson to finish.
+export function savePractice(right) {
+  change(progress => { today(progress).xp += right; });
+  return right;
+}
+
 export function saveTest(right, asked) {
   let xp = 0;
   change(progress => {

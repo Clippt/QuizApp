@@ -158,6 +158,14 @@
       <p id="lessonsDone"></p>
       <ol id="lessonList"></ol>
     </div>
+    <div id="practiceKinds">
+      <p data-text="practiceLead"></p>
+      <ul class="kinds">
+        <li><button type="button" data-practice="romaji"><span><strong data-text="practiceRomaji"></strong><small data-text="practiceRomajiNote"></small></span></button></li>
+        <li><button type="button" data-practice="kana"><span><strong data-text="practiceKana"></strong><small data-text="practiceKanaNote"></small></span></button></li>
+        <li><button type="button" data-practice="speak"><span><strong data-text="practiceSpeak"></strong><small data-text="practiceSpeakNote"></small></span></button></li>
+      </ul>
+    </div>
     <div id="cards">
       <p id="cardCount" role="status"></p>
       <div id="card"></div>
@@ -237,6 +245,7 @@
       <ul id="endMissed" class="wordRows"></ul>
       <div class="row">
         <button id="nextLesson" type="button" class="main" data-text="nextLesson"></button>
+        <button id="practiceAgain" type="button" class="main" data-text="practiceAgain"></button>
         <button id="endBack" type="button"></button>
       </div>
     </div>

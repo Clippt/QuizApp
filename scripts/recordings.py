@@ -7,13 +7,15 @@ Run from the main folder: python3 scripts/recordings.py <ka_data.csv> [download]
 import csv
 import json
 import re
-import subprocess
 import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
+from loudness import ffmpeg, finish
+
 ROOT = Path(__file__).parent.parent
+PACE = 0.88  # of the speed it was recorded at
 AUDIO = 'https://media.kanjialive.com/examples_audio/audio-mp3/'
 
 
@@ -29,6 +31,12 @@ def recordings(table):
     return found
 
 
+def clean(sound):
+    """Takes out the hum and some hiss, and slows it down a little for beginners."""
+    quiet = ffmpeg(sound, 'highpass=f=75:p=2,highpass=f=75:p=2,afftdn=nr=8:nf=-45', '-ac', '1', '-f', 'wav', '-').stdout
+    return finish(quiet, f'atempo={PACE}')
+
+
 def main(table, download=None):
     found = recordings(table)
     lines = (ROOT / 'scripts/spoken.txt').read_text('utf8').splitlines()
@@ -42,11 +50,7 @@ def main(table, download=None):
             continue
         request = urllib.request.Request(AUDIO + urllib.parse.quote(names[0]), headers={'User-Agent': 'quiz-audio'})
         sound = urllib.request.urlopen(request, timeout=30).read()
-        # Without the silence around it, and as loud as the other sounds.
-        trim = 'silenceremove=start_periods=1:start_threshold=-45dB'
-        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', '-', '-af',
-                        f'{trim},areverse,{trim},areverse,adelay=80,apad=pad_dur=0.12,loudnorm=I=-16:TP=-1.5',
-                        '-ac', '1', '-ar', '24000', '-b:a', '64k', str(ROOT / f'site/audio/{romaji}.mp3')], input=sound, check=True)
+        (ROOT / f'site/audio/{romaji}.mp3').write_bytes(clean(sound))
 
 
 main(*sys.argv[1:])

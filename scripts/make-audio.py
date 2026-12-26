@@ -12,16 +12,17 @@ Run from the main folder: python3 scripts/make-audio.py <libvoicevox_onnxruntime
 """
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 import pyopenjtalk
 from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
 
+from loudness import finish
+
 ROOT = Path(__file__).parent.parent
 VOICE = 10005  # a woman's voice, "女声1"
-SPEED = 0.75  # 1 is normal speech; a little slower is easier to follow. Delete site/audio to apply a change.
+SPEED = 0.85  # 1 is normal speech; a little slower is easier to follow. Delete site/audio to apply a change.
 SAME_SOUND = {'ヲ': 'オ', 'ヂ': 'ジ', 'ヅ': 'ズ'}
 
 
@@ -71,8 +72,7 @@ def main(runtime, model):
                 print(f'Check how this is read: {kana} ({romaji}) sounds like {sounds_of_speech(query)}')
             query.speed_scale = SPEED
             wave = voice.synthesis(query, VOICE)
-            subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', '-', '-af', 'loudnorm=I=-16:TP=-1.5', '-ac', '1',
-                            '-ar', '24000', '-b:a', '64k', str(target)], input=wave, check=True)
+            target.write_bytes(finish(wave))
 
 
 main(*sys.argv[1:])

@@ -1,11 +1,14 @@
 // Learning alone: a topic with its lessons, cards and word list, and the screen of one lesson.
 import { lettersIn } from './game.js';
-import { lessonsIn, exercisesFor, assessmentFor } from './lessons.js';
+import { lessonsIn, exercisesFor, assessmentFor, practiceFor } from './lessons.js';
 import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound } from './page.js';
-import { load, saveAnswer, saveLesson, saveTest, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
+import { load, saveAnswer, saveLesson, savePractice, saveTest, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
+import { toKana, isRight as isTypedRight } from './kana.js';
+import { canRecord, startRecording, stopRecording } from './record.js';
 import { t, language } from './text.js';
 
 const ASSESSMENT = 10; // questions
+const PRACTICE = 10;
 const MOST_WEAK = 8;   // items shown under "worth repeating"
 
 let data;
@@ -13,7 +16,7 @@ let topic;    // the chosen set
 let letters;  // everything in it
 let at = 0;   // the card on screen
 let viewed;   // the admin is looking at someone else's progress: { name, progress, onBack }
-let lesson;   // the lesson or daily assessment being done: { index, isTest, left, total, done, asked, wrong }
+let lesson;   // the lesson or daily assessment being done: { index, isTest, practice, left, total, done, asked, wrong }
 
 const meaningOf = letter => letter[language === 'id' ? 2 : 3];
 // What the hiragana stands for: the meaning of a word or phrase, or the reading of a letter.
@@ -50,7 +53,7 @@ export function openTopic(id) {
 
 function drawView() {
   stopSound();
-  for (const view of ['lessons', 'cards', 'list']) $(view).hidden = view !== chosen('view');
+  for (const view of ['lessons', 'practiceKinds', 'cards', 'list']) $(view).hidden = view !== (chosen('view') === 'practice' ? 'practiceKinds' : chosen('view'));
 }
 
 function drawLessons() {
@@ -201,7 +204,16 @@ function startAssessment() {
   begin({ isTest: true, left: assessmentFor(items, ASSESSMENT, poolOf), missed: [] });
 }
 
-/* A lesson, or the daily assessment */
+// With what was learned in this topic, or its first items when nothing was yet.
+function startPractice(kind) {
+  const inTopic = new Set(letters.map(([kana]) => kana));
+  const known = learned(data, load()).filter(({ letter }) => inTopic.has(letter[0]));
+  const group = data.sets.find(set => set.letters.includes(letters[0])).group;
+  const items = known.length ? known : letters.slice(0, PRACTICE).map(letter => ({ letter, group, strength: 0, time: 0 }));
+  begin({ practice: kind, left: practiceFor(kind, items, PRACTICE, lettersIn(data, `all-${group}`)) });
+}
+
+/* A lesson, practice, or the daily assessment */
 
 function startLesson(index) {
   begin({ index, left: exercisesFor(lessonsIn(letters)[index], letters) });
@@ -211,7 +223,7 @@ function begin(started) {
   lesson = { ...started, total: started.left.length, done: 0, asked: started.left.filter(e => e.type !== 'study').length, wrong: 0 };
   $('lessonEnd').hidden = true;
   $('exercise').hidden = false;
-  show('lesson', () => { lesson = undefined; });
+  show('lesson', () => { lesson = undefined; stopRecording(); });
   drawExercise();
 }
 
@@ -231,12 +243,16 @@ function drawExercise() {
     listen: 'taskListen',
     recall: isPhrase ? 'taskJapanese' : 'askHiragana',
     build: 'taskBuild',
+    spell: 'taskSpell',
+    typeRomaji: 'taskTypeRomaji',
+    typeKana: 'taskTypeKana',
+    speak: 'taskSpeak',
   }[type]);
   $('exercise').classList.toggle('phrase', isPhrase);
   $('checked').hidden = true;
   $('check').hidden = true;
   $('choices').replaceChildren();
-  ({ study: drawStudy, build: drawBuild }[type] ?? drawPick)();
+  ({ study: drawStudy, build: drawBuild, spell: drawBuild, typeRomaji: drawTyping, typeKana: drawTyping, speak: drawSpeaking }[type] ?? drawPick)();
   $('task').focus({ preventScroll: true });
   scrollTo(0, 0);
 }
@@ -274,11 +290,11 @@ function drawPick() {
 
 // Words move between the bank and the line when they are tapped.
 function drawBuild() {
-  const { letter, words } = lesson.left[0];
+  const { type, letter, words } = lesson.left[0];
   $('asked').className = '';
   const line = el('div', undefined, 'line');
   const bank = el('div', undefined, 'bank');
-  setPrompt(el('strong', meaningOf(letter)));
+  setPrompt(el('strong', type === 'spell' ? letter[1] : meaningOf(letter)));
   bank.append(...words.map(word => {
     const tile = button(word, 'tile', () => {
       (tile.parentNode === bank ? line : bank).append(tile);
@@ -294,10 +310,83 @@ function drawBuild() {
   $('check').hidden = false;
   $('check').disabled = true;
   $('check').onclick = () => {
-    const built = [...line.children].map(tile => tile.textContent).join(' ');
+    const built = [...line.children].map(tile => tile.textContent).join(type === 'spell' ? '' : ' ');
     line.classList.add(built === letter[0] ? 'right' : 'wrong');
     answer(built === letter[0]);
   };
+}
+
+// Romaji for hiragana, or hiragana for a meaning. Typed romaji turns into hiragana, so no Japanese keyboard is needed.
+function drawTyping() {
+  const { type, letter } = lesson.left[0];
+  const inKana = type === 'typeKana';
+  $('asked').className = '';
+  setPrompt(inKana ? el('strong', answerOf(letter)) : japanese('b', letter[0]));
+  const field = el('input');
+  Object.assign(field, { type: 'text', id: 'typed', autocomplete: 'off', spellcheck: false, autocapitalize: 'none', enterKeyHint: 'done', ariaLabel: t('yourAnswer') });
+  field.setAttribute('autocorrect', 'off');
+  if (inKana) field.lang = 'ja';
+  const help = el('p', t(inKana ? 'typeKanaHelp' : 'typeRomajiHelp'));
+  $('choices').replaceChildren(field, help);
+  $('check').hidden = false;
+  $('check').disabled = true;
+  field.addEventListener('input', event => {
+    if (inKana && !event.isComposing && field.selectionStart === field.value.length) field.value = toKana(field.value);
+    $('check').disabled = !field.value.trim();
+  });
+  const check = () => {
+    if (!field.value.trim() || field.disabled) return;
+    if (inKana) field.value = toKana(field.value, true);
+    const isRight = isTypedRight(field.value, letter);
+    field.disabled = true;
+    field.classList.add(isRight ? 'right' : 'wrong');
+    answer(isRight);
+  };
+  $('check').onclick = check;
+  field.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault(); // or it would also press Continue
+    check();
+  });
+  field.focus({ preventScroll: true });
+}
+
+// Someone hears their own voice next to the example, and judges it themselves. Nothing is sent anywhere.
+function drawSpeaking() {
+  const { letter } = lesson.left[0];
+  const mine = lesson;
+  $('asked').className = '';
+  setPrompt(japanese('b', letter[0]), el('strong', letter[1]));
+  const tools = el('div', undefined, 'speaking');
+  const note = el('p', t('speakHelp'));
+  const record = button(t('record'), 'main record', async () => {
+    if (record.dataset.on) { stopRecording(); return; }
+    stopSound();
+    record.disabled = true;
+    try {
+      await startRecording(url => {
+        delete record.dataset.on;
+        record.textContent = t('recordAgain');
+        playback.hidden = false;
+        playback.replaceChildren(el('span', t('yourVoice')), Object.assign(el('audio'), { src: url, controls: true }));
+      });
+      if (lesson !== mine || !record.isConnected) { stopRecording(); return; }
+      record.dataset.on = 'yes';
+      record.textContent = t('stopRecording');
+    } catch { note.textContent = t('noMicrophone'); record.hidden = true; }
+    record.disabled = false;
+  });
+  record.hidden = !canRecord();
+  if (record.hidden) note.textContent = t('noMicrophone');
+  const playback = el('div', undefined, 'playback');
+  playback.hidden = true;
+  const example = listenButton(letter);
+  example.addEventListener('click', stopRecording);
+  const verdict = el('div', undefined, 'verdicts');
+  const judge = isRight => () => { stopRecording(); tools.querySelector('audio')?.pause(); answer(isRight); };
+  verdict.append(button(t('soundsAlike'), 'main', judge(true)), button(t('soundsDifferent'), '', judge(false)));
+  tools.append(note, record, example, playback, el('p', t('judgeYourself')), verdict);
+  $('choices').replaceChildren(tools);
 }
 
 function answer(isRight, picked) {
@@ -312,7 +401,7 @@ function answer(isRight, picked) {
     if (!exercise.again) lesson.wrong++;
     if (lesson.isTest) lesson.missed.push(exercise.letter);
   }
-  if (!exercise.again) saveAnswer(exercise.letter, isRight);
+  if (!exercise.again && exercise.type !== 'speak') saveAnswer(exercise.letter, isRight);
   exercise.failed = !isRight;
   $('check').hidden = true;
   $('checked').hidden = false;
@@ -334,25 +423,26 @@ function goOn() {
 
 function finishLesson() {
   stopSound();
-  const { index, isTest, asked, wrong } = lesson;
+  const { index, isTest, practice, asked, wrong } = lesson;
   const right = asked - wrong;
-  const xp = isTest ? saveTest(right, asked) : saveLesson(lessonKey(index), right, asked);
+  const xp = isTest ? saveTest(right, asked) : practice ? savePractice(right) : saveLesson(lessonKey(index), right, asked);
   const missed = isTest ? [...new Set(lesson.missed)] : [];
   $('exercise').hidden = true;
   $('lessonEnd').hidden = false;
-  $('endTitle').textContent = isTest ? t('assessmentDone') : t('lessonFinished', index + 1);
+  $('endTitle').textContent = isTest ? t('assessmentDone') : practice ? t('practiceDone') : t('lessonFinished', index + 1);
   $('endRemark').textContent = t(isTest ? 'correctOf' : 'firstTry', right, asked) + (wrong ? '' : t('perfect'));
   $('endXp').hidden = !xp;
   $('endXp').textContent = t('earned', xp);
   $('endMissed').hidden = !missed.length;
   $('endMissed').replaceChildren(...missed.map(letter => wordRow(letter, 'li')));
-  $('nextLesson').hidden = isTest || index + 1 >= lessonsIn(letters).length;
+  $('practiceAgain').hidden = !practice;
+  $('nextLesson').hidden = isTest || practice || index + 1 >= lessonsIn(letters).length;
   $('endBack').textContent = t(isTest ? 'seeProgress' : 'toTopic');
   $('endTitle').focus({ preventScroll: true });
 }
 
 function onKey(event) {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input[type=search]')) return;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input[type=search], input[type=text]')) return;
   if (!$('topic').hidden && !$('cards').hidden && !event.target.matches('input')) turnCard({ ArrowLeft: -1, ArrowRight: 1 }[event.key] ?? 0);
   if ($('lesson').hidden || $('exercise').hidden) return;
   const pick = $('choices').children[Number(event.key) - 1];
@@ -362,7 +452,7 @@ function onKey(event) {
 export function setUpLearning(quizData, { onBack, onQuiz }) {
   data = quizData;
   importOldLessons(data);
-  $('views').append(...choices('view', ['lessons', 'cards', 'list'].map(id => ({ id, name: t(`view-${id}`) })), 'lessons'));
+  $('views').append(...choices('view', ['lessons', 'practice', 'cards', 'list'].map(id => ({ id, name: t(`view-${id}`) })), 'lessons'));
   drawView();
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('views', 'change', drawView);
@@ -380,6 +470,8 @@ export function setUpLearning(quizData, { onBack, onQuiz }) {
   on('seeProgress', 'click', () => openProgress());
   on('progressBack', 'click', () => (viewed ? viewed.onBack() : onBack()));
   on('continue', 'click', goOn);
+  for (const start of document.querySelectorAll('[data-practice]')) start.addEventListener('click', () => startPractice(start.dataset.practice));
+  on('practiceAgain', 'click', () => startPractice(lesson.practice));
   on('nextLesson', 'click', () => startLesson(lesson.index + 1));
   addEventListener('keydown', onKey);
 }
