@@ -5,6 +5,9 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['5.1.1', '2026-12-27', [
+    ['Menu atas di HP dirapikan menjadi satu baris.', 'The menu at the top fits neatly in one row on phones.'],
+  ]],
   ['5.1.0', '2026-12-26', [
     ['Nomor versi memakai tiga angka dan tampil di halaman depan.', 'Versions have three numbers and show on the home page.'],
   ]],

@@ -270,7 +270,7 @@ const texts = {
   bigFeature: ['Fitur Besar', 'Major Update'],
   smallFeature: ['Fitur Kecil', 'Minor Update'],
   fixes: ['Perbaikan Bug', 'Bug Fixes'],
-  signOut: ['Keluar Akun', 'Sign Out'],
+  signOut: ['Keluar', 'Sign Out'],
   haveAccount: ['Masuk atau Buat Akun', 'Sign In or Create Account'],
   progressLocked: ['Masuk untuk melihat progres belajar dan mengerjakan asesmen harian.', 'Sign in to see your learning progress and take the daily assessment.'],
   signInLead: ['Dengan akun, progres belajarmu tersimpan dan terlihat di perangkat lain.', 'With an account, your learning progress is kept and shows on your other devices.'],

@@ -225,7 +225,11 @@ fieldset input:hover+span{background:#ffd45c}
 fieldset input:checked+span{background:var(--ink);color:#fff}
 fieldset input:focus-visible+span{outline:4px solid var(--ink);outline-offset:3px}
 fieldset small{display:block;font-size:15px;font-weight:450}
-#who{display:flex;align-items:center;gap:16px;margin-bottom:8px;font-weight:650}
+#who{display:flex;align-items:center;gap:16px;font-weight:650}
+#menu{display:flex;flex-wrap:wrap;gap:0 18px;flex-basis:100%}
+#menu button{border:0;padding-inline:0}
+#who{margin-bottom:8px}
+#who p{margin:0}
 #player{overflow-wrap:anywhere}
 #who button{flex:none}
 .split form{display:grid;gap:10px;max-width:420px}
@@ -364,4 +368,16 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   #home.learning #learnStatus{align-self:start}
   #home.learning #topics{grid-column:1;grid-row:3}
   #home.learning #buzzer{grid-row:3}
+}
+/* On a phone: the player's name beside Quiz and Learn, and the menu in one row under them. */
+@media(max-width:640px){
+  #home,#home.learning{grid-template-columns:minmax(0,1fr) auto;gap:0 12px;margin-block:0 auto}
+  #intro,#who{display:contents}
+  #home>*,#intro>*,#menu{grid-column:1/-1}
+  #home #player{grid-column:1;grid-row:1;align-self:center;overflow-wrap:anywhere;font-weight:650}
+  #modes{grid-column:2;grid-row:1}
+  #who #menu{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;margin-top:8px;font-size:15px;font-weight:650}
+  #menu button{font-size:inherit}
+  #homeTitle{margin-top:14px}
+  #learnStatus,#topics,#buzzer,#joinForm{margin-top:22px}
 }
