@@ -18,10 +18,27 @@ let key = 'progress';
 let onChange;
 let inMemory; // used when the browser doesn't let us save
 
+// The letters used to be cut into other topics, with the same lessons: old topic → where its lessons are now.
+const MOVED = {
+  first: index => `basic-${index}`,
+  second: index => `basic-${index + 5}`,
+  marks: index => (index < 4 ? `dakuten-${index}` : 'handakuten-0'),
+};
+
+function upToDate(progress) {
+  const lessons = {};
+  for (const [key, score] of Object.entries(progress.lessons)) {
+    const [, topic, index] = key.match(/^(.+)-(\d+)$/);
+    const now = MOVED[topic]?.(Number(index)) ?? key;
+    lessons[now] = Math.max(score, lessons[now] ?? 0);
+  }
+  return { ...empty(), ...progress, lessons };
+}
+
 // Read again every time, because another tab may have changed it.
 export function load() {
   let progress;
-  try { progress = { ...empty(), ...(JSON.parse(store.get(key)) ?? inMemory) }; } catch { return empty(); }
+  try { progress = upToDate(JSON.parse(store.get(key)) ?? inMemory ?? empty()); } catch { return empty(); }
   for (const item of Object.values(progress.items)) if (typeof item[1] === 'string') item[1] = Date.parse(item[1]) || 0; // an earlier version kept the day
   return progress;
 }
@@ -44,7 +61,7 @@ export function onProgress(handler) { onChange = handler; }
 // What the admin cleared stays cleared, also when an older copy turns up. Only the goal stays.
 export function afterReset(progress, resetAt = 0) {
   const { goal, goalAt } = { ...empty(), ...progress };
-  return progress && (progress.resetAt ?? 0) >= resetAt ? { ...empty(), ...progress } : { ...empty(resetAt), goal, goalAt };
+  return progress && (progress.resetAt ?? 0) >= resetAt ? upToDate({ ...empty(), ...progress }) : { ...empty(resetAt), goal, goalAt };
 }
 
 // Switches to the progress of an account, or without one, to that of whoever isn't signed in.
@@ -80,7 +97,7 @@ export function merge(a, b) {
 }
 
 export const sameProgress = (a, b) => JSON.stringify(merge(a, a)) === JSON.stringify(merge(b, b));
-export function takeIn(arrived) { save(merge(load(), { ...empty(), ...arrived })); }
+export function takeIn(arrived) { save(merge(load(), upToDate({ ...empty(), ...arrived }))); }
 
 // Lessons finished before there was a progress page were saved one by one.
 export function importOldLessons(data) {

@@ -260,28 +260,28 @@
       ["たのしい", "tanoshii", "Menyenangkan", "Fun"],
       ["むずかしい", "muzukashii", "Sulit", "Difficult"]
     ] },
-    { "id": "first", "group": "letters", "name": { "id": "あ sampai の", "en": "あ to の" }, "letters": [
+    { "id": "basic", "group": "letters", "name": { "id": "Hiragana Dasar", "en": "Basic Hiragana" }, "letters": [
       ["あ", "a"], ["い", "i"], ["う", "u"], ["え", "e"], ["お", "o"],
       ["か", "ka"], ["き", "ki"], ["く", "ku"], ["け", "ke"], ["こ", "ko"],
       ["さ", "sa"], ["し", "shi"], ["す", "su"], ["せ", "se"], ["そ", "so"],
       ["た", "ta"], ["ち", "chi"], ["つ", "tsu"], ["て", "te"], ["と", "to"],
-      ["な", "na"], ["に", "ni"], ["ぬ", "nu"], ["ね", "ne"], ["の", "no"]
-    ] },
-    { "id": "second", "group": "letters", "name": { "id": "は sampai ん", "en": "は to ん" }, "letters": [
+      ["な", "na"], ["に", "ni"], ["ぬ", "nu"], ["ね", "ne"], ["の", "no"],
       ["は", "ha"], ["ひ", "hi"], ["ふ", "fu"], ["へ", "he"], ["ほ", "ho"],
       ["ま", "ma"], ["み", "mi"], ["む", "mu"], ["め", "me"], ["も", "mo"],
       ["や", "ya"], ["ゆ", "yu"], ["よ", "yo"],
       ["ら", "ra"], ["り", "ri"], ["る", "ru"], ["れ", "re"], ["ろ", "ro"],
       ["わ", "wa"], ["を", "wo"], ["ん", "n"]
     ] },
-    { "id": "marks", "group": "letters", "name": { "id": "が sampai ぽ", "en": "が to ぽ" }, "letters": [
+    { "id": "dakuten", "group": "letters", "name": { "id": "Dakuten (が)", "en": "Dakuten (が)" }, "letters": [
       ["が", "ga"], ["ぎ", "gi"], ["ぐ", "gu"], ["げ", "ge"], ["ご", "go"],
       ["ざ", "za"], ["じ", "ji"], ["ず", "zu"], ["ぜ", "ze"], ["ぞ", "zo"],
       ["だ", "da"], ["ぢ", "ji"], ["づ", "zu"], ["で", "de"], ["ど", "do"],
-      ["ば", "ba"], ["び", "bi"], ["ぶ", "bu"], ["べ", "be"], ["ぼ", "bo"],
+      ["ば", "ba"], ["び", "bi"], ["ぶ", "bu"], ["べ", "be"], ["ぼ", "bo"]
+    ] },
+    { "id": "handakuten", "group": "letters", "name": { "id": "Handakuten (ぱ)", "en": "Handakuten (ぱ)" }, "letters": [
       ["ぱ", "pa"], ["ぴ", "pi"], ["ぷ", "pu"], ["ぺ", "pe"], ["ぽ", "po"]
     ] },
-    { "id": "combos", "group": "letters", "name": { "id": "きゃ sampai ぴょ", "en": "きゃ to ぴょ" }, "letters": [
+    { "id": "combos", "group": "letters", "name": { "id": "Huruf Gabungan (きゃ)", "en": "Combined Letters (きゃ)" }, "letters": [
       ["きゃ", "kya"], ["きゅ", "kyu"], ["きょ", "kyo"],
       ["しゃ", "sha"], ["しゅ", "shu"], ["しょ", "sho"],
       ["ちゃ", "cha"], ["ちゅ", "chu"], ["ちょ", "cho"],
