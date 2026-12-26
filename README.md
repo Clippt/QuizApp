@@ -9,9 +9,11 @@ The questions are everyday Japanese phrases, or single letters. After each phras
 
 ## How multiplayer works
 
-The host's browser runs the game and the other players connect to it directly (WebRTC, using [PeerJS](https://peerjs.com)).
-PeerJS's free public server introduces players to each other, so there is no server or key to set up.
-The host has to keep the page open during the game. Some strict office or school networks may block these connections.
+The host's browser runs the game. Messages between players go through two free public MQTT relays
+([EMQX](https://www.emqx.com/en/mqtt/public-mqtt5-broker) and [HiveMQ](https://www.hivemq.com/mqtt/public-mqtt-broker/)),
+so players can be on any network, and there is no server or key to set up. One working relay is enough.
+The relays are public and come without guarantees, so names and answers aren't private.
+The host has to keep the page open during the game.
 
 - `site/game.js`: the rules and scoring, run by the host
 - `site/net.js`: connecting players
@@ -31,4 +33,4 @@ npx serve site
 
 Every push to `main` publishes the `site` folder to GitHub Pages.
 
-Licences: Archivo font in `site/archivo-LICENSE.txt`, PeerJS in `site/peerjs-LICENSE.txt`.
+Licences: Archivo font in `site/archivo-LICENSE.txt`, MQTT.js in `site/mqtt-LICENSE.txt`.

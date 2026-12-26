@@ -1,18 +1,21 @@
-// Connects players' browsers directly to the host's browser (WebRTC, through the PeerJS library).
-// PeerJS's free public server is used only to introduce them to each other by game code.
-/* global Peer */
+// Passes messages between players through public relay servers (MQTT over secure WebSocket).
+// Unlike a direct connection between browsers, this works from any network that can open a website.
+// Everything is sent through all the relays at once, so the game goes on when one of them is down.
+// The relays are public: don't send anything through them that has to stay private.
+/* global mqtt */
 
-const PREFIX = 'buzzer-quiz-';
+const RELAYS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const PREFIX = 'clippt-hiragana-quiz/1/';
 const CHARACTERS = 'ACDEFGHJKMNPQRTUVWXY23456789'; // leaves out lookalikes: I, L, O, 0 and 1, and B, S and Z (8, 5 and 2)
 export const CODE_LENGTH = 5;
-const PING_EVERY = 3000;
-const GONE_AFTER = 15000;
-const OPEN_TRIES = 4;
-const OPEN_TIMEOUT = 8000; // per try
-const JOIN_TIMEOUT = 15000;
-const JOIN_TRIES = 2; // each takes about 5 seconds to fail; the host may be reconnecting, for example after switching apps on a phone
 
-const roomId = code => PREFIX + code.toLowerCase();
+const BEAT = 4000; // how often the host and the players show that they're still there
+const GONE_AFTER = 25000;
+const CONNECT_TIMEOUT = 15000;
+const RELAY_WAIT = 5000; // how long to wait for the slower relay
+const HOST_WAIT = 2500; // how long to wait for the host of a room to answer
+const GAP_WAIT = 1500; // how long to wait for a message that another relay may still deliver
+
 const randomText = length => Array.from(crypto.getRandomValues(new Uint8Array(length)), n => CHARACTERS[n % CHARACTERS.length]).join('');
 
 // Always with both letters and digits.
@@ -25,114 +28,236 @@ function newCode() {
 // Accepts the code in capitals or not, and with spaces.
 export const cleanCode = text => text.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
-// Calls onSilent when nothing has arrived over the connection for a while.
-function keepAlive(connection, onSilent) {
-  let heard = Date.now();
-  connection.on('data', () => { heard = Date.now(); });
-  const timer = setInterval(() => {
-    if (Date.now() - heard > GONE_AFTER) onSilent();
-    else if (connection.open) connection.send({ type: 'ping' });
-  }, PING_EVERY);
-  return () => clearInterval(timer);
+let relays;
+const ownIds = new Set(); // every id this page has used, as relays can deliver our own messages late
+const topicUsers = new Map(); // topic → how many open lines listen to it
+
+// Connects ahead of time, so that joining a room is quick. Lost connections come back by themselves.
+export function warmUp() {
+  relays ??= RELAYS.map(url => {
+    const relay = mqtt.connect(url, {
+      clientId: 'hq-' + randomText(18),
+      clean: false, // the relay keeps messages for us during a short interruption
+      keepalive: 30,
+      reconnectPeriod: 2000,
+      connectTimeout: 8000,
+    });
+    relay.setMaxListeners(0);
+    relay.on('error', () => {}); // it tries again by itself
+    return relay;
+  });
 }
 
-// Opens a room with the wanted code, or with a new random one. Only one browser can hold a code at a time:
-// onTaken says that someone else holds the wanted one, or took ours over while we were disconnected.
-export function openRoom({ wanted, onTaken, onOpen, onMessage, onLeave, onError }) {
-  const connections = new Map();
-  let peer;
+// Puts one sender's messages in order and drops the copies that came through another relay.
+function inOrder(deliver) {
+  const senders = new Map();
+  return envelope => {
+    let sender = senders.get(envelope.from);
+    if (!sender) senders.set(envelope.from, sender = { next: envelope.n, held: new Map(), timer: null });
+    if (envelope.n < sender.next) return;
+    sender.held.set(envelope.n, envelope);
+    const drain = () => {
+      while (sender.held.has(sender.next)) {
+        const next = sender.held.get(sender.next);
+        sender.held.delete(sender.next++);
+        deliver(next);
+      }
+      if (sender.held.size && !sender.timer) {
+        sender.timer = setTimeout(() => {
+          sender.timer = null;
+          if (sender.held.size) sender.next = Math.min(...sender.held.keys());
+          drain();
+        }, GAP_WAIT);
+      }
+    };
+    drain();
+  };
+}
+
+// One player's place in a room. 'up' carries messages to the host, 'down' messages from the host.
+function openLine(code, listenTo, onMessage) {
+  const id = randomText(16);
+  ownIds.add(id);
+  const base = PREFIX + code;
+  const topics = listenTo.map(name => `${base}/${name}`);
+  const handlers = Object.fromEntries(listenTo.map((name, i) =>
+    [topics[i], inOrder(({ from, to, message }) => onMessage(name, from, message, to))]));
+  for (const topic of topics) topicUsers.set(topic, (topicUsers.get(topic) ?? 0) + 1);
+  let sent = 0;
   let closed = false;
-  let opened = false;
-  let tries = 0;
-  let timer;
 
-  // The introduction server can be briefly unreachable, so a room gets a few chances to open.
-  const failed = () => {
-    clearTimeout(timer);
-    if (closed || opened) return;
-    peer.destroy();
-    if (tries < OPEN_TRIES) timer = setTimeout(open, 1000);
-    else onError();
+  const onPacket = (topic, payload) => {
+    if (closed || !handlers[topic]) return;
+    let envelope;
+    try { envelope = JSON.parse(payload.toString()); } catch { return; }
+    if (!envelope || ownIds.has(envelope.from) || !Number.isInteger(envelope.n) || typeof envelope.message?.type !== 'string') return;
+    handlers[topic](envelope);
   };
-
-  const open = () => {
-    if (closed) return;
-    tries++;
-    const code = wanted ?? newCode();
-    const attempt = peer = new Peer(roomId(code));
-    timer = setTimeout(failed, OPEN_TIMEOUT);
-    peer.on('open', () => { clearTimeout(timer); opened = true; onOpen(code); });
-    peer.on('connection', connection => {
-      const id = connection.peer;
-      const leave = () => {
-        if (connections.get(id) !== connection) return;
-        connections.delete(id);
-        stop();
-        connection.close();
-        onLeave(id);
-      };
-      const stop = keepAlive(connection, leave);
-      connections.set(id, connection);
-      connection.on('data', message => { if (message && message.type !== 'ping') onMessage(id, message); });
-      connection.on('close', leave);
-      connection.on('error', leave);
-    });
-    // Losing the introduction server doesn't affect players who are already in.
-    peer.on('disconnected', () => setTimeout(() => { if (!closed && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
-    // Once the room is open, 'disconnected' above takes care of getting back in touch with the server.
-    peer.on('error', error => {
-      if (closed || peer !== attempt) return;
-      if (error.type === 'unavailable-id' && (wanted || opened)) onTaken(code);
-      else failed();
-    });
-  };
-  open();
 
   return {
-    send(id, message) { const c = connections.get(id); if (c?.open) c.send(message); },
-    broadcast(message) { for (const c of connections.values()) if (c.open) c.send(message); },
-    close() { closed = true; clearTimeout(timer); peer.destroy(); },
+    id,
+    // Calls onReady for each relay once it's listening, and onSettled when all are, or when it's not worth waiting longer.
+    listen(onReady, onSettled) {
+      let ready = 0;
+      let late = false;
+      let settled = false;
+      const settle = () => {
+        if (settled || closed || !ready || !(late || ready === relays.length)) return;
+        settled = true;
+        onSettled();
+      };
+      setTimeout(() => { late = true; settle(); }, RELAY_WAIT);
+      for (const relay of relays) {
+        relay.on('message', onPacket);
+        const subscribe = () => {
+          if (closed) return;
+          relay.subscribe(topics, { qos: 1 }, error => {
+            if (closed) return;
+            if (error) { relay.once('connect', subscribe); return; } // not connected at the moment
+            ready++;
+            onReady();
+            settle();
+          });
+        };
+        subscribe();
+      }
+    },
+    send(name, message, to) {
+      const text = JSON.stringify({ from: id, n: sent++, to, message });
+      const up = relays.filter(relay => relay.connected);
+      for (const relay of up.length ? up : relays) relay.publish(`${base}/${name}`, text, { qos: 1 });
+    },
+    close() {
+      closed = true;
+      for (const topic of topics) topicUsers.set(topic, topicUsers.get(topic) - 1);
+      for (const relay of relays) {
+        relay.off('message', onPacket);
+        // Later, and only if no newer line uses the topics: leaving and joining the same room again
+        // would otherwise race with each other at the relay.
+        setTimeout(() => {
+          const unused = topics.filter(topic => !topicUsers.get(topic));
+          if (unused.length) relay.unsubscribe(unused, () => {});
+        }, 5000);
+      }
+    },
+  };
+}
+
+// Opens a room with the wanted code, or with a new random one.
+// onTaken says that the wanted room is already open, or that others reopened ours while we were away.
+export function openRoom({ wanted, onTaken, onOpen, onMessage, onLeave, onError }) {
+  warmUp();
+  const code = wanted ?? newCode();
+  const guests = new Map(); // id → when we last heard from them
+  let opened = false;
+  let closed = false;
+  let lastBeat = 0;
+  let hostTimer;
+
+  const beat = () => {
+    lastBeat = Date.now();
+    line.send('down', { type: 'here', guests: guests.size });
+  };
+  const leave = id => { if (guests.delete(id)) onLeave(id); };
+
+  const line = openLine(code, ['up', 'down'], (name, from, message) => {
+    if (closed) return;
+    if (name === 'down') {
+      // Another host in this room. The one with more players stays, or else the one with the lower id.
+      if (message.type !== 'here') return;
+      const theyStay = message.guests - guests.size || (from < line.id ? 1 : -1);
+      if (!opened || theyStay > 0) onTaken(code);
+      return;
+    }
+    if (!opened) return;
+    if (message.type === 'who') { beat(); return; }
+    if (message.type === 'bye') { leave(from); return; }
+    if (message.type === 'hello') guests.set(from, Date.now());
+    if (!guests.has(from)) { line.send('down', { type: 'gone' }, from); return; }
+    guests.set(from, Date.now());
+    if (message.type !== 'alive') onMessage(from, message);
+    // A hidden tab's timers can be slowed down a lot, but answering a player isn't.
+    if (Date.now() - lastBeat > BEAT * 1.5) beat();
+  });
+
+  const open = () => {
+    if (closed || opened) return;
+    opened = true;
+    clearTimeout(timeout);
+    onOpen(code);
+    beat();
+  };
+  const timeout = setTimeout(() => { if (!closed && !opened && !hostTimer) onError(); }, CONNECT_TIMEOUT);
+  const timer = setInterval(() => {
+    if (!opened) return;
+    beat();
+    for (const [id, heard] of guests) if (Date.now() - heard > GONE_AFTER) leave(id);
+  }, BEAT);
+
+  line.listen(
+    () => { if (wanted) { if (!opened) line.send('up', { type: 'who' }); } else open(); },
+    () => { if (wanted) hostTimer = setTimeout(open, HOST_WAIT); },
+  );
+
+  return {
+    send(id, message) { line.send('down', message, id); },
+    broadcast(message) { line.send('down', message); },
+    close() {
+      if (closed) return;
+      if (opened) line.send('down', { type: 'closed' });
+      closed = true;
+      clearTimeout(timeout);
+      clearTimeout(hostTimer);
+      clearInterval(timer);
+      line.close();
+    },
   };
 }
 
 export function joinRoom(code, { onOpen, onMessage, onClose }) {
+  warmUp();
+  let host;
+  let heard = Date.now();
   let done = false;
-  let stop = () => {};
-  const peer = new Peer(PREFIX + 'player-' + randomText(16));
-  const finish = reason => {
-    if (done) return;
+
+  const stop = () => {
     done = true;
-    clearTimeout(timer);
-    stop();
-    peer.destroy();
-    onClose(reason);
+    clearTimeout(timeout);
+    clearInterval(timer);
+    line.close();
   };
-  let tries = 0;
-  const timer = setTimeout(() => finish("Couldn't reach that room. Check the code, or try another network."), JOIN_TIMEOUT);
-  let connection;
-  const connect = () => {
-    if (done || connection?.open) return;
-    tries++;
-    connection = peer.connect(roomId(code), { reliable: true });
-    connection.on('open', () => {
-      clearTimeout(timer);
-      stop = keepAlive(connection, () => finish('The connection to the host was lost.'));
+  const finish = reason => { if (!done) { stop(); onClose(reason); } };
+
+  const line = openLine(code, ['down'], (name, from, message, to) => {
+    if (done || (to && to !== line.id)) return;
+    if (!host) {
+      if (message.type !== 'here') return;
+      host = from;
+      clearTimeout(timeout);
       onOpen();
-    });
-    connection.on('data', message => { if (!done && message && message.type !== 'ping') onMessage(message); });
-    connection.on('close', () => finish('The host closed the room.'));
-  };
-  peer.on('open', () => { if (!connection) connect(); });
-  peer.on('error', error => {
-    if (done) return;
-    if (error.type === 'peer-unavailable') {
-      if (tries < JOIN_TRIES) setTimeout(connect, 1500);
-      else finish(`Room ${code} has just closed. Enter the code again to reopen it.`);
-    } else if (!connection?.open) finish("Couldn't connect. Check your internet connection and try again.");
+    }
+    if (from !== host) return;
+    heard = Date.now();
+    if (message.type === 'here') line.send('up', { type: 'alive' });
+    else if (message.type === 'closed') finish('The host closed the room.');
+    else if (message.type === 'gone') finish('You were away too long, so the room went on without you. Enter the code to join again.');
+    else onMessage(message);
   });
 
+  const timeout = setTimeout(() => finish(`Room ${code} didn't answer. Check the code and try again.`), CONNECT_TIMEOUT);
+  const timer = setInterval(() => {
+    if (!host) return;
+    if (Date.now() - heard > GONE_AFTER) finish('The connection to the host was lost.');
+    else line.send('up', { type: 'alive' });
+  }, BEAT);
+  line.listen(() => { if (!host) line.send('up', { type: 'who' }); }, () => {});
+
   return {
-    send(message) { if (connection?.open) connection.send(message); },
-    close() { done = true; clearTimeout(timer); stop(); peer.destroy(); },
+    send(message) { line.send('up', message); },
+    close() {
+      if (done) return;
+      if (host) line.send('up', { type: 'bye' });
+      stop();
+    },
   };
 }

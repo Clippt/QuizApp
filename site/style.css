@@ -9,7 +9,7 @@ h1,h2,h3{margin:0;font-stretch:120%;font-weight:850;line-height:1.05;text-wrap:b
 h1{font-size:clamp(44px,8vw,84px)}
 h2{font-size:clamp(27px,4.4vw,46px)}
 h2:focus{outline:0}
-#question{display:grid;justify-items:center;gap:10px}
+#question{margin-bottom:28px;display:grid;justify-items:center;gap:10px}
 #ask{font-size:20px;font-weight:650;font-stretch:100%}
 #prompt{display:grid;place-items:center;min-width:min(280px,100%);padding:4px 28px 12px;border-radius:16px;background:var(--ink);color:#fff;font-size:clamp(84px,17vw,132px);line-height:1.2}
 #options:lang(ja) button>span{font-size:34px;font-weight:700;line-height:1.2}
@@ -103,7 +103,7 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
 #gained{position:absolute;right:0;top:100%;line-height:1}
 #score{font-size:22px;font-weight:850}
 #gained{color:#0b5a48;font-weight:800}
-#clock{height:10px;margin:24px 0 18px;border-radius:5px;background:var(--dim);overflow:hidden}
+#clock{height:10px;margin:0 0 28px;border-radius:5px;background:var(--dim);overflow:hidden}
 #clock i{display:block;height:100%;background:var(--ink);transform-origin:left}
 #clock.low i{background:var(--red)}
 #options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

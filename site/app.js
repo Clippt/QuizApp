@@ -1,5 +1,5 @@
 import { Game, lettersIn } from './game.js';
-import { openRoom, joinRoom, cleanCode, CODE_LENGTH } from './net.js';
+import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => {
@@ -111,8 +111,13 @@ function leaveRoom() {
 
 function leave() {
   leaveRoom();
-  $('joinSubmit').disabled = false;
-  $('joinSubmit').textContent = 'Join room';
+  setJoining(false);
+}
+
+// While looking for a room, nothing else on the front screen can be started.
+function setJoining(joining) {
+  $('joinSubmit').textContent = joining ? 'Joining…' : 'Join room';
+  for (const id of ['joinSubmit', 'joinCode', 'buzzer', 'rename']) $(id).disabled = joining;
 }
 
 // Whoever enters a code first opens that room. Everyone who enters the same code after that joins it.
@@ -124,8 +129,7 @@ function enterCode() {
     return;
   }
   showHome();
-  $('joinSubmit').disabled = true;
-  $('joinSubmit').textContent = 'Joining…';
+  setJoining(true);
   host(code);
 }
 
@@ -152,6 +156,8 @@ function host(wanted) {
         if (!game) startHosting();
         gameCode = code;
         $('code').textContent = code;
+        $('codeLine').hidden = false;
+        $('retry').hidden = true;
         $('roomStatus').textContent = wanted
           ? "You're the first one here. Anyone who enters this code on the front page joins you."
           : 'Friends enter this code on the front page to join. Keep this page open while you play.';
@@ -449,6 +455,7 @@ async function boot() {
     const button = $('options').children[Number(event.key) - 1];
     if (button && !button.disabled) button.click();
   });
+  warmUp();
   setInterval(checkForUpdate, CHECK_UPDATE_EVERY);
   document.addEventListener('visibilitychange', checkForUpdate);
   if (myName) showHome(); else showName();
