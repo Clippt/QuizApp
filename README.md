@@ -3,7 +3,7 @@
 A multiplayer browser game for learning to read hiragana. Put your name on a podium, and hit the buzzer to create a room
 with a five-character code. Friends enter that code on the front page to join. Everyone gets the same 15, 20, 50 or 100 questions, hiragana to romaji, romaji to hiragana, or both.
 A correct answer is worth 100 points, plus up to 50 for speed when the timer is on.
-You can also play alone. There are no accounts.
+You can also play alone. An account is optional.
 
 The questions are everyday Japanese phrases, or single letters. After each phrase the game shows its meaning in Indonesian and English.
 
@@ -38,6 +38,7 @@ Anyone can create an account. The admin can also create them, reset a password o
 - `site/accounts.json` is the list. New accounts and the admin's signed changes first go to the two relays, so they work at once.
   Every 10 minutes or so `.github/workflows/accounts.yml` saves them in the file. GitHub stops scheduled workflows after 60 days without
   activity in the repository; turn it on again under Actions.
+- Everyone can change their own username in the settings. That is signed with the account's own key, and saved the same way.
 - `accounts.json` is public like the rest of this repository. It has the usernames, and random keys locked with each password (PBKDF2 and AES-GCM), never the
   passwords. Someone could still try to guess a weak password from it, so use passwords of their own, not ones used elsewhere.
 - Progress travels encrypted through the same relays, which keep the last copy. They give no guarantee, but each

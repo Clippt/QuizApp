@@ -1,24 +1,27 @@
 // Signing in and up, and the admin's page: everyone's progress, new accounts and resets.
 import { lettersIn } from './game.js';
 import { lessonsIn } from './lessons.js';
-import { signIn, sameName, goodName, SHORTEST_PASSWORD, lock, unlock, openSecrets, newAdminPassword, newAccount, newPassword, keyForAdmin } from './accounts.js';
-import { list, onDirectory, openDirectory, wholeList, refreshDirectory, addSignUp, canChange, saveChange } from './directory.js';
+import { signIn, sameName, goodName, SHORTEST_PASSWORD, lock, unlock, openSecrets, newAdminPassword, newAccount, newPassword, keyForAdmin, newRename } from './accounts.js';
+import { list, onDirectory, openDirectory, wholeList, listWith, refreshDirectory, addSignUp, saveRename, canChange, saveChange } from './directory.js';
 import { keep, watchKept } from './net.js';
 import { $, el, store, show } from './page.js';
 import { load, useAccount, onProgress, takeIn, merge, sameProgress, afterReset, streakOf, xpToday, xpInAll, learned, dayOf } from './progress.js';
-import { openProgress } from './learn.js';
+import { openProgress, drawArrived } from './learn.js';
 import { t, language } from './text.js';
 
-const SEND_AFTER = 1500; // waits for more changes before progress is sent
-const GOAL_WAIT = 2500;
-const LISTEN_FIRST = 4000; // gives progress from another device time to arrive
+const SEND_AFTER = 300; // waits for more changes before progress is sent
+const TRY_AGAIN = 5000;
+const GOAL_WAIT = 6000;
+const SIGN_UP_WAIT = 4000; // gives a new account time to arrive from the relays
 
 let data;
 let me;       // { account, key, isAdmin } while signed in, and for the admin also { secrets }
 let onSignIn; // (name) when someone signed in or out
 let goHome;
+let onNickname; // the account has a nickname, maybe from another device
 let stopWatching;
-let onArrival = () => {}; // when progress came from another device
+let stopSending;
+let synced; // resolves when progress from other devices had time to arrive
 const seen = new Map(); // account id → progress, on the admin's page
 
 const topicOf = id => `progress/${id}`;
@@ -52,10 +55,8 @@ async function signInAgain() {
 async function begin(signedIn) {
   me = signedIn;
   remember();
-  if (!me.isAdmin) {
-    useAccount(me.account);
-    startSending();
-  }
+  useAccount(me.account);
+  startSending();
   drawWho();
 }
 
@@ -65,11 +66,12 @@ function checkAccount() {
   const { admin, accounts } = list();
   const now = me.isAdmin ? admin : accounts.find(account => account.id === me.account.id);
   if (now?.version !== me.account.version) {
-    if (me.isAdmin || now || Date.now() - openedAt > LISTEN_FIRST) signOut();
-    else setTimeout(checkAccount, LISTEN_FIRST); // a new account may still have to come from the relays
+    if (me.isAdmin || now || Date.now() - openedAt > SIGN_UP_WAIT) signOut();
+    else setTimeout(checkAccount, SIGN_UP_WAIT); // a new account may still have to come from the relays
     return;
   }
   me.account = now;
+  remember();
   if (!me.isAdmin && (now.resetAt ?? 0) > (load().resetAt ?? 0)) { useAccount(now); if (!$('home').hidden) goHome(); }
   if (me.isAdmin && !$('admin').hidden) watchEveryone();
 }
@@ -78,6 +80,8 @@ const openedAt = Date.now();
 function signOut() {
   stopWatching?.();
   stopWatching = undefined;
+  stopSending?.();
+  stopSending = undefined;
   const wasHome = !$('home').hidden || !$('admin').hidden || !$('myProgress').hidden;
   me = undefined;
   seen.clear();
@@ -89,41 +93,74 @@ function signOut() {
 
 function drawWho() {
   $('signIn').hidden = Boolean(me);
-  $('signOut').hidden = $('settingsLink').hidden = !me;
+  $('signOut').hidden = $('goals').hidden = $('settingsSaved').hidden = $('userNameForm').hidden = !me;
   $('openAdmin').hidden = !me?.isAdmin;
   // Progress and the daily assessment are only for who is signed in.
   $('today').hidden = !me;
   $('todayLocked').hidden = Boolean(me);
 }
 
-/* A learner's progress goes, locked, to the relays, which keep the last message for the admin and for other devices. */
+/* The progress of whoever is signed in goes, locked, to the relays, which keep the last message for the admin and for other devices. */
 
 function startSending() {
+  stopSending?.();
   const { account, key } = me;
   let timer;
-  const later = wait => { clearTimeout(timer); timer = setTimeout(send, wait); };
-  const send = async () => { clearTimeout(timer); timer = undefined; keep(topicOf(account.id), await seal(key, account.id, load())).catch(() => {}); };
+  let isListening = false; // before that, sending could replace newer progress from another device
+  let isWaiting = false;   // there is something to send
+  const later = wait => { isWaiting = true; clearTimeout(timer); if (isListening) timer = setTimeout(send, wait); };
+  const send = async () => {
+    clearTimeout(timer);
+    isWaiting = false;
+    const sending = load();
+    if (!sending.at) { drawSync('synced'); return; } // nothing learned yet
+    drawSync('saving');
+    try {
+      await keep(topicOf(account.id), await seal(key, account.id, sending));
+      if (me?.key === key && !isWaiting) drawSync('synced');
+    } catch {
+      if (me?.key !== key) return;
+      drawSync('notSaved');
+      later(TRY_AGAIN);
+    }
+  };
+  drawSync('syncing');
+  let ready;
+  synced = new Promise(resolve => { ready = resolve; });
   const stop = watchKept([topicOf(account.id)], async (_, sealed) => {
     let arrived;
     try { arrived = await open(key, account.id, sealed); } catch { return; } // not ours
+    if (me?.key !== key) return;
+    const before = load();
     takeIn(arrived);
-    onArrival();
-    if (!$('goalScreen').hidden && !needsGoal()) goHome(); // chosen on another device
+    if (!needsGoal()) ready();
+    if (!sameProgress(before, load())) {
+      onNickname();
+      if (!$('goalScreen').hidden && !needsGoal()) goHome(); // chosen on another device
+      else drawArrived();
+    }
     if (!sameProgress(load(), arrived)) later(SEND_AFTER);
+  }, () => {
+    isListening = true;
+    ready();
+    later(0); // also puts it on a relay that lost it
   });
-  onProgress(() => later(SEND_AFTER));
-  later(LISTEN_FIRST);
-  const now = () => { if (document.hidden && timer) send(); };
+  onProgress(() => { drawSync('saving'); later(SEND_AFTER); });
+  const now = () => { if (document.hidden && isWaiting) send(); };
   document.addEventListener('visibilitychange', now);
-  stopWatching = () => {
-    if (timer) send();
+  stopSending = () => {
+    if (isWaiting && isListening) send();
+    clearTimeout(timer);
     onProgress();
     stop();
     document.removeEventListener('visibilitychange', now);
   };
 }
 
+function drawSync(state) { for (const note of document.querySelectorAll('.sync')) note.textContent = t(state); }
+
 // Someone with an account chooses a daily goal first.
+export const isSignedIn = () => Boolean(me);
 export const needsGoal = () => Boolean(me) && !me.isAdmin && !load().goalAt;
 
 /* Signing in and up */
@@ -159,16 +196,19 @@ function showPassword(box) { box.closest('form').querySelector('.password').type
 
 async function enter(signedIn, isNew) {
   stopWatching?.();
+  stopWatching = undefined;
   await begin(signedIn);
   // An account that is new to this device may have a goal already.
-  if (needsGoal() && !isNew) await new Promise(resolve => { onArrival = resolve; setTimeout(resolve, GOAL_WAIT); });
+  if (needsGoal() && !isNew) await Promise.race([synced, new Promise(resolve => { setTimeout(resolve, GOAL_WAIT); })]);
   onSignIn(signedIn.account.name);
 }
 
 function submitSignIn(event) {
   event.preventDefault();
   busy($('signInForm'), 'signInError', async () => {
-    const signedIn = await signIn(await wholeList(), $('userName').value.trim(), $('password').value);
+    const [name, password] = [$('userName').value.trim(), $('password').value];
+    let signedIn = await signIn(await listWith(name), name, password);
+    if (typeof signedIn === 'string') signedIn = await signIn(await wholeList(), name, password); // the password may just have changed
     if (typeof signedIn === 'string') { problem('signInError', signedIn); return; }
     await enter(signedIn);
     if (signedIn.isAdmin) await openAdmin();
@@ -180,6 +220,24 @@ function whatIsWrong(name, password) {
   if (password.length < SHORTEST_PASSWORD) return 'passwordRule';
   const { admin, accounts } = list();
   return [admin, ...accounts].some(account => sameName(account.name, name)) ? 'nameTaken' : undefined;
+}
+
+function submitUserName(event) {
+  event.preventDefault();
+  $('newUserNameDone').textContent = '';
+  busy($('userNameForm'), 'newUserNameError', async () => {
+    const name = $('newUserName').value.trim();
+    if (!goodName(name)) { problem('newUserNameError', 'nameRule'); return; }
+    const { admin, accounts } = await wholeList();
+    const { id, isAdmin, key } = { ...me, id: me.account.id };
+    if ([admin, ...accounts].some(account => account.id !== id && sameName(account.name, name))) { problem('newUserNameError', 'nameTaken'); return; }
+    if (isAdmin) {
+      me.secrets ??= await openSecrets(admin, key);
+      if (!await change('newUserNameError', now => ({ ...now, admin: { ...now.admin, name } }))) return;
+    } else await saveRename(await newRename(accounts.find(account => account.id === id), key, name));
+    checkAccount();
+    $('newUserNameDone').textContent = t('userNameChanged', name);
+  });
 }
 
 function submitSignUp(event) {
@@ -315,6 +373,7 @@ function submitOwnPassword(event) {
     const { admin } = list();
     me = { account: admin, key, isAdmin: true, secrets: await openSecrets(admin, key) };
     remember();
+    startSending(); // locked with the new key
     $('ownPasswordForm').reset();
     $('ownPasswordDone').textContent = t('ownPasswordChanged');
   });
@@ -368,7 +427,7 @@ function twice(button, key, action) {
 
 export async function setUpAccounts(quizData, handlers) {
   data = quizData;
-  ({ onSignIn, goHome } = handlers);
+  ({ onSignIn, goHome, onNickname } = handlers);
   onDirectory(checkAccount);
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   for (const button of document.querySelectorAll('.signIn')) button.addEventListener('click', () => openAccount(false));
@@ -382,6 +441,10 @@ export async function setUpAccounts(quizData, handlers) {
   on('refresh', 'click', refresh);
   on('signInForm', 'submit', submitSignIn);
   on('signUpForm', 'submit', submitSignUp);
+  on('userNameForm', 'submit', submitUserName);
+  for (const button of document.querySelectorAll('.openSettings')) {
+    button.addEventListener('click', () => { $('newUserName').value = me?.account.name ?? ''; problem('newUserNameError'); $('newUserNameDone').textContent = ''; });
+  }
   on('ownPasswordForm', 'submit', submitOwnPassword);
   on('newAccountForm', 'submit', submitNewAccount);
   drawWho();

@@ -28,11 +28,10 @@
   </section>
 
   <section id="home" class="split" hidden>
-    <div class="languages" role="group"></div>
-    <div>
-      <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button> <button id="signIn" class="plain signIn" data-text="signIn"></button> <button id="openAdmin" class="plain" data-text="adminPage" hidden></button> <button id="settingsLink" class="plain openSettings" data-text="settings" hidden></button> <button id="signOut" class="plain" data-text="signOut" hidden></button></p>
-      <h1 class="title">Hiragana Quiz</h1>
-      <fieldset id="modes"><legend class="sr" data-text="mode"></legend></fieldset>
+    <fieldset id="modes"><legend class="sr" data-text="mode"></legend></fieldset>
+    <div id="intro">
+      <p id="who"><span id="player"></span> <button id="rename" class="plain" data-text="changeName"></button> <button id="signIn" class="plain signIn" data-text="signIn"></button> <button id="openAdmin" class="plain" data-text="adminPage" hidden></button> <button id="settingsLink" class="plain openSettings" data-text="settings"></button> <button id="signOut" class="plain" data-text="signOut" hidden></button></p>
+      <h1 id="homeTitle">Hiragana Quiz</h1>
       <p id="modeLead" class="lead"></p>
       <form id="joinForm" novalidate>
         <label for="joinCode" data-text="roomCode"></label>
@@ -42,24 +41,27 @@
         </div>
         <p id="homeError" class="problem" role="alert"></p>
       </form>
-      <div id="topics">
-        <div id="todayLocked" class="panel">
-          <p data-text="progressLocked"></p>
-          <button type="button" class="main signIn" data-text="haveAccount"></button>
-        </div>
-        <div id="today" hidden>
-          <dl id="todayStats" class="stats"></dl>
-          <progress id="goalBar" data-label="dailyGoal"></progress>
-          <p id="goalNote"></p>
-          <div class="row">
-            <button id="assessment" type="button" class="main" data-text="assessment"></button>
-            <button id="seeProgress" type="button" data-text="seeProgress"></button>
-          </div>
-        </div>
-        <fieldset id="learnLetters"><legend data-text="letterSets"></legend></fieldset>
-        <fieldset id="learnWords"><legend data-text="wordSets"></legend></fieldset>
-        <fieldset id="learnPhrases"><legend data-text="phraseSets"></legend></fieldset>
+    </div>
+    <div id="learnStatus">
+      <div id="todayLocked" class="panel">
+        <p data-text="progressLocked"></p>
+        <button type="button" class="main signIn" data-text="haveAccount"></button>
       </div>
+      <div id="today" hidden>
+        <dl id="todayStats" class="stats"></dl>
+        <progress id="goalBar" data-label="dailyGoal"></progress>
+        <p id="goalNote"></p>
+        <p class="sync" role="status"></p>
+        <div class="row">
+          <button id="assessment" type="button" class="main" data-text="assessment"></button>
+          <button id="seeProgress" type="button" data-text="seeProgress"></button>
+        </div>
+      </div>
+    </div>
+    <div id="topics">
+      <fieldset id="learnLetters"><legend data-text="letterSets"></legend></fieldset>
+      <fieldset id="learnWords"><legend data-text="wordSets"></legend></fieldset>
+      <fieldset id="learnPhrases"><legend data-text="phraseSets"></legend></fieldset>
     </div>
     <button id="buzzer">
       <svg viewBox="0 0 400 340" aria-hidden="true">
@@ -166,6 +168,11 @@
         <li><button type="button" data-practice="speak"><span><strong data-text="practiceSpeak"></strong><small data-text="practiceSpeakNote"></small></span></button></li>
       </ul>
     </div>
+    <div id="exams">
+      <p id="examLead"></p>
+      <p id="examState" role="status"></p>
+      <ul id="examKinds" class="kinds"></ul>
+    </div>
     <div id="cards">
       <p id="cardCount" role="status"></p>
       <div id="card"></div>
@@ -188,6 +195,7 @@
   <section id="myProgress" hidden>
     <header><button id="progressBack" class="plain" data-text="back"></button></header>
     <h2 id="progressTitle" tabindex="-1"></h2>
+    <p id="syncLine" class="sync"></p>
     <dl id="stats" class="stats"></dl>
     <div id="manage" class="panel">
       <h3 data-text="manageAccount"></h3>
@@ -235,6 +243,7 @@
       <div id="checked">
         <p id="outcome" role="status"></p>
         <div id="solution"></div>
+        <button id="recordAgain" type="button" data-text="recordAgain" hidden></button>
         <button id="continue" type="button" class="main"></button>
       </div>
     </div>
@@ -263,8 +272,26 @@
   <section id="settings" hidden>
     <header><button id="settingsBack" class="plain" data-text="back"></button></header>
     <h2 id="settingsTitle" tabindex="-1" data-text="settings"></h2>
+    <h3 data-text="language"></h3>
+    <div class="languages" role="group"></div>
     <fieldset id="goals"><legend data-text="dailyGoal"></legend></fieldset>
     <p id="settingsSaved" role="status"></p>
+    <form id="nicknameForm" class="panel stack" novalidate>
+      <h3 data-text="nickname"></h3>
+      <label for="nickname" data-text="nicknameLead"></label>
+      <input id="nickname" name="nickname" autocomplete="nickname" maxlength="16">
+      <p id="nicknameError" class="problem" role="alert"></p>
+      <button class="main" data-text="changeNickname"></button>
+      <p id="nicknameDone" role="status"></p>
+    </form>
+    <form id="userNameForm" class="panel stack" novalidate>
+      <h3 data-text="userName"></h3>
+      <label for="newUserName" data-text="userNameLead"></label>
+      <input id="newUserName" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16">
+      <p id="newUserNameError" class="problem" role="alert"></p>
+      <button class="main" data-text="changeUserName"></button>
+      <p id="newUserNameDone" role="status"></p>
+    </form>
   </section>
 
   <section id="account" hidden>

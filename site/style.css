@@ -120,7 +120,7 @@ h2:focus{outline:0}
 #endXp{margin:-12px 0 24px;font-size:28px;font-weight:850}
 #endMissed{margin-bottom:24px}
 #lesson header{gap:24px}
-#views{grid-template-columns:repeat(4,minmax(0,1fr))}
+#views{grid-template-columns:repeat(5,minmax(0,1fr))}
 #views span{padding-inline:6px}
 progress{flex:1;appearance:none;height:16px;border:0;border-radius:8px;background:var(--dim);overflow:hidden}
 progress::-webkit-progress-bar{background:var(--dim)}
@@ -197,9 +197,8 @@ button:hover{background:#ffd45c}
 .languages button{min-height:44px;padding:6px 16px;border:0;border-radius:0}
 .languages button[aria-pressed=true]{background:var(--ink);color:#fff}
 .languages button:focus-visible{outline-offset:-6px}
-#modes{max-width:420px;margin-top:20px}
+#modes{grid-column:1/-1;width:100%;max-width:420px;margin-bottom:20px}
 #modes span{text-align:center}
-#modes+.lead{margin-top:18px}
 #topics{display:grid;gap:18px}
 .lead{margin:14px 0 26px;font-size:20px;max-width:26em}
 fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
@@ -325,3 +324,19 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   .wordRows>*>div>span{grid-row:auto}
 }
 @media(prefers-reduced-motion:reduce){.dome{transition:none}}
+#today .sync,#syncLine{font-size:15px}
+#settings h3{margin:22px 0 10px}
+#settings .panel{margin-top:22px}
+#settings .panel h3{margin:0 0 6px}
+#examState{margin:14px 0}
+#examState:not(.finished,.underway){font-weight:650}
+.kinds em{margin-left:auto;font-style:normal;font-size:15px;font-weight:650;text-align:right}
+.kinds .done{background:var(--right);border-color:var(--right);color:#fff}
+.state.examsLeft{background:var(--ink);color:#fff}
+#topicBars .exam{width:auto;padding-inline:14px}
+#examState{white-space:normal}
+#home.learning{align-items:start;row-gap:24px}
+#home #who{margin-top:0}
+#modes{margin-bottom:0}
+#home.learning #learnStatus{align-self:center}
+#home.learning .lead{margin-bottom:0}

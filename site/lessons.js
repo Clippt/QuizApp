@@ -53,6 +53,13 @@ export function practiceFor(kind, items, count, pool) {
   });
 }
 
+// An exam of one kind about a whole topic: read (type the reading, or pick the meaning), write (the hiragana) or speak.
+export function examFor(kind, letters, group, count, pool) {
+  const items = shuffle(letters).slice(0, count).map(letter => ({ letter, group, strength: 0, time: 0 }));
+  if (kind !== 'read') return practiceFor(kind === 'write' ? 'kana' : 'speak', items, count, pool);
+  return items.map(({ letter }, i) => (letter.length > 2 && i % 2 ? { type: 'read', letter, options: options(letter, pool) } : { type: 'typeRomaji', letter }));
+}
+
 // The daily assessment: the least known items first, and among those the ones not seen for longest.
 // items: { letter, group, strength, time } of everything learned; poolOf(group) gives the letters to take wrong options from.
 export function assessmentFor(items, count, poolOf) {

@@ -3,7 +3,8 @@
 // accounts.json lists them: { at, admin, accounts, removed }. It's public, so it never holds a password. Every account has a
 // random key, locked with a key made from its password (salt, locked): unlocking it is what signing in means. A second copy
 // (forAdmin) can only be opened by the admin, who can then read that person's progress and set a new password.
-// The admin also has a key to sign changes with, so that nobody else can change the list.
+// The admin also has a key to sign changes with, so that nobody else can change the list. Everyone else has one too
+// (signKey, and signSecret locked with their own key), to change their own username.
 
 const ROUNDS = 600000; // makes guessing passwords from the public file slow
 const MOST = 200;      // accounts
@@ -103,11 +104,17 @@ export async function newAdminPassword(list, secrets, password) {
 
 /* Everyone else */
 
+async function newSigning(id, key) {
+  const pair = await subtle.generateKey({ name: 'ECDSA', ...CURVE }, true, ['sign', 'verify']);
+  const secret = toText(await subtle.exportKey('pkcs8', pair.privateKey));
+  return { signKey: toText(await subtle.exportKey('spki', pair.publicKey)), signSecret: await lock(key, secret, `${id}/sign`) };
+}
+
 // Returns { account, key }.
 export async function newAccount(name, password, admin) {
   const key = newKey();
   const id = newId();
-  const account = await withPassword({ id, name, at: Date.now(), forAdmin: await lockFor(admin.boxKey, key, `${id}/admin`) }, key, password);
+  const account = await withPassword({ id, name, at: Date.now(), forAdmin: await lockFor(admin.boxKey, key, `${id}/admin`), ...await newSigning(id, key) }, key, password);
   return { account, key };
 }
 
@@ -131,6 +138,27 @@ export async function signIn(list, name, password) {
   return 'wrongPassword';
 }
 
+/* Another username. It comes from the owner, not from the admin, so it's signed with the account's own key. */
+
+export async function newRename(account, key, name) {
+  // Accounts from before there were usernames to change get their signing key with the first change.
+  const { signKey, signSecret } = account.signKey ? account : await newSigning(account.id, key);
+  const secret = await subtle.importKey('pkcs8', toBytes(await unlock(key, signSecret, `${account.id}/sign`)), { name: 'ECDSA', ...CURVE }, false, ['sign']);
+  const at = Math.max(Date.now(), (account.renamedAt ?? 0) + 1);
+  return signList({ id: account.id, name, at, signKey, signSecret }, { sign: secret });
+}
+
+// The rename in a message, or nothing when it isn't signed with the key that it names. combine() checks whose key that is.
+export async function readRename(message) {
+  try {
+    const { id, name, at, signKey, signSecret } = await readSigned(message, JSON.parse(JSON.parse(message).data));
+    return isId(id) && typeof name === 'string' && goodName(name) && Number.isInteger(at) && [signKey, signSecret].every(isCode) ? { id, name, at, signKey, signSecret } : undefined;
+  } catch { return undefined; }
+}
+
+const isId = id => /^[0-9a-f]{24}$/.test(id);
+const isCode = text => typeof text === 'string' && text.length <= 400 && /^[A-Za-z0-9+/=.]+$/.test(text);
+
 /* The list */
 
 export async function signList(list, secrets) {
@@ -150,21 +178,29 @@ export async function readSigned(message, admin) {
 // Anyone can send a new account, so only what looks like one gets through, and nothing else that came with it.
 export function readNewAccount(message) {
   try {
-    const { id, name, at, salt, locked, version, forAdmin } = JSON.parse(message);
-    const isCode = text => typeof text === 'string' && text.length <= 400 && /^[A-Za-z0-9+/=.]+$/.test(text);
-    if (!/^[0-9a-f]{24}$/.test(id) || typeof name !== 'string' || !goodName(name) || !Number.isInteger(at) || ![salt, locked, version, forAdmin].every(isCode)) return undefined;
-    return { id, name, at, salt, locked, version, forAdmin };
+    const { id, name, at, salt, locked, version, forAdmin, signKey, signSecret } = JSON.parse(message);
+    if (!isId(id) || typeof name !== 'string' || !goodName(name) || !Number.isInteger(at) || ![salt, locked, version, forAdmin].every(isCode)) return undefined;
+    return { id, name, at, salt, locked, version, forAdmin, ...(isCode(signKey) && isCode(signSecret) ? { signKey, signSecret } : {}) };
   } catch { return undefined; }
 }
 
-// The list as it is now: the file, the admin's newer change if there is one, and new accounts that aren't in it yet.
-export function combine(file, change, signUps) {
+// The list as it is now: the file, the admin's newer change if there is one, new accounts that aren't in it yet, and new usernames.
+export function combine(file, change, signUps, renames = []) {
   const base = change?.at > file.at ? change : file;
   const accounts = [...base.accounts];
   const inOrder = [...signUps].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   for (const account of [...file.accounts, ...inOrder]) {
     const isTaken = [base.admin, ...accounts].some(one => one.id === account.id || sameName(one.name, account.name));
     if (!isTaken && !base.removed.includes(account.id) && accounts.length < MOST) accounts.push(account);
+  }
+  // The admin's change can be from before a username that the file has already.
+  const inFile = file.accounts.filter(one => one.renamedAt).map(({ renamedAt, ...one }) => ({ ...one, at: renamedAt }));
+  for (const { id, name, at, signKey, signSecret } of [...inFile, ...renames].sort((a, b) => a.at - b.at)) {
+    const index = accounts.findIndex(one => one.id === id);
+    const account = accounts[index];
+    if (!account || at <= (account.renamedAt ?? 0) || (account.signKey && account.signKey !== signKey)) continue;
+    if ([base.admin, ...accounts].some(one => one.id !== id && sameName(one.name, name))) continue;
+    accounts[index] = { ...account, name, renamedAt: at, signKey, signSecret };
   }
   return { ...base, accounts };
 }

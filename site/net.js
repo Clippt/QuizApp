@@ -78,6 +78,8 @@ function inOrder(deliver) {
 const KEPT = 'clippt-hiragana-quiz/kept/1/';
 
 const KEEP_TIMEOUT = 10000;
+const KEPT_WAIT = 700; // what is kept arrives right after a relay starts listening
+const OTHER_WAIT = 4000;
 
 // Fails when none of the relays has it in time.
 export function keep(name, text) {
@@ -89,16 +91,27 @@ export function keep(name, text) {
 }
 
 // Calls onText(name, text) with what is kept under these names (a name can end in + for everything there), and with every newer message. Returns a function that stops it.
-export function watchKept(names, onText) {
+// onListening is called once every relay has sent what it keeps, or is too late.
+export function watchKept(names, onText, onListening = () => {}) {
   warmUp();
   const topics = names.map(name => KEPT + name);
   const onPacket = (topic, payload) => { if (payload.length && topics.some(one => one === topic || (one.endsWith('/+') && topic.startsWith(one.slice(0, -1))))) onText(topic.slice(KEPT.length), payload.toString()); };
   let stopped = false;
-  for (const relay of relays) {
+  const answers = relays.map(relay => new Promise(resolve => {
     relay.on('message', onPacket);
-    const subscribe = () => { if (!stopped) relay.subscribe(topics, { qos: 1 }, error => { if (error) relay.once('connect', subscribe); }); };
+    const subscribe = () => {
+      if (stopped) return;
+      relay.subscribe(topics, { qos: 1 }, error => {
+        if (error) relay.once('connect', subscribe);
+        else setTimeout(resolve, KEPT_WAIT, true);
+      });
+    };
     subscribe();
-  }
+  }));
+  // One relay may be down, so once the first has answered the other gets a little longer.
+  Promise.race(answers)
+    .then(() => Promise.race([Promise.all(answers), new Promise(resolve => { setTimeout(resolve, OTHER_WAIT); })]))
+    .then(() => { if (!stopped) onListening(); });
   return () => {
     stopped = true;
     for (const relay of relays) { relay.off('message', onPacket); relay.unsubscribe(topics); }

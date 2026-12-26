@@ -2,7 +2,8 @@ import { Game } from './game.js';
 import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
 import { $, el, store, chosen, nameOf, setsIn, allSets, amountIn, show, choices, card, listenButton, stopSound } from './page.js';
 import { setUpLearning, openTopic, drawToday } from './learn.js';
-import { setUpAccounts, needsGoal } from './admin.js';
+import { load, setNickname } from './progress.js';
+import { setUpAccounts, needsGoal, isSignedIn } from './admin.js';
 import { setUpSettings, askGoal } from './settings.js';
 import { t, fillPage, language, languages, saveLanguage } from './text.js';
 
@@ -70,9 +71,31 @@ function submitName(event) {
   const name = $('playerName').value.trim();
   $('nameError').textContent = name ? '' : t('nameMissing');
   if (!name) { $('playerName').focus(); return; }
+  setMyName(name);
+  showHome();
+}
+
+// With an account, the nickname also goes to the other devices.
+function setMyName(name) {
   myName = name;
   store.set('name', name);
-  showHome();
+  if (isSignedIn()) setNickname(name);
+}
+
+function takeNickname() {
+  const { nickname } = load();
+  if (!nickname || nickname === myName) return;
+  myName = nickname;
+  store.set('name', nickname);
+  $('player').textContent = t('playingAs', myName);
+}
+
+function submitNickname(event) {
+  event.preventDefault();
+  const name = $('nickname').value.trim();
+  $('nicknameError').textContent = name ? '' : t('nameMissing');
+  $('nicknameDone').textContent = name ? t('nicknameChanged', name) : '';
+  if (name) setMyName(name);
 }
 
 /* Home screen */
@@ -103,7 +126,9 @@ function drawMode() {
   store.set('mode', chosen('mode'));
   $('modeLead').textContent = t(learning ? 'learnLead' : 'quizLead');
   $('joinForm').hidden = learning;
-  $('topics').hidden = !learning;
+  $('topics').hidden = $('learnStatus').hidden = !learning;
+  $('home').classList.toggle('learning', learning);
+  $('homeTitle').textContent = learning ? t('learningTitle') : data.title[language];
   const label = learning ? 'startLearning' : 'createRoom';
   $('buzzer').ariaLabel = t(label);
   $('buzzer1').textContent = t(`${label}1`);
@@ -114,6 +139,7 @@ function drawMode() {
 function changeLanguage(choice) {
   if (choice === language || !saveLanguage(choice)) return;
   keepTyped();
+  if (!$('settings').hidden) try { sessionStorage.setItem('quiz-in-settings', 'yes'); } catch { /* the home screen opens */ }
   location.reload();
 }
 
@@ -128,7 +154,7 @@ function keepTyped() {
 function setJoining(joining) {
   $('joinSubmit').textContent = t(joining ? 'joining' : 'joinRoom');
   for (const id of ['joinSubmit', 'joinCode', 'buzzer', 'rename']) $(id).disabled = joining;
-  for (const node of document.querySelectorAll('#modes input, #home .languages button')) node.disabled = joining;
+  for (const node of document.querySelectorAll('#modes input, #settingsLink')) node.disabled = joining;
 }
 
 // Joining never opens a room: only Create room makes someone the host.
@@ -494,9 +520,10 @@ async function boot() {
   await setUpAccounts(data, {
     goHome: () => (myName ? showHome() : showName()),
     onSignIn(name) {
-      if (name) { myName = name; store.set('name', name); }
+      if (name) { myName = name; store.set('name', name); takeNickname(); }
       showHome();
     },
+    onNickname: takeNickname,
   });
   for (const bar of document.querySelectorAll('.languages')) {
     bar.ariaLabel = t('language');
@@ -512,6 +539,10 @@ async function boot() {
 
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('nameForm', 'submit', submitName);
+  on('nicknameForm', 'submit', submitNickname);
+  for (const button of document.querySelectorAll('.openSettings')) {
+    button.addEventListener('click', () => { $('nickname').value = myName; $('nicknameError').textContent = $('nicknameDone').textContent = ''; });
+  }
   on('playerName', 'input', drawMyPlate);
   on('rename', 'click', showName);
   on('modes', 'change', drawMode);
@@ -539,7 +570,14 @@ async function boot() {
     typedName = sessionStorage.getItem('quiz-typed-name') ?? '';
     sessionStorage.removeItem('quiz-typed-name');
   } catch { /* no storage: nothing was kept */ }
-  if (myName && !typedName) { showHome(); return; }
+  if (myName && !typedName) {
+    showHome();
+    try {
+      if (sessionStorage.getItem('quiz-in-settings') && !$('home').hidden) $('settingsLink').click();
+      sessionStorage.removeItem('quiz-in-settings');
+    } catch { /* no storage: nothing was kept */ }
+    return;
+  }
   showName();
   if (typedName) { $('playerName').value = typedName; drawMyPlate(); }
 }
