@@ -30,15 +30,16 @@ let ticker;
 
 const hosting = () => Boolean(game);
 const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
-const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), timed: $('timed').checked });
-const bestKey = ({ set, direction }) => `points-${set}-${direction}`;
+const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), count: Number(chosen('count')), timed: $('timed').checked });
+const bestKey = ({ set, direction, count }) => `points-${set}-${direction}-${count}`;
 
 const directions = [
   { id: 'read', name: 'Hiragana to romaji' },
   { id: 'write', name: 'Romaji to hiragana' },
   { id: 'both', name: 'Both ways' },
 ];
-const allSets = () => [...data.sets, { id: 'all', name: 'Everything' }];
+const setsIn = group => [...data.sets.filter(s => s.group === group), { id: `all-${group}`, name: `All ${group}` }];
+const allSets = () => [...setsIn('phrases'), ...setsIn('letters')];
 const points = number => number.toLocaleString('en');
 const nameOf = (list, id) => list.find(item => item.id === id)?.name;
 const invited = () => /^#join-([a-z]+)$/.exec(location.hash)?.[1];
@@ -186,16 +187,16 @@ function receive(message) {
   })[message.type]?.(message);
 }
 
-function showLobby({ players, set, direction, timed }) {
+function showLobby({ players, set, direction, count, timed }) {
   for (const node of document.querySelectorAll('.hostOnly')) node.hidden = !hosting();
   $('guestSetup').hidden = hosting();
-  $('guestSetup').textContent = `${nameOf(directions, direction)}. Letters: ${nameOf(allSets(), set)}. ${timed ? 'Against the clock' : 'No timer'}. The host starts the game.`;
+  $('guestSetup').textContent = `${count} questions, ${nameOf(allSets(), set)}. ${nameOf(directions, direction)}. ${timed ? 'Against the clock' : 'No timer'}. The host starts the game.`;
   $('lobbyTitle').textContent = hosting() ? 'Your room' : "You're in";
   $('lobbyCount').textContent = players.length === 1 ? '1 player' : `${players.length} players`;
   drawPodiums($('lobbyPodiums'), players, player => (player.id === HOST ? 'Host' : 'Ready'));
   for (const input of document.querySelectorAll('[name=set]')) {
-    const best = store.get(bestKey({ set: input.value, direction }));
-    input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} letters${best === null ? '' : `, best ${points(Number(best))}`}`;
+    const best = store.get(bestKey({ set: input.value, direction, count }));
+    input.parentNode.querySelector('small').textContent = `${lettersIn(data, input.value).length} ${input.dataset.group}${best === null ? '' : `, best ${points(Number(best))}`}`;
   }
   $('start').textContent = players.length === 1 ? 'Start alone' : 'Start game';
   show('lobby');
@@ -229,6 +230,8 @@ function showQuestion(message) {
   $('count').textContent = `Question ${message.index + 1} of ${message.total}`;
   $('ask').textContent = message.toRomaji ? 'How do you read this?' : 'Which hiragana is this?';
   $('prompt').textContent = message.prompt;
+  $('play').classList.toggle('phrase', message.phrase);
+  $('meaning').hidden = true;
   $('prompt').lang = message.toRomaji ? 'ja' : 'en';
   $('options').lang = message.toRomaji ? 'en' : 'ja';
   $('verdict').textContent = '';
@@ -272,6 +275,19 @@ function pick(option, button) {
   else room.send({ type: 'pick', index: current.index, option });
 }
 
+// What to remember about a letter or phrase: how it's written, how it's read, and what it means.
+function card([kana, romaji, indonesian, english]) {
+  const written = el('b', kana);
+  written.lang = 'ja';
+  const parts = [written, el('span', romaji)];
+  if (indonesian) {
+    const meaning = el('strong', indonesian);
+    meaning.lang = 'id';
+    parts.push(meaning, el('em', english));
+  }
+  return parts;
+}
+
 function showWaiting({ waiting }) {
   drawBoard(current.players, waiting);
   if (waiting.includes(myId)) return;
@@ -299,7 +315,9 @@ function showAnswer({ answer, letter, picks, players, last, auto }) {
     if (label) button.append(el('em', label));
   });
   const opening = mine === answer ? 'Correct!' : mine === undefined ? "Time's up." : 'Not this time.';
-  $('verdict').textContent = `${opening} ${letter[0]} is ${letter[1]}.${hosting() || auto ? '' : ' The host goes on when ready.'}`;
+  $('verdict').textContent = `${opening}${letter.length > 2 ? '' : ` ${letter[0]} is ${letter[1]}.`}${hosting() || auto ? '' : ' The host goes on when ready.'}`;
+  $('meaning').hidden = letter.length < 3;
+  $('meaning').replaceChildren(...card(letter));
   drawLamps(current.total);
   drawBoard(players);
   $('next').hidden = !hosting();
@@ -328,11 +346,10 @@ function showResult({ players, total }) {
   drawLamps(total);
   drawPodiums($('finalPodiums'), players, (player, i) => `${i + 1}. ${points(player.score)}`);
   $('practice').hidden = !missed.length;
-  $('missed').replaceChildren(...missed.map(([kana, romaji]) => {
+  $('missed').classList.toggle('phrases', missed.some(letter => letter.length > 2));
+  $('missed').replaceChildren(...missed.map(letter => {
     const item = el('li');
-    const letter = el('b', kana);
-    letter.lang = 'ja';
-    item.append(letter, romaji);
+    item.append(...card(letter));
     return item;
   }));
   $('again').hidden = !hosting();
@@ -351,11 +368,11 @@ async function copyInvite() {
   }
 }
 
-function choices(group, list) {
-  return list.map(({ id, name }, i) => {
+function choices(group, list, checked) {
+  return list.map(({ id, name }) => {
     const label = el('label');
     const input = el('input');
-    Object.assign(input, { type: 'radio', name: group, value: id, id: `${group}-${id}`, checked: i === 0 });
+    Object.assign(input, { type: 'radio', name: group, value: id, id: `${group}-${id}`, checked: id === checked });
     const face = el('span', name);
     if (group === 'set') face.append(el('small'));
     label.append(input, face);
@@ -372,8 +389,12 @@ async function boot() {
   $('myPodium').append(podium('Your name'));
   myName = store.get('name') ?? '';
 
-  $('directions').append(...choices('direction', directions));
-  $('sets').append(...choices('set', allSets()));
+  $('directions').append(...choices('direction', directions, directions[0].id));
+  $('phraseSets').append(...choices('set', setsIn('phrases'), data.sets[0].id));
+  $('letterSets').append(...choices('set', setsIn('letters')));
+  for (const input of document.querySelectorAll('#letterSets input')) input.dataset.group = 'letters';
+  for (const input of document.querySelectorAll('#phraseSets input')) input.dataset.group = 'phrases';
+  $('counts').append(...choices('count', data.questionCounts.map(n => ({ id: n, name: n })), data.questionsPerRound));
 
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('nameForm', 'submit', submitName);

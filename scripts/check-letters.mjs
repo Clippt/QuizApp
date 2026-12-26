@@ -9,19 +9,23 @@ if (!isText(data.title)) problems.push('"title" is missing');
 for (const key of ['questionsPerRound', 'secondsPerQuestion']) {
   if (!Number.isInteger(data[key]) || data[key] < 1) problems.push(`"${key}" must be a whole number above 0`);
 }
+if (!data.questionCounts?.every(n => Number.isInteger(n) && n > 0) || !data.questionCounts.includes(data.questionsPerRound)) {
+  problems.push('"questionCounts" must be whole numbers, and include "questionsPerRound"');
+}
 if (!Array.isArray(data.lookAlikes) || !data.lookAlikes.every(isText)) problems.push('"lookAlikes" must be a list of texts');
 if (!Array.isArray(data.sets) || !data.sets.length) problems.push('"sets" is empty');
 
-const ids = new Set(['all']);
+const ids = new Set();
 const seen = new Set();
-for (const { id, name, letters } of data.sets ?? []) {
+for (const { id, name, group, letters } of data.sets ?? []) {
   if (!/^[a-z0-9]+$/.test(id ?? '')) problems.push(`set id "${id}" must be lowercase letters and digits`);
   if (ids.has(id)) problems.push(`set id "${id}" is already used`);
   ids.add(id);
+  if (!['phrases', 'letters'].includes(group)) problems.push(`set "${id}" needs "group": "phrases" or "letters"`);
   if (!isText(name)) problems.push(`set "${id}" has no name`);
   for (const letter of letters ?? []) {
-    if (!Array.isArray(letter) || letter.length !== 2 || !letter.every(isText)) {
-      problems.push(`${id}: ${JSON.stringify(letter)} must look like ["あ", "a"]`);
+    if (!Array.isArray(letter) || letter.length !== (group === 'phrases' ? 4 : 2) || !letter.every(isText)) {
+      problems.push(`${id}: ${JSON.stringify(letter)} must look like ["あ", "a"], or ["ありがとう", "arigatou", "Terima kasih", "Thank you"] for a phrase`);
       continue;
     }
     if (seen.has(letter[0])) problems.push(`${id}: ${letter[0]} is there twice`);
@@ -34,4 +38,4 @@ if (problems.length) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`${seen.size} letters in ${data.sets.length} sets look good.`);
+console.log(`${seen.size} letters and phrases in ${data.sets.length} sets look good.`);

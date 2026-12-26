@@ -1,9 +1,11 @@
 # Hiragana quiz
 
 A multiplayer browser game for learning to read hiragana. Put your name on a podium, hit the buzzer to create a room,
-and share the code or link. Everyone gets the same 50 questions per stage, hiragana to romaji, romaji to hiragana, or both.
+and share the code or link. Everyone gets the same 15, 20, 50 or 100 questions, hiragana to romaji, romaji to hiragana, or both.
 A correct answer is worth 100 points, plus up to 50 for speed when the timer is on.
 You can also play alone. There are no accounts.
+
+The questions are everyday Japanese phrases, or single letters. After each phrase the game shows its meaning in Indonesian and English.
 
 ## How multiplayer works
 
@@ -17,8 +19,8 @@ The host has to keep the page open during the game. Some strict office or school
 
 ## Change the letters
 
-Everything is in [`site/hiragana.json`](site/hiragana.json): the title, questions per round, seconds per question,
-the letter sets, and which letters look alike. Look-alike letters are used as wrong options.
+Everything is in [`site/hiragana.json`](site/hiragana.json): the title, the choices for the number of questions, seconds per question,
+the phrases with their meanings, the letter sets, and which letters look alike. Look-alike letters are used as wrong options.
 Check the file with `node scripts/check-letters.mjs`. A mistake there stops the site from being updated.
 
 ## Run it on your computer

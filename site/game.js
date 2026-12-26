@@ -6,6 +6,7 @@ const MAX_PLAYERS = 12;
 const POINTS = 100; // for a correct answer
 const SPEED_BONUS = 50; // extra for an instant answer, shrinking to 0 as the clock runs out
 const SHOW_ANSWER = 3000; // ms before a timed game moves on by itself
+const SHOW_MEANING = 6000; // the same, when there is a meaning to read
 const TIMER_GRACE = 500; // ms, so an answer sent at the last moment still arrives in time
 
 function shuffle(list) {
@@ -28,12 +29,21 @@ function drawLetters(letters, count) {
   return drawn.slice(0, count);
 }
 
-export const lettersIn = (data, set) => (set === 'all'
-  ? data.sets.flatMap(s => s.letters)
-  : data.sets.find(s => s.id === set).letters);
+// "all-phrases" and "all-letters" stand for every set in that group.
+export const lettersIn = (data, set) => data.sets
+  .filter(s => s.id === set || `all-${s.group}` === set)
+  .flatMap(s => s.letters);
 
-// A letter is a [hiragana, romaji] pair. Wrong options are other letters from the same set,
-// with up to two that are easy to confuse with the right one.
+// Wrong options for a phrase are phrases that look alike: about as long, and sharing words.
+function similarPhrases([, romaji], others) {
+  const words = romaji.split(' ');
+  const distance = ([, other]) => Math.abs(other.length - romaji.length)
+    - 3 * other.split(' ').filter(word => words.includes(word)).length + Math.random() * 4;
+  return others.map(other => [distance(other), other]).sort((a, b) => a[0] - b[0]).map(pair => pair[1]);
+}
+
+// A letter is a [hiragana, romaji] pair. A phrase also has its meanings after those two.
+// Wrong options for a letter come from the same set, with up to two that are easy to confuse with it.
 function makeQuestion(letter, letters, toRomaji, lookAlikes) {
   const [kana, romaji] = letter;
   const similar = lookAlikes.filter(group => group.includes(kana)).join('');
@@ -41,7 +51,7 @@ function makeQuestion(letter, letters, toRomaji, lookAlikes) {
   const others = shuffle(letters).filter(other => other[1] !== romaji);
   const confusing = others.filter(other => similar.includes(other[0])).slice(0, 2);
   const wrong = [];
-  for (const other of [...confusing, ...others]) {
+  for (const other of letter.length > 2 ? similarPhrases(letter, others) : [...confusing, ...others]) {
     if (wrong.length < 3 && !wrong.some(w => w[1] === other[1])) wrong.push(other);
   }
   const side = toRomaji ? 1 : 0;
@@ -57,6 +67,7 @@ export class Game {
     this.phase = 'lobby'; // lobby, question, reveal, done
     this.set = data.sets[0].id;
     this.direction = 'read'; // read (hiragana to romaji), write (romaji to hiragana) or both
+    this.count = data.questionsPerRound;
     this.timed = true;
   }
 
@@ -81,13 +92,13 @@ export class Game {
   }
 
   lobbyMessage() {
-    return { type: 'lobby', players: this.standings(), set: this.set, direction: this.direction, timed: this.timed };
+    return { type: 'lobby', players: this.standings(), set: this.set, direction: this.direction, count: this.count, timed: this.timed };
   }
 
   sendLobby() { this.broadcast(this.lobbyMessage()); }
 
-  setup({ set, direction, timed }) {
-    Object.assign(this, { set, direction, timed });
+  setup({ set, direction, count, timed }) {
+    Object.assign(this, { set, direction, count, timed });
     this.sendLobby();
   }
 
@@ -98,7 +109,7 @@ export class Game {
 
   start() {
     const letters = lettersIn(this.data, this.set);
-    this.questions = drawLetters(letters, this.data.questionsPerRound).map(letter => {
+    this.questions = drawLetters(letters, this.count).map(letter => {
       const toRomaji = this.direction === 'both' ? Math.random() < 0.5 : this.direction === 'read';
       return makeQuestion(letter, letters, toRomaji, this.data.lookAlikes);
     });
@@ -119,9 +130,9 @@ export class Game {
     this.picks = {};
     for (const player of this.players) player.gained = 0;
     this.askedAt = Date.now();
-    const { prompt, toRomaji, options } = this.questions[this.index];
+    const { letter, prompt, toRomaji, options } = this.questions[this.index];
     const seconds = this.timed ? this.data.secondsPerQuestion : null;
-    this.broadcast({ type: 'question', index: this.index, total: this.questions.length, prompt, toRomaji, options, seconds, players: this.standings() });
+    this.broadcast({ type: 'question', index: this.index, total: this.questions.length, prompt, toRomaji, phrase: letter.length > 2, options, seconds, players: this.standings() });
     if (seconds) this.timer = setTimeout(() => this.reveal(), seconds * 1000 + TIMER_GRACE);
   }
 
@@ -154,7 +165,7 @@ export class Game {
     this.phase = 'reveal';
     const { answer, letter } = this.questions[this.index];
     this.broadcast({ type: 'reveal', answer, letter, picks: this.picks, players: this.standings(), last: this.index === this.questions.length - 1, auto: this.timed });
-    if (this.timed) this.timer = setTimeout(() => this.next(), SHOW_ANSWER);
+    if (this.timed) this.timer = setTimeout(() => this.next(), letter.length > 2 ? SHOW_MEANING : SHOW_ANSWER);
   }
 
   // Most points first. A tie goes to whoever was quicker on the ones they got right.

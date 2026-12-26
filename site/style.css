@@ -13,6 +13,18 @@ h2:focus{outline:0}
 #ask{font-size:20px;font-weight:650;font-stretch:100%}
 #prompt{display:grid;place-items:center;min-width:min(280px,100%);padding:4px 28px 12px;border-radius:16px;background:var(--ink);color:#fff;font-size:clamp(84px,17vw,132px);line-height:1.2}
 #options:lang(ja) button>span{font-size:34px;font-weight:700;line-height:1.2}
+#counts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#counts span{text-align:center}
+.phrase #prompt{padding:18px 28px 20px;font-size:clamp(28px,6vw,50px);font-stretch:100%;line-height:1.35;text-align:center}
+.phrase #options button>span{font-size:18px}
+.phrase #options:lang(ja) button>span{font-size:20px}
+#meaning{display:grid;justify-items:center;gap:2px;margin-top:16px;padding:16px 20px;border-radius:14px;background:var(--paper);text-align:center}
+#meaning b{font-size:24px;line-height:1.35}
+#meaning strong{margin-top:6px;font-size:26px;line-height:1.25}
+#meaning em,#missed em{font-style:normal}
+.phrases li{flex:1 1 230px;justify-items:start!important;align-content:start}
+.phrases li b{font-size:21px!important}
+.phrases li span,.phrases li em{font-weight:450}
 #missed{list-style:none;margin:0 0 24px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 #missed li{display:grid;justify-items:center;min-width:76px;padding:6px 14px 10px;border-radius:10px;background:var(--paper);font-weight:650}
 #missed b{font-size:36px;line-height:1.25}
@@ -45,6 +57,7 @@ fieldset small{display:block;font-size:15px;font-weight:450}
 .split form label{font-weight:650}
 .split form input{flex:1;min-height:52px;width:100%;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:19px}
 #joinCode{text-transform:uppercase}
+#joinCode::placeholder{text-transform:none;color:#6b6280}
 .problem{color:#9c0f1b;font-weight:650}
 .problem:empty{display:none}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
