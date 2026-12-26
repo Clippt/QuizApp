@@ -4,6 +4,7 @@
 
 const PREFIX = 'buzzer-quiz-';
 const CHARACTERS = 'ACDEFGHJKMNPQRTUVWXY23456789'; // leaves out lookalikes: I, L, O, 0 and 1, and B, S and Z (8, 5 and 2)
+export const CODE_LENGTH = 5;
 const PING_EVERY = 3000;
 const GONE_AFTER = 15000;
 const OPEN_TRIES = 4;
@@ -14,15 +15,15 @@ const JOIN_TRIES = 2; // each takes about 5 seconds to fail; the host may be rec
 const roomId = code => PREFIX + code.toLowerCase();
 const randomText = length => Array.from(crypto.getRandomValues(new Uint8Array(length)), n => CHARACTERS[n % CHARACTERS.length]).join('');
 
-// Five characters, always with both letters and digits.
+// Always with both letters and digits.
 function newCode() {
   let code;
-  do code = randomText(5); while (!/[A-Z]/.test(code) || !/\d/.test(code));
+  do code = randomText(CODE_LENGTH); while (!/[A-Z]/.test(code) || !/\d/.test(code));
   return code;
 }
 
-// Accepts the code in capitals or not, with spaces, or as the whole invite link.
-export const cleanCode = text => (/join-([a-z0-9]+)/i.exec(text)?.[1] ?? text).toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Accepts the code in capitals or not, and with spaces.
+export const cleanCode = text => text.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 // Calls onSilent when nothing has arrived over the connection for a while.
 function keepAlive(connection, onSilent) {
@@ -35,7 +36,9 @@ function keepAlive(connection, onSilent) {
   return () => clearInterval(timer);
 }
 
-export function openRoom({ onOpen, onMessage, onLeave, onError }) {
+// Opens a room with the wanted code, or with a new random one. Only one browser can hold a code at a time:
+// onTaken says that someone else holds the wanted one, or took ours over while we were disconnected.
+export function openRoom({ wanted, onTaken, onOpen, onMessage, onLeave, onError }) {
   const connections = new Map();
   let peer;
   let closed = false;
@@ -55,7 +58,7 @@ export function openRoom({ onOpen, onMessage, onLeave, onError }) {
   const open = () => {
     if (closed) return;
     tries++;
-    const code = newCode();
+    const code = wanted ?? newCode();
     const attempt = peer = new Peer(roomId(code));
     timer = setTimeout(failed, OPEN_TIMEOUT);
     peer.on('open', () => { clearTimeout(timer); opened = true; onOpen(code); });
@@ -77,7 +80,11 @@ export function openRoom({ onOpen, onMessage, onLeave, onError }) {
     // Losing the introduction server doesn't affect players who are already in.
     peer.on('disconnected', () => setTimeout(() => { if (!closed && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
     // Once the room is open, 'disconnected' above takes care of getting back in touch with the server.
-    peer.on('error', () => { if (peer === attempt) failed(); });
+    peer.on('error', error => {
+      if (closed || peer !== attempt) return;
+      if (error.type === 'unavailable-id' && (wanted || opened)) onTaken(code);
+      else failed();
+    });
   };
   open();
 
@@ -120,7 +127,7 @@ export function joinRoom(code, { onOpen, onMessage, onClose }) {
     if (done) return;
     if (error.type === 'peer-unavailable') {
       if (tries < JOIN_TRIES) setTimeout(connect, 1500);
-      else finish(`Room ${code} isn't open. Check the code, and that the host still has the room open.`);
+      else finish(`Room ${code} has just closed. Enter the code again to reopen it.`);
     } else if (!connection?.open) finish("Couldn't connect. Check your internet connection and try again.");
   });
 

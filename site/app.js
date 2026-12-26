@@ -1,5 +1,5 @@
 import { Game, lettersIn } from './game.js';
-import { openRoom, joinRoom, cleanCode } from './net.js';
+import { openRoom, joinRoom, cleanCode, CODE_LENGTH } from './net.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => {
@@ -14,9 +14,6 @@ const store = {
   get(key) { try { return localStorage.getItem('quiz-' + key); } catch { return null; } },
   set(key, value) { try { localStorage.setItem('quiz-' + key, value); } catch { /* not saved */ } },
 };
-
-const SITE = 'https://clippt.github.io/QuizApp/';
-const embedded = window.self !== window.top; // the preview inside Claude, where connections are blocked
 
 const HOST = 'host'; // the host's player id; guests use their connection id
 
@@ -45,7 +42,6 @@ const setsIn = group => [...data.sets.filter(s => s.group === group), { id: `all
 const allSets = () => [...setsIn('phrases'), ...setsIn('letters')];
 const points = number => number.toLocaleString('en');
 const nameOf = (list, id) => list.find(item => item.id === id)?.name;
-const invited = () => /^#join-([a-z0-9]+)$/i.exec(location.hash)?.[1];
 
 function show(id) {
   if (id !== 'play') clearInterval(ticker);
@@ -76,10 +72,6 @@ function drawPodiums(target, players, note) {
 /* Name screen */
 
 function showName() {
-  $('nameLead').textContent = invited()
-    ? 'You have been invited to a room. Put your name on a podium to join.'
-    : 'Put your name on a podium to play.';
-  $('nameSubmit').textContent = invited() ? 'Join the room' : 'Continue';
   $('playerName').value = myName;
   drawMyPlate();
   show('name');
@@ -96,87 +88,104 @@ function submitName(event) {
   if (!name) { $('playerName').focus(); return; }
   myName = name;
   store.set('name', name);
-  if (invited()) join(invited()); else showHome();
+  showHome();
 }
 
 /* Home screen */
 
 function showHome(message = '') {
   leave();
-  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   $('player').textContent = `Playing as ${myName}`;
   $('homeError').textContent = message;
   show('home');
 }
 
-function leave() {
+function leaveRoom() {
   game?.stop();
   room?.close();
   game = room = gameCode = current = undefined;
+}
+
+function leave() {
+  leaveRoom();
   $('joinSubmit').disabled = false;
   $('joinSubmit').textContent = 'Join room';
 }
 
-function host() {
-  leave();
-  myId = HOST;
-  game = new Game(data, {
-    send: (id, message) => (id === HOST ? receive(message) : room?.send(id, message)),
-    broadcast: message => { room?.broadcast(message); receive(message); },
-  });
-  $('code').textContent = '…';
-  $('codeLine').hidden = false;
-  $('retry').hidden = true;
-  $('invite').hidden = true;
-  $('roomStatus').textContent = 'Connecting to get your room code…';
-  game.add(HOST, myName);
-  game.setup(chosenSetup());
+// Whoever enters a code first opens that room. Everyone who enters the same code after that joins it.
+function enterCode() {
+  const code = cleanCode($('joinCode').value);
+  if (code.length !== CODE_LENGTH) {
+    showHome(`A room code has ${CODE_LENGTH} letters and numbers.`);
+    $('joinCode').focus();
+    return;
+  }
+  showHome();
+  $('joinSubmit').disabled = true;
+  $('joinSubmit').textContent = 'Joining…';
+  host(code);
+}
+
+// Opens a room: with the code someone entered, or with a new one.
+function host(wanted) {
+  leaveRoom();
+  if (!wanted) {
+    startHosting();
+    $('code').textContent = '…';
+    $('roomStatus').textContent = 'Connecting to get your room code…';
+  }
+  const failed = () => {
+    if (gameCode) return;
+    if (!game) { showHome("Couldn't connect. Check your internet connection and try again."); return; }
+    $('codeLine').hidden = true;
+    $('retry').hidden = false;
+    $('roomStatus').textContent = "The room couldn't connect, so there is no room code yet. Check your internet connection and try again, or start alone.";
+  };
   try {
     room = openRoom({
+      wanted,
       onOpen(code) {
         if (gameCode === code) return;
+        if (!game) startHosting();
         gameCode = code;
         $('code').textContent = code;
-        $('invite').hidden = false;
-        $('roomStatus').textContent = 'Share the code or the link. Keep this page open while you play.';
+        $('roomStatus').textContent = wanted
+          ? "You're the first one here. Anyone who enters this code on the front page joins you."
+          : 'Friends enter this code on the front page to join. Keep this page open while you play.';
+      },
+      // If others opened the room again while I was away, for example in another app, I join them.
+      onTaken(code) {
+        if (!game || (game.phase === 'lobby' && game.players.length === 1)) join(code);
       },
       onMessage(id, message) {
         if (message.type === 'hello') {
+          room.send(id, { type: 'you', id });
           const refusal = game.add(id, message.name);
           if (refusal) room.send(id, { type: 'refused', reason: refusal });
-          else room.send(id, { type: 'you', id });
         } else if (message.type === 'pick') {
           game.pick(id, message.index, message.option);
         }
       },
       onLeave: id => game?.remove(id),
-      onError: noRoom,
+      onError: failed,
     });
-  } catch { noRoom(); }
+  } catch { failed(); }
 }
 
-function noRoom() {
-  if (gameCode) return;
-  $('codeLine').hidden = true;
-  $('retry').hidden = embedded;
-  $('roomStatus').textContent = embedded
-    ? "This preview can't connect to other players, so there is no room code here. To play together, open "
-    : "The room couldn't connect, so there is no room code yet. Check your internet connection and try again, or start alone.";
-  if (embedded) {
-    const link = el('a', SITE);
-    link.href = SITE;
-    $('roomStatus').append(link);
-  }
+function startHosting() {
+  myId = HOST;
+  game = new Game(data, {
+    send: (id, message) => (id === HOST ? receive(message) : room?.send(id, message)),
+    broadcast: message => { room?.broadcast(message); receive(message); },
+  });
+  $('codeLine').hidden = false;
+  $('retry').hidden = true;
+  game.add(HOST, myName);
+  game.setup(chosenSetup());
 }
 
-function join(text) {
-  const code = cleanCode(text);
-  if (!code) { showHome('Enter the room code the host gave you.'); return; }
-  leave();
-  showHome();
-  $('joinCode').value = code;
-  $('joinSubmit').disabled = true;
-  $('joinSubmit').textContent = 'Joining…';
+function join(code) {
+  leaveRoom();
   const fail = reason => { room = undefined; showHome(reason); };
   try {
     room = joinRoom(code, {
@@ -371,16 +380,6 @@ function showResult({ players, total }) {
   $('result').focus({ preventScroll: true });
 }
 
-async function copyInvite() {
-  const link = `${location.origin}${location.pathname}#join-${gameCode}`;
-  try {
-    await navigator.clipboard.writeText(link);
-    $('roomStatus').textContent = 'Link copied. Send it to anyone you want to play with.';
-  } catch {
-    $('roomStatus').textContent = `Copy this link: ${link}`;
-  }
-}
-
 function choices(group, list, checked) {
   return list.map(({ id, name }) => {
     const label = el('label');
@@ -413,23 +412,22 @@ async function boot() {
   on('nameForm', 'submit', submitName);
   on('playerName', 'input', drawMyPlate);
   on('rename', 'click', showName);
-  on('buzzer', 'click', host);
-  on('joinForm', 'submit', event => { event.preventDefault(); join($('joinCode').value); });
-  on('invite', 'click', copyInvite);
-  on('retry', 'click', host);
+  on('buzzer', 'click', () => host());
+  on('joinForm', 'submit', event => { event.preventDefault(); enterCode(); });
+  on('joinCode', 'input', () => { $('joinCode').value = cleanCode($('joinCode').value).slice(0, CODE_LENGTH); });
+  on('retry', 'click', () => host());
   on('setup', 'change', () => game.setup(chosenSetup()));
   on('start', 'click', () => game.start());
   on('next', 'click', () => (game.phase === 'question' ? game.reveal() : game.next()));
   on('again', 'click', () => game.backToLobby());
   for (const button of document.querySelectorAll('.leave')) button.addEventListener('click', () => showHome());
-  addEventListener('hashchange', () => { if (invited()) { leave(); showName(); } });
   addEventListener('pagehide', () => room?.close());
   addEventListener('keydown', event => {
     if ($('play').hidden || event.ctrlKey || event.metaKey || event.altKey) return;
     const button = $('options').children[Number(event.key) - 1];
     if (button && !button.disabled) button.click();
   });
-  if (myName && !invited()) showHome(); else showName();
+  if (myName) showHome(); else showName();
 }
 
 boot().catch(error => {
