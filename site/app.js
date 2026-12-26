@@ -42,7 +42,7 @@ const setsIn = group => [...data.sets.filter(s => s.group === group), { id: `all
 const allSets = () => [...setsIn('phrases'), ...setsIn('letters')];
 const points = number => number.toLocaleString('en');
 const nameOf = (list, id) => list.find(item => item.id === id)?.name;
-const invited = () => /^#join-([a-z]+)$/.exec(location.hash)?.[1];
+const invited = () => /^#join-([a-z]+)$/i.exec(location.hash)?.[1];
 
 function show(id) {
   if (id !== 'play') clearInterval(ticker);
@@ -131,7 +131,7 @@ function host() {
       onOpen(code) {
         if (gameCode === code) return;
         gameCode = code;
-        $('code').textContent = code.toUpperCase();
+        $('code').textContent = code;
         $('invite').hidden = false;
         $('roomStatus').textContent = 'Share the code or the link. Keep this page open while you play.';
       },
@@ -161,7 +161,7 @@ function join(text) {
   if (!code) { showHome('Enter the room code the host gave you.'); return; }
   leave();
   showHome();
-  $('joinCode').value = code.toUpperCase();
+  $('joinCode').value = code;
   $('joinSubmit').disabled = true;
   $('joinSubmit').textContent = 'Joining…';
   const fail = reason => { room = undefined; showHome(reason); };

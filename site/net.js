@@ -3,14 +3,17 @@
 /* global Peer */
 
 const PREFIX = 'buzzer-quiz-';
-const LETTERS = 'abcdefghjkmnpqrstuvwxyz'; // no i, l or o, which are easy to misread
+const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ'; // no I, L or O, which are easy to misread
 const PING_EVERY = 3000;
 const GONE_AFTER = 15000;
 const JOIN_TIMEOUT = 15000;
+const JOIN_TRIES = 2; // each takes about 5 seconds to fail; the host may be reconnecting, for example after switching apps on a phone
 
+const roomId = code => PREFIX + code.toLowerCase();
 const randomText = length => Array.from(crypto.getRandomValues(new Uint8Array(length)), n => LETTERS[n % LETTERS.length]).join('');
 
-export const cleanCode = text => text.toLowerCase().replace(/[^a-z]/g, '');
+// Accepts the code in capitals or not, with spaces, or as the whole invite link.
+export const cleanCode = text => (/join-([a-z]+)/i.exec(text)?.[1] ?? text).toUpperCase().replace(/[^A-Z]/g, '');
 
 // Calls onSilent when nothing has arrived over the connection for a while.
 function keepAlive(connection, onSilent) {
@@ -27,11 +30,12 @@ export function openRoom({ onOpen, onMessage, onLeave, onError }) {
   const connections = new Map();
   let peer;
   let closed = false;
+  let opened = false;
 
   const open = () => {
     const code = randomText(5);
-    peer = new Peer(PREFIX + code);
-    peer.on('open', () => onOpen(code));
+    peer = new Peer(roomId(code));
+    peer.on('open', () => { opened = true; onOpen(code); });
     peer.on('connection', connection => {
       const id = connection.peer;
       const leave = () => {
@@ -51,7 +55,8 @@ export function openRoom({ onOpen, onMessage, onLeave, onError }) {
     peer.on('disconnected', () => setTimeout(() => { if (!closed && !peer.destroyed && peer.disconnected) peer.reconnect(); }, 2000));
     peer.on('error', error => {
       if (closed) return;
-      if (error.type === 'unavailable-id') { peer.destroy(); open(); } // someone has this code already
+      // Someone else has this code. Once the room is open it's our own old connection, and reconnecting sorts it out.
+      if (error.type === 'unavailable-id') { if (!opened) { peer.destroy(); open(); } }
       else if (error.type !== 'peer-unavailable') onError(error);
     });
   };
@@ -76,11 +81,13 @@ export function joinRoom(code, { onOpen, onMessage, onClose }) {
     peer.destroy();
     onClose(reason);
   };
+  let tries = 0;
   const timer = setTimeout(() => finish("Couldn't reach that room. Check the code, or try another network."), JOIN_TIMEOUT);
   let connection;
-  peer.on('open', () => {
-    if (connection) return;
-    connection = peer.connect(PREFIX + code, { reliable: true });
+  const connect = () => {
+    if (done || connection?.open) return;
+    tries++;
+    connection = peer.connect(roomId(code), { reliable: true });
     connection.on('open', () => {
       clearTimeout(timer);
       stop = keepAlive(connection, () => finish('The connection to the host was lost.'));
@@ -88,10 +95,14 @@ export function joinRoom(code, { onOpen, onMessage, onClose }) {
     });
     connection.on('data', message => { if (!done && message && message.type !== 'ping') onMessage(message); });
     connection.on('close', () => finish('The host closed the room.'));
-  });
+  };
+  peer.on('open', () => { if (!connection) connect(); });
   peer.on('error', error => {
-    if (error.type === 'peer-unavailable') finish("There's no open room with that code.");
-    else if (!connection?.open) finish("Couldn't connect. Check your internet connection and try again.");
+    if (done) return;
+    if (error.type === 'peer-unavailable') {
+      if (tries < JOIN_TRIES) setTimeout(connect, 1500);
+      else finish(`Room ${code} isn't open. Check the code, and that the host still has the room open.`);
+    } else if (!connection?.open) finish("Couldn't connect. Check your internet connection and try again.");
   });
 
   return {
