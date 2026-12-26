@@ -74,9 +74,13 @@
       <fieldset id="sets"><legend>Letters</legend></fieldset>
       <div class="row">
         <label class="check"><input type="checkbox" id="timed" checked> <span id="timedLabel"></span></label>
-        <button id="start" type="button" class="main">Start game</button>
+        <button id="start" type="button" class="main">Start</button>
       </div>
     </form>
+  </section>
+
+  <section id="ready" hidden>
+    <p id="countdown" role="status"></p>
   </section>
 
   <section id="play" hidden>
@@ -96,7 +100,8 @@
   </section>
 
   <section id="done" hidden>
-    <h2 id="result" tabindex="-1"></h2>
+    <h2 id="resultTitle" tabindex="-1">Result</h2>
+    <p id="result"></p>
     <p id="remark"></p>
     <ol id="finalPodiums" class="podiums"></ol>
     <ol class="lamps" aria-hidden="true"></ol>
