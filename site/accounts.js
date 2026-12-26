@@ -45,6 +45,7 @@ const newKey = () => toText(random(32));
 const newId = () => Array.from(random(12), byte => byte.toString(16).padStart(2, '0')).join('');
 export const sameName = (a, b) => a.toLowerCase() === b.toLowerCase();
 
+// Used by scripts/make-admin.mjs.
 export async function newAdmin(name, password) {
   const key = newKey();
   return { key, account: await withPassword({ id: newId(), name, admin: true }, key, password) };
@@ -54,6 +55,13 @@ export async function newAccount(name, password, adminKey) {
   const key = newKey();
   const account = await withPassword({ id: newId(), name }, key, password);
   return { ...account, forAdmin: await lock(adminKey, key, `${account.id}/admin`) };
+}
+
+// Gives the admin a new password and key, and locks everyone's second copy with that key.
+export async function newAdminPassword(accounts, oldKey, password) {
+  const key = newKey();
+  return { key, accounts: await Promise.all(accounts.map(async account => (account.admin ? withPassword(account, key, password)
+    : { ...account, forAdmin: await lock(key, await keyForAdmin(account, oldKey), `${account.id}/admin`) }))) };
 }
 
 export const keyForAdmin = (account, adminKey) => unlock(adminKey, account.forAdmin, `${account.id}/admin`);

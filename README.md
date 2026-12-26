@@ -31,15 +31,16 @@ The host has to keep the page open during the game.
 
 Playing and learning work without an account. With one, learning progress shows on every device and on the admin's page.
 
-- The first time, open Sign In, then Set Up the Admin Account. It asks for a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new)
-  for this repository only, with the permission Contents: Read and write. The token stays in the admin's browser, locked with the admin's password.
+- `node scripts/make-admin.mjs <username> <file for the password>` adds the admin account and writes its password to that file, which must stay out of this repository.
+- The first time, the Admin Page asks for a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new)
+  for this repository only, with the permission Contents: Read and write. The token stays in the admin's browser, locked with the admin's key.
 - The admin creates the accounts, and can reset a password, reset progress, or delete an account. Each change is a commit
   to `site/accounts.json`, and works once the site is published again, after about 2 minutes.
 - `accounts.json` is public like the rest of this repository. It has the usernames, and random keys locked with each password (PBKDF2 and AES-GCM), never the
   passwords. Someone could still try to guess a weak password from it, so use passwords of their own, not ones used elsewhere.
 - Progress travels encrypted through the same two relays as the game, which keep the last copy. They give no guarantee, but each
   learner's browser and the admin's browser have their own copy too.
-- If the admin's password is lost, delete `site/accounts.json` and start again with new accounts.
+- If the admin's password is lost, empty the list in `site/accounts.json`, make a new admin, and create the accounts again.
 
 ## Change the letters
 

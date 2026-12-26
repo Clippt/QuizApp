@@ -101,9 +101,6 @@ h2:focus{outline:0}
 .stack[aria-busy=true]{cursor:progress}
 .stack button:disabled{opacity:.5}
 #account h2,#adminTitle{margin-bottom:14px}
-#setupAdmin{margin-top:36px;padding:16px 18px;border:2px solid var(--ink);border-radius:14px}
-#setupAdmin summary{cursor:pointer;font-weight:650}
-#setupAdmin form{margin-top:14px}
 #manage{margin-bottom:20px}
 .danger{border-color:#9c0f1b;color:#9c0f1b}
 #admin .panel{margin-top:22px}

@@ -1,3 +1,12 @@
 {
- "accounts": []
+ "accounts": [
+  {
+   "id": "edd0537269230c0faf49f498",
+   "name": "admin",
+   "admin": true,
+   "salt": "XTdabAAXIPgFHHL2FF2fGw==",
+   "locked": "WtFjplz33tNRyfP8.GfySrgNfkRABG6+7OrN0tNQl4R7ZOtBut5cSI7f4tGWY5zaj8MToTEDXUqsVB+nYbaqrpeaTIBeDCTDb",
+   "version": "bZRWIqLV"
+  }
+ ]
 }

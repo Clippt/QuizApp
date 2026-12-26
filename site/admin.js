@@ -1,7 +1,7 @@
 // Signing in, and the admin's page: everyone's progress, new accounts and resets.
 import { lettersIn } from './game.js';
 import { lessonsIn } from './lessons.js';
-import { published, signIn, sameName, goodName, SHORTEST_PASSWORD, lock, unlock, newAdmin, newAccount, newPassword, keyForAdmin, readFile, changeFile } from './accounts.js';
+import { published, signIn, sameName, goodName, SHORTEST_PASSWORD, lock, unlock, newAdminPassword, newAccount, newPassword, keyForAdmin, readFile, changeFile } from './accounts.js';
 import { keep, watchKept } from './net.js';
 import { $, el, store, show } from './page.js';
 import { load, useAccount, onProgress, takeIn, merge, sameProgress, afterReset, streakOf, xpToday, xpInAll, learned, dayOf } from './progress.js';
@@ -119,15 +119,11 @@ async function busy(form, errorId, work) {
   form.ariaBusy = 'false';
 }
 
-async function openSignIn() {
+function openSignIn() {
   $('signInForm').reset();
-  $('setupAdminForm').reset();
   problem('signInError');
-  problem('setupError');
-  $('setupAdmin').hidden = true;
   show('account');
   $('userName').focus();
-  try { $('setupAdmin').hidden = (await published()).some(account => account.admin); } catch { /* signing in says so */ }
 }
 
 function submitSignIn(event) {
@@ -146,28 +142,6 @@ function submitSignIn(event) {
 const checkNew = (name, password, taken) => (!goodName(name) ? 'nameRule'
   : password.length < SHORTEST_PASSWORD ? 'passwordRule'
     : taken.some(account => sameName(account.name, name)) ? 'nameTaken' : undefined);
-
-function submitSetup(event) {
-  event.preventDefault();
-  busy($('setupAdminForm'), 'setupError', async () => {
-    const [name, password] = [$('adminName').value.trim(), $('adminPassword').value];
-    const wrong = checkNew(name, password, []);
-    if (wrong) { problem('setupError', wrong, SHORTEST_PASSWORD); return; }
-    const newToken = $('setupToken').value.trim();
-    const { account, key } = await newAdmin(name, password);
-    let taken = false;
-    await changeFile(newToken, 'Set up the admin account', list => {
-      taken = list.some(one => one.admin);
-      if (taken) throw new Error('there is an admin already');
-      return [account, ...list];
-    }).catch(error => { if (!taken) throw error; });
-    if (taken) { problem('setupError', 'adminExists'); return; }
-    begin({ account, key });
-    onSignIn(name);
-    await saveToken(newToken);
-    openAdmin();
-  });
-}
 
 /* The admin's page */
 
@@ -197,7 +171,7 @@ async function refresh() {
     problem('adminError', token ? 'saveFailed' : 'tokenWrong');
   }
   $('tokenForm').hidden = Boolean(token);
-  $('newAccountForm').hidden = !token;
+  $('newAccountForm').hidden = $('ownPasswordForm').hidden = !token;
   await watchEveryone();
 }
 
@@ -290,6 +264,27 @@ function submitNewAccount(event) {
   });
 }
 
+// Also changes the admin's key, because the old one can still be opened with the old password from the file's history.
+function submitOwnPassword(event) {
+  event.preventDefault();
+  $('ownPasswordDone').textContent = '';
+  busy($('ownPasswordForm'), 'ownPasswordError', async () => {
+    const password = $('ownPassword').value;
+    if (password.length < SHORTEST_PASSWORD) { problem('ownPasswordError', 'passwordRule', SHORTEST_PASSWORD); return; }
+    let changed;
+    accounts = await changeFile(token, "Change the admin's password", async list => {
+      changed = await newAdminPassword(list, me.key, password);
+      return changed.accounts;
+    });
+    me = { account: accounts.find(account => account.admin), key: changed.key };
+    remember();
+    await saveToken(token);
+    $('ownPasswordForm').reset();
+    $('ownPasswordDone').textContent = t('ownPasswordChanged');
+    await watchEveryone();
+  });
+}
+
 /* One learner, as the admin sees them */
 
 function openMember(account) {
@@ -347,7 +342,7 @@ export async function setUpAccounts(quizData, handlers) {
   on('adminBack', 'click', goHome);
   on('refresh', 'click', refresh);
   on('signInForm', 'submit', submitSignIn);
-  on('setupAdminForm', 'submit', submitSetup);
+  on('ownPasswordForm', 'submit', submitOwnPassword);
   on('tokenForm', 'submit', submitToken);
   on('newAccountForm', 'submit', submitNewAccount);
   drawWho();

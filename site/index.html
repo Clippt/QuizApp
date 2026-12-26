@@ -250,21 +250,6 @@
       <p id="signInError" class="problem" role="alert"></p>
       <button class="main" data-text="signIn"></button>
     </form>
-    <details id="setupAdmin" hidden>
-      <summary data-text="setupAdmin"></summary>
-      <form id="setupAdminForm" class="stack" novalidate>
-        <p data-text="setupLead"></p>
-        <label for="adminName" data-text="userName"></label>
-        <input id="adminName" autocomplete="username" autocapitalize="none" spellcheck="false">
-        <label for="adminPassword" data-text="password"></label>
-        <input id="adminPassword" type="password" autocomplete="new-password">
-        <label for="setupToken" data-text="token"></label>
-        <input id="setupToken" type="password" autocomplete="off">
-        <p class="tokenHelp"><span data-text="tokenHelp"></span> <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-text="makeToken"></a></p>
-        <p id="setupError" class="problem" role="alert"></p>
-        <button class="main" data-text="createAdmin"></button>
-      </form>
-    </details>
   </section>
 
   <section id="admin" hidden>
@@ -288,8 +273,17 @@
       <button class="main" data-text="createAccount"></button>
       <p id="created" role="status"></p>
     </form>
+    <form id="ownPasswordForm" class="panel stack" novalidate>
+      <h3 data-text="changePassword"></h3>
+      <label for="ownPassword" data-text="newPassword"></label>
+      <input id="ownPassword" type="password" autocomplete="new-password">
+      <p id="ownPasswordError" class="problem" role="alert"></p>
+      <button class="main" data-text="changePassword"></button>
+      <p id="ownPasswordDone" role="status"></p>
+    </form>
     <form id="tokenForm" class="panel stack" novalidate>
       <h3 data-text="token"></h3>
+      <p data-text="tokenLead"></p>
       <p class="tokenHelp"><span data-text="tokenHelp"></span> <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" data-text="makeToken"></a></p>
       <input id="token" type="password" autocomplete="off" data-label="token">
       <p id="tokenError" class="problem" role="alert"></p>
