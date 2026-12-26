@@ -1,5 +1,5 @@
 // Checks site/hiragana.json so that a typo can't break the live quiz.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const data = JSON.parse(readFileSync(new URL('../site/hiragana.json', import.meta.url), 'utf8'));
 const problems = [];
@@ -36,6 +36,8 @@ for (const { id, name, group, letters } of data.sets ?? []) {
     }
     if (seen.has(letter[0])) problems.push(`${id}: ${letter[0]} is there twice`);
     seen.add(letter[0]);
+    const sound = `../site/audio/${letter[1].toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3`;
+    if (!existsSync(new URL(sound, import.meta.url))) problems.push(`${id}: ${letter[0]} has no sound, run scripts/make-audio.py`);
   }
   if (new Set((letters ?? []).map(l => l?.[1])).size < 4) problems.push(`set "${id}" needs at least 4 different readings`);
 }

@@ -30,6 +30,7 @@ let current;  // the question on screen
 let lamps = [];
 let missed = []; // letters I got wrong this round
 let ticker;
+let sound; // the answer being read aloud
 
 const hosting = () => Boolean(game);
 const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
@@ -47,7 +48,7 @@ const points = number => number.toLocaleString('en');
 const nameOf = (list, id) => list.find(item => item.id === id)?.name;
 
 function show(id) {
-  if (id !== 'play') clearInterval(ticker);
+  if (id !== 'play') { clearInterval(ticker); sound?.pause(); }
   if (!$(id).hidden) return;
   for (const section of document.querySelectorAll('main > section')) section.hidden = section.id !== id;
   scrollTo(0, 0);
@@ -294,6 +295,7 @@ function showQuestion(message) {
   $('prompt').textContent = message.prompt;
   $('play').classList.toggle('phrase', message.phrase);
   $('meaning').hidden = true;
+  sound?.pause();
   $('prompt').lang = message.toRomaji ? 'ja' : 'en';
   $('options').lang = message.toRomaji ? 'en' : 'ja';
   $('verdict').textContent = '';
@@ -367,6 +369,30 @@ function card([kana, romaji, indonesian, english]) {
   return parts;
 }
 
+// The same rule as file_name in scripts/make-audio.py.
+const soundOf = romaji => `audio/${romaji.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3`;
+
+// A button that reads the right answer aloud, as often as the player likes.
+function listenButton([, romaji]) {
+  sound = new Audio(soundOf(romaji));
+  const mine = sound;
+  mine.preload = 'auto';
+  const button = el('button', undefined, 'listen');
+  button.type = 'button';
+  const label = el('span', 'Listen');
+  button.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  button.append(label);
+  mine.onplaying = () => { label.textContent = 'Playing…'; };
+  mine.onended = mine.onpause = () => { label.textContent = 'Listen'; };
+  button.addEventListener('click', async () => {
+    mine.currentTime = 0;
+    try { await mine.play(); } catch (error) {
+      if (error.name !== 'AbortError') label.textContent = "Couldn't play the sound. Try again";
+    }
+  });
+  return button;
+}
+
 function showWaiting({ waiting }) {
   drawBoard(current.players, waiting);
   if (waiting.includes(myId)) return;
@@ -395,9 +421,9 @@ function showAnswer({ answer, letter, picks, players, last, pause }) {
     if (label) button.append(el('em', label));
   });
   const opening = mine === answer ? 'Correct!' : mine === undefined ? "Time's up." : 'Not this time.';
-  $('verdict').textContent = `${opening}${letter.length > 2 ? '' : ` ${letter[0]} is ${letter[1]}.`}`;
-  $('meaning').hidden = letter.length < 3;
-  $('meaning').replaceChildren(...card(letter));
+  $('verdict').textContent = opening;
+  $('meaning').hidden = false;
+  $('meaning').replaceChildren(...card(letter), listenButton(letter));
   drawLamps(current.total);
   drawBoard(players);
   startPause(pause, last);

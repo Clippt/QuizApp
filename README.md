@@ -18,11 +18,14 @@ The host has to keep the page open during the game.
 - `site/game.js`: the rules and scoring, run by the host
 - `site/net.js`: connecting players
 - `site/app.js`: the screens
+- `site/audio`: the right answers read aloud. Made with [Open JTalk](https://open-jtalk.sourceforge.net/) and the
+  HTS voice "Mei" (© 2009-2013 Nagoya Institute of Technology, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/))
 
 ## Change the letters
 
 Everything is in [`site/hiragana.json`](site/hiragana.json): the title, the choices for the number of questions, seconds per question (0 is no timer), and the pause between questions (0 lets the host go on by hand),
 the phrases with their meanings, the letter sets, and which letters look alike. Look-alike letters are used as wrong options.
+After adding letters or phrases, make their sounds with `python3 scripts/make-audio.py`.
 Check the file with `node scripts/check-letters.mjs`. A mistake there stops the site from being updated.
 
 ## Run it on your computer
