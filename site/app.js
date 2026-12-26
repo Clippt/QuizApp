@@ -368,7 +368,8 @@ function showWaiting({ waiting }) {
   drawBoard(current.players, waiting);
   if (waiting.includes(myId)) return;
   $('verdict').textContent = waiting.length === 1 ? 'Waiting for 1 more player.' : `Waiting for ${waiting.length} more players.`;
-  if (hosting()) {
+  // Without a timer, the game waits until everyone has answered.
+  if (hosting() && current.seconds) {
     $('next').textContent = 'Show the answer';
     $('next').hidden = false;
   }
