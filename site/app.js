@@ -3,7 +3,8 @@ import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
 import { $, el, store, chosen, nameOf, setsIn, allSets, amountIn, show, choices, card, listenButton, stopSound } from './page.js';
 import { setUpLearning, openTopic, drawToday } from './learn.js';
 import { load, setNickname } from './progress.js';
-import { setUpAccounts, needsGoal, isSignedIn } from './admin.js';
+import { setUpNews } from './news.js';
+import { setUpAccounts, needsGoal, isSignedIn, userName, changeUserName } from './admin.js';
 import { setUpSettings, askGoal } from './settings.js';
 import { t, fillPage, language, languages, saveLanguage } from './text.js';
 
@@ -79,6 +80,7 @@ function submitName(event) {
 function setMyName(name) {
   myName = name;
   store.set('name', name);
+  store.set('nameFrom', isSignedIn() ? 'account' : 'typed');
   if (isSignedIn()) setNickname(name);
 }
 
@@ -88,14 +90,6 @@ function takeNickname() {
   myName = nickname;
   store.set('name', nickname);
   $('player').textContent = t('playingAs', myName);
-}
-
-function submitNickname(event) {
-  event.preventDefault();
-  const name = $('nickname').value.trim();
-  $('nicknameError').textContent = name ? '' : t('nameMissing');
-  $('nicknameDone').textContent = name ? t('nicknameChanged', name) : '';
-  if (name) setMyName(name);
 }
 
 /* Home screen */
@@ -153,7 +147,7 @@ function keepTyped() {
 // While looking for a room, nothing else on the front screen can be started.
 function setJoining(joining) {
   $('joinSubmit').textContent = t(joining ? 'joining' : 'joinRoom');
-  for (const id of ['joinSubmit', 'joinCode', 'buzzer', 'rename']) $(id).disabled = joining;
+  for (const id of ['joinSubmit', 'joinCode', 'buzzer']) $(id).disabled = joining;
   for (const node of document.querySelectorAll('#modes input, #settingsLink')) node.disabled = joining;
 }
 
@@ -474,7 +468,7 @@ async function checkForUpdate() {
     latest = (await response.text()).trim();
   } catch { return; } // offline: try again next time
   const typing = document.activeElement?.matches('input') && document.activeElement.value;
-  if (!latest || latest === VERSION || room || game || typing || ['topic', 'lesson', 'account', 'admin', 'myProgress'].some(id => !$(id).hidden)) return;
+  if (!latest || latest === VERSION || room || game || typing || ['topic', 'lesson', 'account', 'admin', 'myProgress', 'settings'].some(id => !$(id).hidden)) return;
   try {
     // Once per version, in case the browser is still given the old page.
     if (sessionStorage.getItem('quiz-updated-to') === latest) return;
@@ -516,11 +510,14 @@ async function boot() {
     onQuiz: topic => { $(`set-${topic}`).checked = true; host(); },
   });
   drawMode();
-  setUpSettings(() => showHome());
+  setUpNews(() => showHome());
+  setUpSettings(() => showHome(), { nickname: () => myName, userName, changeNickname: setMyName, changeUserName, changeLanguage });
   await setUpAccounts(data, {
     goHome: () => (myName ? showHome() : showName()),
     onSignIn(name) {
-      if (name) { myName = name; store.set('name', name); takeNickname(); }
+      // The username stands in until there is a nickname: of the account, or typed on this device.
+      if (name && (!myName || store.get('nameFrom') === 'account')) { myName = name; store.set('name', name); }
+      if (name) { takeNickname(); store.set('nameFrom', 'account'); }
       showHome();
     },
     onNickname: takeNickname,
@@ -539,12 +536,7 @@ async function boot() {
 
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('nameForm', 'submit', submitName);
-  on('nicknameForm', 'submit', submitNickname);
-  for (const button of document.querySelectorAll('.openSettings')) {
-    button.addEventListener('click', () => { $('nickname').value = myName; $('nicknameError').textContent = $('nicknameDone').textContent = ''; });
-  }
   on('playerName', 'input', drawMyPlate);
-  on('rename', 'click', showName);
   on('modes', 'change', drawMode);
   on('buzzer', 'click', () => (chosen('mode') === 'learn' ? openTopic(chosen('topic')) : host()));
   on('joinForm', 'submit', event => { event.preventDefault(); enterCode(); });
@@ -573,7 +565,10 @@ async function boot() {
   if (myName && !typedName) {
     showHome();
     try {
-      if (sessionStorage.getItem('quiz-in-settings') && !$('home').hidden) $('settingsLink').click();
+      if (sessionStorage.getItem('quiz-in-settings') && !$('home').hidden) {
+        $('settingsLink').click();
+        $('settingsSaved').textContent = t('settingsSaved');
+      }
       sessionStorage.removeItem('quiz-in-settings');
     } catch { /* no storage: nothing was kept */ }
     return;

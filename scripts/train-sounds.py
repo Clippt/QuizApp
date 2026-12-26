@@ -1,16 +1,19 @@
 """Makes site/sounds.bin, the small network with which site/pronounce.js hears Japanese sounds in a recording.
 
-It learns from letters, made-up words and the app's own phrases, spoken by all nine VOICEVOX Nemo voices, and changed
-at random to sound like other people, rooms and microphones. The recordings of real people from recordings.py are not
+It learns from letters, made-up words and the app's own phrases, spoken by all nine VOICEVOX Nemo voices, and from letters
+and made-up words in the Indonesian of eSpeak NG: Indonesians round their lips for u, which someone who only knows Japanese
+hears as o. All are changed at random to sound like other people, rooms and microphones. The recordings of real people from recordings.py are not
 used for learning, so they show how well it works for a voice that it doesn't know.
 
 Run from the main folder. Making the sounds needs the same as make-audio.py; learning needs: pip install jax optax scipy
   python3 scripts/train-sounds.py speak <folder> <minutes> <libvoicevox_onnxruntime.so> <n0.vvm>
+  python3 scripts/train-sounds.py indonesian <folder> <minutes>   (needs espeak-ng)
   python3 scripts/train-sounds.py learn <folder> <minutes>
 """
 import json
 import random
 import struct
+import subprocess
 import sys
 import time
 from collections import deque
@@ -70,11 +73,53 @@ def speak(folder, minutes, runtime, model):
         waves.append(np.frombuffer(wave[44:], np.int16))
         moras = [mora for phrase in query.accent_phrases for mora in phrase.moras]
         spoken.append((person, [sound for mora in moras for sound in (mora.consonant, mora.vowel) if sound]))
+    keep(folder, waves, spoken)
+
+
+def keep(folder, waves, spoken):
     name = Path(folder) / f'{int(time.time())}'
     name.parent.mkdir(exist_ok=True, parents=True)
     np.savez(name.with_suffix('.npz'), x=np.concatenate(waves), n=[len(wave) for wave in waves])
     name.with_suffix('.json').write_text(json.dumps(spoken))
     print(len(waves), 'sounds')
+
+
+# Voices of eSpeak NG. f4, m3 and klatt2 are left out, to test with.
+INDONESIANS = 'm1 m2 m4 m5 m6 m7 m8 f1 f2 f3 f5 klatt klatt3 klatt4 Alex Andy Annie Denis Gene Hugo Lee Mario Michael belinda linda steph'.split()
+VOWELS = {'a': 'a', 'i': 'i', 'u': 'u', 'e': '\u00e9', 'o': 'o'}
+SPELLINGS = {'sh': 'sy', 'ch': 'c'}
+
+
+def indonesian(folder, minutes):
+    """The same letters, read by Indonesian voices."""
+    data = json.loads((ROOT / 'site/hiragana.json').read_text('utf8'))
+    letters = [romaji for part in data['sets'] if part['group'] == 'letters' for _, romaji, *_ in part['letters'] if romaji != 'n']
+    waves, spoken = [], []
+    end = time.time() + minutes * 60
+
+    def say(_):
+        if time.time() > end:
+            return None
+        made_up = random.choices(letters, k=1 if random.random() < 0.7 else random.randint(2, 3))
+        sounds, text = [], ''
+        for romaji in made_up:
+            consonant, vowel = '' if romaji == 'wo' else romaji[:-1], romaji[-1]
+            sounds += [sound for sound in (consonant, vowel) if sound]
+            text += SPELLINGS.get(consonant, consonant) + VOWELS[vowel]
+        made = subprocess.run(['espeak-ng', '-v', f'id+{random.choice(INDONESIANS)}', '-s', str(random.randint(90, 170)),
+                               '-p', str(random.randint(25, 75)), '--stdout', text], capture_output=True).stdout
+        wave = np.frombuffer(made[44:], np.int16).astype(np.float32)
+        if len(wave) < 2000 or np.abs(wave).max() < 500:
+            return None
+        return np.interp(np.arange(0, len(wave) - 1, 22050 / MADE_AT), np.arange(len(wave)), wave).astype(np.int16), sounds
+
+    with ThreadPoolExecutor(4) as workers:
+        while time.time() < end:
+            for one in workers.map(say, range(400)):
+                if one:
+                    waves.append(one[0])
+                    spoken.append(('indonesian', one[1]))
+    keep(folder, waves, spoken)
 
 
 def load(folder):
@@ -190,6 +235,8 @@ def learn(folder, minutes):
         return optax.apply_updates(net, change), state, value
 
     made = load(folder)
+    foreign = [one for one in made if one[0] == 'indonesian']
+    made = [one for one in made if one[0] != 'indonesian']
     short = [one for one in made if len(one[2]) < 1.5 * RATE]
     long = [one for one in made if 1.1 * RATE <= len(one[2]) < 3.6 * RATE]
 
@@ -199,7 +246,8 @@ def learn(folder, minutes):
         seen, wanted = np.zeros((count, frames, BANDS), np.float32), np.zeros((count, most), np.int32)
         lengths, amounts = [], []
         while len(lengths) < count:
-            _, sounds, wave = pool[chance.integers(len(pool))]
+            some = foreign if pool is short and chance.random() < 0.45 else pool
+            _, sounds, wave = some[chance.integers(len(some))]
             one = another(wave, chance)
             if len(one) > frames or len(sounds) > most:
                 continue
@@ -241,4 +289,4 @@ def save(net):
 
 if __name__ == '__main__':
     task, folder, minutes, *rest = sys.argv[1:]
-    {'speak': speak, 'learn': learn}[task](folder, float(minutes), *rest)
+    {'speak': speak, 'indonesian': indonesian, 'learn': learn}[task](folder, float(minutes), *rest)

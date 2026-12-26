@@ -80,8 +80,16 @@ export function card([kana, romaji, indonesian, english]) {
 const USUAL_VOLUME = 50; // percent
 export const volume = () => { const kept = Number(store.get('volume') ?? USUAL_VOLUME); return kept >= 0 && kept <= 100 ? kept : USUAL_VOLUME; };
 
+let tried; // on the settings page, before it's saved
+const volumeNow = () => (tried ?? volume()) / 100;
+
 export function setVolume(percent) {
   store.set('volume', percent);
+  tryVolume();
+}
+
+export function tryVolume(percent) {
+  tried = percent;
   if (sound) applyVolume(sound);
 }
 
@@ -89,8 +97,8 @@ export function setVolume(percent) {
 let context;
 const controls = new WeakMap();
 function applyVolume(audio) {
-  audio.volume = volume() / 100;
-  if (Math.abs(audio.volume - volume() / 100) < 0.01 || !globalThis.AudioContext) return;
+  audio.volume = volumeNow();
+  if (Math.abs(audio.volume - volumeNow()) < 0.01 || !globalThis.AudioContext) return;
   context ??= new AudioContext();
   if (context.state !== 'running') context.resume();
   if (!controls.has(audio)) {
@@ -98,7 +106,7 @@ function applyVolume(audio) {
     context.createMediaElementSource(audio).connect(control).connect(context.destination);
     controls.set(audio, control);
   }
-  controls.get(audio).gain.value = volume() / 100;
+  controls.get(audio).gain.value = volumeNow();
 }
 
 let sound; // the answer being read aloud
@@ -108,13 +116,25 @@ export const stopSound = () => sound?.pause();
 const soundOf = romaji => `audio/${romaji.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3${new URL(import.meta.url).search}`; // with the version, so a changed sound isn't taken from the browser's cache
 
 // A button that reads the right answer aloud, as often as the player likes.
-// A small one shows only the icon, and loads its sound when it's needed, for long lists.
+// A small one shows only the icon, for long lists, and loads its sound once it's on the screen, so that it's ready when pressed.
+const onScreen = new IntersectionObserver(entries => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    onScreen.unobserve(target);
+    target.dispatchEvent(new Event('seen'));
+  }
+}, { rootMargin: '300px' });
+
 export function listenButton([, romaji], small) {
   const mine = new Audio();
   mine.preload = small ? 'none' : 'auto';
   mine.src = soundOf(romaji);
   if (!small) sound = mine;
   const button = el('button', undefined, 'listen');
+  if (small) {
+    button.addEventListener('seen', () => { mine.preload = 'auto'; });
+    onScreen.observe(button);
+  }
   button.type = 'button';
   const label = el('span', t('listen'), small ? 'sr' : '');
   button.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -124,7 +144,7 @@ export function listenButton([, romaji], small) {
   button.addEventListener('click', async () => {
     if (sound !== mine) stopSound();
     sound = mine;
-    mine.currentTime = 0;
+    if (mine.currentTime) mine.currentTime = 0;
     applyVolume(mine);
     try { await mine.play(); } catch (error) {
       if (error.name !== 'AbortError') label.textContent = t('noSound');

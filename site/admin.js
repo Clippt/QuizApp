@@ -93,7 +93,7 @@ function signOut() {
 
 function drawWho() {
   $('signIn').hidden = Boolean(me);
-  $('signOut').hidden = $('goals').hidden = $('settingsSaved').hidden = $('userNameForm').hidden = !me;
+  $('signOut').hidden = $('goals').hidden = $('userNamePart').hidden = !me;
   $('openAdmin').hidden = !me?.isAdmin;
   // Progress and the daily assessment are only for who is signed in.
   $('today').hidden = !me;
@@ -222,22 +222,25 @@ function whatIsWrong(name, password) {
   return [admin, ...accounts].some(account => sameName(account.name, name)) ? 'nameTaken' : undefined;
 }
 
-function submitUserName(event) {
-  event.preventDefault();
-  $('newUserNameDone').textContent = '';
-  busy($('userNameForm'), 'newUserNameError', async () => {
-    const name = $('newUserName').value.trim();
-    if (!goodName(name)) { problem('newUserNameError', 'nameRule'); return; }
+export const userName = () => me?.account.name;
+
+// Returns what is wrong as a key in text.js, or nothing when it's done.
+export async function changeUserName(name, password) {
+  if (!goodName(name)) return 'nameRule';
+  if (!password) return 'confirmPassword';
+  try {
     const { admin, accounts } = await wholeList();
-    const { id, isAdmin, key } = { ...me, id: me.account.id };
-    if ([admin, ...accounts].some(account => account.id !== id && sameName(account.name, name))) { problem('newUserNameError', 'nameTaken'); return; }
+    const { account: { id, name: now }, isAdmin, key } = me;
+    if (typeof await signIn({ admin, accounts }, now, password) === 'string') return 'wrongPassword';
+    if ([admin, ...accounts].some(account => account.id !== id && sameName(account.name, name))) return 'nameTaken';
     if (isAdmin) {
+      if (!canChange()) return 'waitForFile';
       me.secrets ??= await openSecrets(admin, key);
-      if (!await change('newUserNameError', now => ({ ...now, admin: { ...now.admin, name } }))) return;
+      await saveChange({ ...list(), admin: { ...list().admin, name } }, me.secrets);
     } else await saveRename(await newRename(accounts.find(account => account.id === id), key, name));
-    checkAccount();
-    $('newUserNameDone').textContent = t('userNameChanged', name);
-  });
+  } catch { return 'saveFailed'; }
+  checkAccount();
+  return undefined;
 }
 
 function submitSignUp(event) {
@@ -441,10 +444,6 @@ export async function setUpAccounts(quizData, handlers) {
   on('refresh', 'click', refresh);
   on('signInForm', 'submit', submitSignIn);
   on('signUpForm', 'submit', submitSignUp);
-  on('userNameForm', 'submit', submitUserName);
-  for (const button of document.querySelectorAll('.openSettings')) {
-    button.addEventListener('click', () => { $('newUserName').value = me?.account.name ?? ''; problem('newUserNameError'); $('newUserNameDone').textContent = ''; });
-  }
   on('ownPasswordForm', 'submit', submitOwnPassword);
   on('newAccountForm', 'submit', submitNewAccount);
   drawWho();

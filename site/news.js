@@ -1,0 +1,80 @@
+// The page that tells what changed in the app. The newest update comes first: add one here with every change that players notice.
+import { $, el, store, show } from './page.js';
+import { t, language } from './text.js';
+
+// version, day, and what changed: [Indonesian, English].
+const UPDATES = [
+  ['1.9', '2026-12-26', [
+    ['Halaman Info Pembaruan ini.', 'This What\'s New page.'],
+    ['Semua pengaturan baru berlaku setelah kamu memilih Simpan, dan bisa dibatalkan.', 'Settings change only when you choose Save, and can be cancelled.'],
+    ['Mengganti username sekarang memerlukan password.', 'Changing your username now needs your password.'],
+    ['Halaman depan menampilkan nickname, dan nickname diganti lewat Pengaturan.', 'The home page shows your nickname, which you change in Settings.'],
+    ['Suara lebih cepat terdengar setelah tombol Dengarkan ditekan.', 'Sounds start sooner after you press Listen.'],
+  ]],
+  ['1.8', '2026-12-26', [
+    ['Pengatur volume suara.', 'A sound volume setting.'],
+    ['Suara setiap huruf dibuat ulang dengan nada yang lebih alami.', 'Every letter has a new, more natural sound.'],
+    ['Pilihan jawaban diambil dari huruf yang setara.', 'Answer choices are letters of the same kind.'],
+    ['Pilihan Kuis dan Belajar pindah ke kanan atas.', 'Quiz and Learn moved to the top right.'],
+  ]],
+  ['1.7', '2026-12-26', [
+    ['Aplikasi memeriksa ucapanmu saat latihan berbicara.', 'The app checks what you say in speaking practice.'],
+    ['Ujian membaca, menulis, dan berbicara untuk setiap topik.', 'Reading, writing and speaking exams for each topic.'],
+    ['Username dan nickname bisa diganti.', 'You can change your username and nickname.'],
+    ['Progres lebih cepat muncul di perangkat lain.', 'Progress shows up faster on your other devices.'],
+  ]],
+  ['1.6', '2026-12-26', [
+    ['Latihan mengetik dan berbicara.', 'Typing and speaking practice.'],
+    ['Huruf dibagi menjadi hiragana dasar, dakuten, handakuten, dan huruf gabungan.', 'Letters are split into basic hiragana, dakuten, handakuten and combined letters.'],
+    ['Target harian dan halaman Pengaturan.', 'A daily goal and a Settings page.'],
+  ]],
+  ['1.5', '2026-12-26', [
+    ['Akun dengan username dan password, supaya progres belajar tersimpan.', 'Accounts with a username and password, so that your progress is kept.'],
+    ['Progres belajar dan tes harian.', 'Learning progress and a daily assessment.'],
+    ['Rekaman penutur asli bahasa Jepang untuk banyak kata.', 'Recordings of native Japanese speakers for many words.'],
+  ]],
+  ['1.4', '2026-12-26', [
+    ['Mode belajar dengan kartu, daftar kata, dan pelajaran.', 'A learning mode with cards, word lists and lessons.'],
+    ['Bahasa Indonesia dan Inggris.', 'Indonesian and English.'],
+    ['Tombol Dengarkan yang membacakan jawaban.', 'A Listen button that reads the answer aloud.'],
+  ]],
+  ['1.3', '2026-12-26', [
+    ['Pemain menandai siap sebelum permainan dimulai.', 'Players mark themselves ready before a game starts.'],
+    ['Jeda antar soal, waktu per soal, dan tabel peringkat.', 'Pauses between questions, time per question and a leaderboard.'],
+  ]],
+  ['1.2', '2026-12-26', [
+    ['Bermain bersama dari jaringan internet yang berbeda.', 'Play together from different networks.'],
+    ['Masuk ruang cukup dengan kode 5 huruf dan angka.', 'Join a room with just a code of 5 letters and digits.'],
+  ]],
+  ['1.1', '2026-12-26', [
+    ['Soal kalimat beserta artinya, dan pilihan jumlah soal.', 'Phrases with their meanings, and a choice of how many questions.'],
+  ]],
+  ['1.0', '2026-12-26', [
+    ['Kuis hiragana pertama untuk banyak pemain.', 'The first hiragana quiz for several players.'],
+  ]],
+];
+
+const [[LATEST]] = UPDATES;
+
+function drawNew() { $('newsDot').hidden = store.get('news') === LATEST; }
+
+function openNews() {
+  store.set('news', LATEST);
+  drawNew();
+  show('news');
+  $('newsTitle').focus({ preventScroll: true });
+}
+
+export function setUpNews(onBack) {
+  const day = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' });
+  $('newsList').append(...UPDATES.map(([version, date, changes]) => {
+    const update = el('li', undefined, 'panel');
+    const list = el('ul');
+    list.append(...changes.map(change => el('li', change[language === 'id' ? 0 : 1])));
+    update.append(el('h3', t('version', version)), el('p', day.format(new Date(date))), list);
+    return update;
+  }));
+  $('openNews').addEventListener('click', openNews);
+  $('newsBack').addEventListener('click', onBack);
+  drawNew();
+}
