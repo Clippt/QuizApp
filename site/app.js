@@ -1,6 +1,7 @@
 import { Game } from './game.js';
 import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
-import { $, el, store, chosen, nameOf, setsIn, allSets, amountIn, show, choices, card, listenButton, stopSound } from './page.js';
+import { $, el, store, chosen, nameOf, setsIn, amountIn, show, choices, card, listenButton, stopSound, inLearningOrder, groupsOf, scriptNames, scriptOfSet } from './page.js';
+import { scripts, scriptOf } from './kana.js';
 import { setUpLearning, openTopic, drawToday } from './learn.js';
 import { load, setNickname } from './progress.js';
 import { setUpNews } from './news.js';
@@ -13,7 +14,7 @@ const CHECK_UPDATE_EVERY = 30000;
 
 const HOST = 'host'; // the host's player id; guests use their connection id
 
-let data;     // hiragana.json
+let data;     // japanese.json, with trivia.json as data.trivia
 let myName = '';
 let myId;     // which player on the board is me
 let game;     // set only while hosting
@@ -21,12 +22,15 @@ let room;     // network connection, when there is one
 let gameCode; // set once a hosted game can be joined
 let current;  // the question on screen
 let lamps = [];
-let missed = []; // letters I got wrong this round
+let missed = []; // what I got wrong this round, as the parts to show
 let ticker;
 
 const hosting = () => Boolean(game);
-const chosenSetup = () => ({ set: chosen('set'), direction: chosen('direction'), count: Number(chosen('count')), seconds: Number(chosen('seconds')), pause: Number(chosen('pause')) });
-const bestKey = ({ set, direction, count }) => `points-${set}-${direction}-${count}`;
+const topicBoxes = () => [...document.querySelectorAll('[name=set]')];
+const chosenSetup = () => ({ sets: topicBoxes().filter(box => box.checked).map(box => box.value), direction: chosen('direction'), count: Number(chosen('count')), seconds: Number(chosen('seconds')), pause: Number(chosen('pause')) });
+const isJapanese = id => data.sets.some(set => set.id === id);
+const bestKey = ({ sets, direction, count }) => `points-${sets.join('+')}-${sets.some(isJapanese) ? direction : 'general'}-${count}`;
+const inMyLanguage = text => (Array.isArray(text) ? text[language === 'id' ? 0 : 1] : text);
 
 const directions = [
   { id: 'read', name: t('read') },
@@ -120,13 +124,26 @@ function drawMode() {
   store.set('mode', chosen('mode'));
   $('modeLead').textContent = t(learning ? 'learnLead' : 'quizLead');
   $('joinForm').hidden = learning;
-  $('topics').hidden = $('learnStatus').hidden = !learning;
+  $('scripts').hidden = $('topics').hidden = $('learnStatus').hidden = !learning;
   $('home').classList.toggle('learning', learning);
-  $('homeTitle').textContent = learning ? t('learningTitle') : data.title[language];
+  $('homeTitle').textContent = learning ? t('learningTitle', scriptNames[chosen('script')]) : data.title[language];
   const label = learning ? 'startLearning' : 'createRoom';
   $('buzzer').ariaLabel = t(label);
   $('buzzer1').textContent = t(`${label}1`);
   $('buzzer2').textContent = t(`${label}2`);
+}
+
+// Hiragana, katakana or kanji: its topics, with the first one chosen.
+function drawScript() {
+  const script = chosen('script');
+  store.set('script', script);
+  $('topics').replaceChildren(...groupsOf(script).map(({ id, title }) => {
+    const group = el('fieldset');
+    group.append(el('legend', title), ...choices('topic', setsIn(data, id).map(set => ({ ...set, note: amountIn(data, set.id) }))));
+    return group;
+  }));
+  $('topics').querySelector('input').checked = true;
+  drawMode();
 }
 
 // The page starts again in the other language, and keeps what was typed.
@@ -256,12 +273,27 @@ function receive(message) {
   })[message.type]?.(message);
 }
 
-function showLobby({ players, set, direction, count, seconds, pause }) {
+// The checklist of topics: which are ticked, and how many questions they have.
+function tickTopics(sets) {
+  for (const box of topicBoxes()) box.checked = sets.includes(box.value);
+}
+
+function drawChosen({ sets, direction, count }) {
+  const amount = [...data.trivia.map(({ id, questions }) => [id, questions.length]), ...data.sets.map(({ id, letters }) => [id, letters.length])]
+    .reduce((sum, [id, size]) => sum + (sets.includes(id) ? size : 0), 0);
+  const best = store.get(bestKey({ sets, direction, count }));
+  $('chosen').textContent = !sets.length ? t('pickCategory')
+    : t(sets.length === 1 ? 'chosenOne' : 'chosenMany', sets.length, amount) + (best === null ? '' : t('best', points(Number(best))));
+  $('chosen').classList.toggle('problem', !sets.length);
+  $('directions').hidden = !sets.some(isJapanese);
+}
+
+function showLobby({ players, sets, direction, count, seconds, pause }) {
   for (const node of document.querySelectorAll('.hostOnly')) node.hidden = !hosting();
   $('guestSetup').hidden = hosting();
   $('summary').replaceChildren(...[
-    [t('topic'), nameOf(allSets(data), set)],
-    [t('direction'), nameOf(directions, direction)],
+    [t('category'), [...data.trivia, ...data.sets].filter(({ id }) => sets.includes(id)).map(({ name }) => name[language]).join(', ') || '–'],
+    ...(sets.some(isJapanese) ? [[t('direction'), nameOf(directions, direction)]] : []),
     [t('questions'), count],
     [t('time'), seconds ? t('seconds', seconds) : t('noTimer')],
     [t('pause'), pause ? t('seconds', pause) : t('untilHost')],
@@ -273,10 +305,7 @@ function showLobby({ players, set, direction, count, seconds, pause }) {
   $('lobbyTitle').textContent = t(hosting() ? 'yourRoom' : 'youreIn');
   $('lobbyCount').textContent = players.length === 1 ? t('player') : t('players', players.length);
   drawPodiums($('lobbyPodiums'), players, player => t(player.id === HOST ? 'host' : player.ready ? 'ready' : 'notReady'));
-  for (const input of document.querySelectorAll('[name=set]')) {
-    const best = store.get(bestKey({ set: input.value, direction, count }));
-    input.parentNode.querySelector('small').textContent = amountIn(data, input.value) + (best === null ? '' : t('best', points(Number(best))));
-  }
+  if (hosting()) drawChosen({ sets, direction, count });
   const ready = players.find(p => p.id === myId)?.ready;
   $('ready').hidden = hosting();
   $('ready').textContent = t(ready ? 'imNotReady' : 'imReady');
@@ -284,7 +313,7 @@ function showLobby({ players, set, direction, count, seconds, pause }) {
   $('ready').onclick = () => room.send({ type: 'ready', ready: !ready });
   const others = players.filter(p => !p.ready).map(p => p.name);
   $('start').textContent = t(players.length === 1 ? 'startAlone' : 'startGame');
-  $('start').disabled = others.length > 0;
+  $('start').disabled = others.length > 0 || !sets.length;
   $('notReady').textContent = others.length ? t('waitingReady', others.join(', ')) : players.length > 1 ? t('everyoneReady') : '';
   show('lobby');
 }
@@ -320,20 +349,23 @@ function showQuestion(message) {
   if (message.index === 0) { lamps = []; missed = []; }
   current = { ...message, pick: null };
   $('count').textContent = t('question', message.index + 1, message.total);
-  $('ask').textContent = t(message.toRomaji ? 'askReading' : 'askHiragana');
-  $('prompt').textContent = message.prompt;
+  $('ask').textContent = message.topic ? nameOf(data.trivia, message.topic)[language]
+    : message.toRomaji ? t('askReading') : t('askHiragana', scriptNames[scriptOf(message.options[0])]);
+  $('prompt').textContent = inMyLanguage(message.prompt);
   $('play').classList.toggle('phrase', message.phrase);
+  $('play').classList.toggle('kanji', !message.topic && scriptOf(message.prompt) === 'kanji');
+  $('play').classList.toggle('trivia', Boolean(message.topic));
   $('meaning').hidden = true;
   stopSound();
-  $('prompt').lang = message.toRomaji ? 'ja' : 'en';
-  $('options').lang = message.toRomaji ? 'en' : 'ja';
+  $('prompt').lang = message.topic ? language : message.toRomaji ? 'ja' : 'en';
+  $('options').lang = message.topic ? language : message.toRomaji ? 'en' : 'ja';
   $('verdict').textContent = '';
   $('next').hidden = true;
   $('pause').hidden = true;
   $('options').replaceChildren(...message.options.map((option, i) => {
     const button = el('button');
-    button.append(el('b', i + 1), el('span', option));
-    button.addEventListener('click', () => pick(option, button));
+    button.append(el('b', i + 1), el('span', inMyLanguage(option)));
+    button.addEventListener('click', () => pick(i, button));
     return button;
   }));
   drawLamps(message.total);
@@ -399,23 +431,23 @@ function showWaiting({ waiting }) {
 function showAnswer({ answer, letter, picks, players, last, pause }) {
   clearInterval(ticker);
   const mine = picks[myId];
-  if (mine !== answer && !missed.some(m => m[0] === letter[0])) missed.push(letter);
+  const shown = letter ? card(letter) : [el('b', inMyLanguage(current.prompt)), el('strong', inMyLanguage(current.options[answer]))];
+  if (mine !== answer && !missed.some(([first]) => first.textContent === shown[0].textContent)) missed.push(shown);
   lamps[current.index] = mine === answer ? 'hit' : 'miss';
   [...$('options').children].forEach((button, i) => {
-    const option = current.options[i];
     button.disabled = true;
     button.classList.remove('picked');
-    if (option === answer) button.classList.add('right');
-    else if (option === mine) button.classList.add('wrong');
-    const others = players.filter(p => p.id !== myId && picks[p.id] === option).map(p => p.name);
-    const names = option === mine ? [t('you'), ...others] : others;
-    const label = players.length > 1 ? names.join(', ') : option === answer ? t('correct') : option === mine ? t('yourPick') : '';
+    if (i === answer) button.classList.add('right');
+    else if (i === mine) button.classList.add('wrong');
+    const others = players.filter(p => p.id !== myId && picks[p.id] === i).map(p => p.name);
+    const names = i === mine ? [t('you'), ...others] : others;
+    const label = players.length > 1 ? names.join(', ') : i === answer ? t('correct') : i === mine ? t('yourPick') : '';
     if (label) button.append(el('em', label));
   });
   const opening = t(mine === answer ? 'right' : mine === undefined ? 'timeUp' : 'wrong');
   $('verdict').textContent = opening;
-  $('meaning').hidden = false;
-  $('meaning').replaceChildren(...card(letter), listenButton(letter));
+  $('meaning').hidden = !letter;
+  if (letter) $('meaning').replaceChildren(...card(letter), listenButton(letter));
   drawLamps(current.total);
   drawBoard(players);
   startPause(pause, last);
@@ -446,10 +478,10 @@ function showResult({ players, total }) {
   drawLamps(total);
   drawPodiums($('finalPodiums'), players, (player, i) => `${i + 1}. ${points(player.score)}`);
   $('practice').hidden = !missed.length;
-  $('missed').classList.toggle('phrases', missed.some(letter => letter.length > 2));
-  $('missed').replaceChildren(...missed.map(letter => {
+  $('missed').classList.toggle('phrases', missed.some(parts => !parts[0].lang || parts.length > 2));
+  $('missed').replaceChildren(...missed.map(parts => {
     const item = el('li');
-    item.append(...card(letter));
+    item.append(...parts);
     return item;
   }));
   $('again').hidden = !hosting();
@@ -480,9 +512,15 @@ async function checkForUpdate() {
 
 async function boot() {
   fillPage();
-  const response = await fetch('hiragana.json', { cache: 'no-cache' });
-  if (!response.ok) throw new Error(`hiragana.json returned ${response.status}`);
-  data = await response.json();
+  const read = async response => {
+    if (!response.ok) throw new Error(`${response.url} returned ${response.status}`);
+    return response.json();
+  };
+  const [japanese, trivia] = await Promise.all([
+    fetch('japanese.json', { cache: 'no-cache' }).then(read),
+    fetch('trivia.json', { cache: 'no-cache' }).then(read),
+  ]);
+  data = { ...japanese, trivia };
   document.title = data.title[language];
   for (const heading of document.querySelectorAll('.title')) heading.textContent = data.title[language];
   $('myPodium').append(podium(t('yourName')));
@@ -493,23 +531,32 @@ async function boot() {
   } catch { /* no storage: start empty */ }
 
   $('directions').append(...choices('direction', directions, directions[0].id));
-  const topics = group => setsIn(data, group).map(set => ({ ...set, note: amountIn(data, set.id) }));
-  $('wordSets').append(...choices('set', topics('words')));
-  $('phraseSets').append(...choices('set', topics('phrases'), data.sets[0].id));
-  $('letterSets').append(...choices('set', topics('letters')));
+  const ticks = list => {
+    const boxes = choices('set', list);
+    for (const box of boxes) box.firstElementChild.type = 'checkbox';
+    return boxes;
+  };
+  $('generalSets').append(...ticks(data.trivia.map(({ id, name, questions }) => ({ id, name: name[language], note: t('amountQuestions', questions.length) }))));
+  $('languageSets').append(...scripts.map(script => {
+    const group = el('fieldset', undefined, 'ticks');
+    group.append(el('legend', t('japaneseIn', scriptNames[script])),
+      ...ticks(inLearningOrder(data).filter(set => scriptOfSet(set) === script).map(({ id, name }) => ({ id, name: name[language], note: amountIn(data, id) }))));
+    return group;
+  }));
+  const general = data.trivia.map(({ id }) => id);
+  const kept = (store.get('sets') ?? '').split(' ').filter(id => general.includes(id) || isJapanese(id));
+  tickTopics(kept.length ? kept : general);
   $('counts').append(...choices('count', data.questionCounts.map(n => ({ id: n, name: n })), data.questionsPerRound));
   $('times').append(...choices('seconds', data.timeChoices.map(n => ({ id: n, name: n ? t('sec', n) : t('noTimer') })), data.secondsPerQuestion));
   $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: n ? t('sec', n) : t('manual') })), data.secondsBetweenQuestions));
 
   $('modes').append(...choices('mode', [{ id: 'quiz', name: t('modeQuiz') }, { id: 'learn', name: t('modeLearn') }], store.get('mode') === 'learn' ? 'learn' : 'quiz'));
-  $('learnWords').append(...choices('topic', topics('words')));
-  $('learnPhrases').append(...choices('topic', topics('phrases')));
-  $('learnLetters').append(...choices('topic', topics('letters'), topics('letters')[0].id));
+  $('scripts').append(...choices('script', scripts.map(id => ({ id, name: scriptNames[id] })), scripts.includes(store.get('script')) ? store.get('script') : scripts[0]));
   setUpLearning(data, {
     onBack: () => showHome(),
-    onQuiz: topic => { $(`set-${topic}`).checked = true; host(); },
+    onQuiz: topic => { tickTopics(data.sets.filter(({ id, group }) => id === topic || `all-${group}` === topic).map(({ id }) => id)); host(); },
   });
-  drawMode();
+  drawScript();
   setUpNews(() => showHome());
   setUpSettings(() => showHome(), { nickname: () => myName, userName, changeNickname: setMyName, changeUserName, changeLanguage });
   await setUpAccounts(data, {
@@ -538,12 +585,20 @@ async function boot() {
   on('nameForm', 'submit', submitName);
   on('playerName', 'input', drawMyPlate);
   on('modes', 'change', drawMode);
+  on('scripts', 'change', drawScript);
   on('buzzer', 'click', () => (chosen('mode') === 'learn' ? openTopic(chosen('topic')) : host()));
   on('joinForm', 'submit', event => { event.preventDefault(); enterCode(); });
   on('joinCode', 'input', () => { $('joinCode').value = cleanCode($('joinCode').value).slice(0, CODE_LENGTH); });
   on('retry', 'click', () => host());
   on('copy', 'click', copyCode);
-  on('setup', 'change', () => game.setup(chosenSetup()));
+  const setUp = () => {
+    const setup = chosenSetup();
+    store.set('sets', setup.sets.join(' '));
+    game.setup(setup);
+  };
+  on('setup', 'change', setUp);
+  on('tickAll', 'click', () => { tickTopics([...general, ...chosenSetup().sets]); setUp(); });
+  on('tickNone', 'click', () => { tickTopics([]); setUp(); });
   on('start', 'click', () => game.start());
   on('next', 'click', () => (game.phase === 'question' ? game.reveal() : game.next()));
   on('again', 'click', () => game.backToLobby());

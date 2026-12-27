@@ -1,9 +1,9 @@
 // Learning alone: a topic with its lessons, cards and word list, and the screen of one lesson.
 import { lettersIn } from './game.js';
 import { lessonsIn, exercisesFor, assessmentFor, practiceFor, examFor } from './lessons.js';
-import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound } from './page.js';
+import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound, scriptNames, scriptOfSet } from './page.js';
 import { load, saveAnswer, saveLesson, savePractice, saveTest, saveExam, examsPassed, examKinds, rightAnswers, PASS, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
-import { toKana, isRight as isTypedRight } from './kana.js';
+import { toKana, toKatakana, scriptOf, scripts, isRight as isTypedRight } from './kana.js';
 import { checkRecording, warmUpCheck } from './pronounce.js';
 import { canRecord, startRecording, stopRecording } from './record.js';
 import { t, language } from './text.js';
@@ -21,9 +21,10 @@ let viewed;   // the admin is looking at someone else's progress: { name, progre
 let lesson;   // the lesson or daily assessment being done: { index, isTest, practice, exam, once, left, total, done, asked, wrong }
 
 const meaningOf = letter => letter[language === 'id' ? 2 : 3];
-// What the hiragana stands for: the meaning of a word or phrase, or the reading of a letter.
+// What the Japanese stands for: the meaning of a word or phrase, or the reading of a letter.
 const answerOf = letter => meaningOf(letter) ?? letter[1];
 const japanese = (tag, text) => { const node = el(tag, text); node.lang = 'ja'; return node; };
+const nameOfScript = letter => scriptNames[scriptOf(letter[0])];
 const lessonKey = index => `${topic}-${index}`;
 
 function button(text, className, onClick) {
@@ -46,6 +47,9 @@ export function openTopic(id) {
   at = last < letters.length ? last : 0;
   $('search').value = '';
   $('topicTitle').textContent = nameOf(allSets(data), topic);
+  const script = scriptOf(letters[0][0]);
+  $('kanaTitle').textContent = t(script === 'kanji' ? 'practiceKanji' : 'practiceKana', scriptNames[script]);
+  $('kanaNote').textContent = t(script === 'kanji' ? 'practiceKanjiNote' : 'practiceKanaNote', scriptNames[script]);
   drawLessons();
   drawExams();
   drawCard();
@@ -227,7 +231,8 @@ function drawProgressPage() {
     ['totalRight', asked ? `${right}/${asked}` : '–'],
     ['totalExams', `${total(state => state.passed.length)}/${states.length * examKinds.length}`],
     ['totalTopics', `${states.filter(state => state.isFinished).length}/${states.length}`]]);
-  $('topicBars').replaceChildren(...inLearningOrder(data).map(set => topicRow(set, known, progress)));
+  $('topicBars').replaceChildren(...scripts.flatMap(script => [el('li', scriptNames[script], 'script'),
+    ...inLearningOrder(data).filter(set => scriptOfSet(set) === script).map(set => topicRow(set, known, progress))]));
 
   // Answered wrong the last time they were asked.
   const weak = items.filter(item => item.time && item.strength === 0).slice(0, MOST_WEAK);
@@ -318,18 +323,20 @@ function drawExercise() {
   if (!lesson.left.length) { finishLesson(); return; }
   const { type, letter } = lesson.left[0];
   const isPhrase = lesson.left[0].type !== 'study' && letter.length > 2;
+  const scriptName = type !== 'study' && nameOfScript(letter);
   $('task').textContent = t({
     study: 'taskStudy',
     read: isPhrase ? 'taskMeaning' : 'askReading',
     listen: 'taskListen',
     recall: isPhrase ? 'taskJapanese' : 'askHiragana',
     build: 'taskBuild',
-    spell: 'taskSpell',
+    spell: scriptName === scriptNames.kanji ? 'taskKanji' : 'taskSpell',
     typeRomaji: 'taskTypeRomaji',
     typeKana: 'taskTypeKana',
     speak: 'taskSpeak',
-  }[type]);
+  }[type], scriptName);
   $('exercise').classList.toggle('phrase', isPhrase);
+  $('exercise').classList.toggle('kanji', scriptName === scriptNames.kanji);
   $('checked').hidden = true;
   $('check').hidden = true;
   $('choices').replaceChildren();
@@ -376,7 +383,8 @@ function drawBuild() {
   $('asked').className = '';
   const line = el('div', undefined, 'line');
   const bank = el('div', undefined, 'bank');
-  setPrompt(el('strong', type === 'spell' ? letter[1] : meaningOf(letter)));
+  const isKanji = scriptOf(letter[0]) === 'kanji'; // 日 and 火 are both hi, so the meaning has to be there
+  setPrompt(el('strong', type !== 'spell' ? meaningOf(letter) : isKanji ? `${meaningOf(letter)} (${letter[1]})` : letter[1]));
   bank.append(...words.map(word => {
     const tile = button(word, 'tile', () => {
       (tile.parentNode === bank ? line : bank).append(tile);
@@ -398,27 +406,29 @@ function drawBuild() {
   };
 }
 
-// Romaji for hiragana, or hiragana for a meaning. Typed romaji turns into hiragana, so no Japanese keyboard is needed.
+// Romaji for Japanese, or kana for a meaning. Typed romaji turns into kana, so no Japanese keyboard is needed.
 function drawTyping() {
   const { type, letter } = lesson.left[0];
   const inKana = type === 'typeKana';
+  const isKatakana = scriptOf(letter[0]) === 'katakana';
+  const kanaFrom = (text, isFinished) => (isKatakana ? toKatakana(toKana(text, isFinished)) : toKana(text, isFinished));
   $('asked').className = '';
   setPrompt(inKana ? el('strong', answerOf(letter)) : japanese('b', letter[0]));
   const field = el('input');
   Object.assign(field, { type: 'text', id: 'typed', autocomplete: 'off', spellcheck: false, autocapitalize: 'none', enterKeyHint: 'done', ariaLabel: t('yourAnswer') });
   field.setAttribute('autocorrect', 'off');
   if (inKana) field.lang = 'ja';
-  const help = el('p', t(inKana ? 'typeKanaHelp' : 'typeRomajiHelp'));
+  const help = el('p', t(!inKana ? 'typeRomajiHelp' : isKatakana ? 'typeKatakanaHelp' : 'typeKanaHelp'));
   $('choices').replaceChildren(field, help);
   $('check').hidden = false;
   $('check').disabled = true;
   field.addEventListener('input', event => {
-    if (inKana && !event.isComposing && field.selectionStart === field.value.length) field.value = toKana(field.value);
+    if (inKana && !event.isComposing && field.selectionStart === field.value.length) field.value = kanaFrom(field.value);
     $('check').disabled = !field.value.trim();
   });
   const check = () => {
     if (!field.value.trim() || field.disabled) return;
-    if (inKana) field.value = toKana(field.value, true);
+    if (inKana) field.value = kanaFrom(field.value, true);
     const isRight = isTypedRight(field.value, letter);
     field.disabled = true;
     field.classList.add(isRight ? 'right' : 'wrong');

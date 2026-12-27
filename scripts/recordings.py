@@ -1,4 +1,4 @@
-"""Lists the recordings by native Japanese speakers from Kanji alive (https://kanjialive.com, CC BY 4.0) for the words in site/hiragana.json,
+"""Lists the recordings by native Japanese speakers from Kanji alive (https://kanjialive.com, CC BY 4.0) for the words in site/japanese.json,
 and with a second argument, downloads them into site/audio in place of the computer voice.
 
 Needs ffmpeg and ka_data.csv from https://github.com/kanjialive/kanji-data-media (language-data).
@@ -41,7 +41,7 @@ def main(table, download=None):
     found = recordings(table)
     lines = (ROOT / 'scripts/spoken.txt').read_text('utf8').splitlines()
     spelling = dict(line.split('=', 1) for line in lines if line)
-    data = json.loads((ROOT / 'site/hiragana.json').read_text('utf8'))
+    data = json.loads((ROOT / 'site/japanese.json').read_text('utf8'))
     words = [word for group in data['sets'] if group['group'] == 'words' for word in group['letters']]
     for kana, romaji, *_ in words:
         names = found.get((spelling.get(kana), kana), [])

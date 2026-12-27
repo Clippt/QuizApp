@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Hiragana Quiz</title>
-<meta name="claude:search" content="A multiplayer hiragana quiz game for the browser, for people learning to read Japanese. Put your name on a podium, press the big red buzzer to create a room, play with everyone who enters the same room code, and match Japanese phrases or letters between hiragana and romaji, learning what each phrase means. Bright yellow game-show look.">
-<meta name="description" content="Learn to read hiragana by playing. Create a room, share the code, and see who reads faster.">
+<title>Quiz Time</title>
+<meta name="claude:search" content="A multiplayer quiz game for the browser, with general knowledge (geography, history, cars, sports and more) and Japanese, and a part for learning hiragana, katakana and kanji. Put your name on a podium, press the big red buzzer to create a room, and play with everyone who enters the same room code. Bright yellow game-show look.">
+<meta name="description" content="General knowledge and Japanese quizzes to play together, and lessons for hiragana, katakana and kanji. Create a room and share the code.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f1235'/%3E%3Ccircle cx='16' cy='15' r='10' fill='%23e3262e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -14,7 +14,7 @@
   <section id="name" class="split" hidden>
     <div class="languages" role="group"></div>
     <div>
-      <h1 class="title">Hiragana Quiz</h1>
+      <h1 class="title">Quiz Time</h1>
       <p class="lead" data-text="nameLead"></p>
       <form id="nameForm" novalidate>
         <label for="playerName" data-text="yourName"></label>
@@ -34,7 +34,7 @@
         <p id="player"></p>
         <p id="menu"><button id="signIn" class="plain signIn" data-text="signIn"></button> <button id="openAdmin" class="plain" data-text="adminPage" hidden></button> <button id="settingsLink" class="plain openSettings" data-text="settings"></button> <button id="openNews" class="plain"><span data-text="news"></span> <span id="versionNow"></span><span id="newsDot" hidden> <span class="sr" data-text="unread"></span></span></button></p>
       </div>
-      <h1 id="homeTitle">Hiragana Quiz</h1>
+      <h1 id="homeTitle">Quiz Time</h1>
       <p id="modeLead" class="lead"></p>
       <form id="joinForm" novalidate>
         <label for="joinCode" data-text="roomCode"></label>
@@ -61,11 +61,8 @@
         </div>
       </div>
     </div>
-    <div id="topics">
-      <fieldset id="learnLetters"><legend data-text="letterSets"></legend></fieldset>
-      <fieldset id="learnWords"><legend data-text="wordSets"></legend></fieldset>
-      <fieldset id="learnPhrases"><legend data-text="phraseSets"></legend></fieldset>
-    </div>
+    <fieldset id="scripts"><legend data-text="script"></legend></fieldset>
+    <div id="topics"></div>
     <button id="buzzer">
       <svg viewBox="0 0 400 340" aria-hidden="true">
         <ellipse cx="212" cy="300" rx="180" ry="34" fill="#d99a00"/>
@@ -103,10 +100,11 @@
     <ul id="lobbyPodiums" class="podiums"></ul>
     <button id="ready" type="button" hidden></button>
     <form id="setup" class="hostOnly">
+      <div id="tickRow"><h3 data-text="pickCategories"></h3><button id="tickAll" type="button" data-text="tickAll"></button><button id="tickNone" type="button" data-text="tickNone"></button></div>
+      <p id="chosen" role="status"></p>
+      <fieldset id="generalSets" class="ticks"><legend data-text="general"></legend></fieldset>
+      <div id="languageSets"></div>
       <fieldset id="directions"><legend data-text="direction"></legend></fieldset>
-      <fieldset id="wordSets"><legend data-text="wordSets"></legend></fieldset>
-      <fieldset id="phraseSets"><legend data-text="phraseSets"></legend></fieldset>
-      <fieldset id="letterSets"><legend data-text="letterSets"></legend></fieldset>
       <fieldset id="counts"><legend data-text="questions"></legend></fieldset>
       <fieldset id="times"><legend data-text="time"></legend></fieldset>
       <fieldset id="pauses"><legend data-text="pause"></legend></fieldset>
@@ -167,7 +165,7 @@
       <p data-text="practiceLead"></p>
       <ul class="kinds">
         <li><button type="button" data-practice="romaji"><span><strong data-text="practiceRomaji"></strong><small data-text="practiceRomajiNote"></small></span></button></li>
-        <li><button type="button" data-practice="kana"><span><strong data-text="practiceKana"></strong><small data-text="practiceKanaNote"></small></span></button></li>
+        <li><button type="button" data-practice="kana"><span><strong id="kanaTitle"></strong><small id="kanaNote"></small></span></button></li>
         <li><button type="button" data-practice="speak"><span><strong data-text="practiceSpeak"></strong><small data-text="practiceSpeakNote"></small></span></button></li>
       </ul>
     </div>

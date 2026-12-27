@@ -1,4 +1,4 @@
-"""Makes the sound files in site/audio from site/hiragana.json, for the answers that don't have one yet.
+"""Makes the sound files in site/audio from site/japanese.json, for the answers that don't have one yet.
 
 The voice is VOICEVOX Nemo, a natural Japanese voice that is free to use with the credit "VOICEVOX Nemo".
 A phrase is read from its usual spelling with kanji in scripts/spoken.txt, because the right melody of a word
@@ -47,7 +47,7 @@ def sounds_of_speech(query):
     return long_vowels(sounds)
 
 
-def letter_query(voice, kana):
+def letter_query(voice, written):
     """The voice keeps one pitch for each letter, which sounds like a robot when a letter is said alone.
     People let it fall, so the vowel is made of two short halves, the second one lower."""
     katakana = ''.join(chr(ord(c) + 0x60) for c in kana)
@@ -60,7 +60,7 @@ def letter_query(voice, kana):
 
 
 def main(runtime, model):
-    data = json.loads((ROOT / 'site/hiragana.json').read_text('utf8'))
+    data = json.loads((ROOT / 'site/japanese.json').read_text('utf8'))
     lines = (ROOT / 'scripts/spoken.txt').read_text('utf8').splitlines()
     spelling = dict(line.split('=', 1) for line in lines if line)
     dictionary = pyopenjtalk.OPEN_JTALK_DICT_DIR
@@ -71,16 +71,16 @@ def main(runtime, model):
     folder = ROOT / 'site/audio'
     folder.mkdir(exist_ok=True)
     for group in data['sets']:
-        for kana, romaji, *meanings in group['letters']:
+        for written, romaji, *meanings in group['letters']:
             target = folder / file_name(romaji)
             if target.exists():
                 continue
             if meanings:
-                query = voice.create_audio_query(spelling.get(kana, kana.replace(' ', '')), VOICE)
+                query = voice.create_audio_query(spelling.get(written, written.replace(' ', '')), VOICE)
             else:
-                query = letter_query(voice, kana)
+                query = letter_query(voice, written)
             if meanings and sounds_of_speech(query) != sounds_of_romaji(romaji):
-                print(f'Check how this is read: {kana} ({romaji}) sounds like {sounds_of_speech(query)}')
+                print(f'Check how this is read: {written} ({romaji}) sounds like {sounds_of_speech(query)}')
             query.speed_scale = SPEED
             wave = voice.synthesis(query, VOICE)
             target.write_bytes(finish(wave))

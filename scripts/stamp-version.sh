@@ -9,9 +9,9 @@ sed -i -E "s/(href|src)=\"(style\.css|mqtt\.min\.js|app\.js)\"/\1=\"\2?v=$2\"/" 
 for file in app.js page.js lessons.js learn.js progress.js admin.js directory.js settings.js kana.js news.js record.js pronounce.js; do
   sed -i -E "s/'\.\/([a-z]+)\.js'/'.\/\1.js?v=$2'/" "$file"
 done
-sed -i "s/'hiragana\.json'/'hiragana.json?v=$2'/; s/VERSION = 'dev'/VERSION = '$2'/" app.js
+sed -i -E "s/'(japanese|trivia)\.json'/'\1.json?v=$2'/; s/VERSION = 'dev'/VERSION = '$2'/" app.js
 echo "$2" > version.txt
 for name in style.css mqtt.min.js app.js; do grep -q "\"$name?v=$2\"" index.html; done
 grep -q "VERSION = '$2'" app.js
-for name in game.js net.js text.js page.js learn.js admin.js settings.js hiragana.json; do grep -q "$name?v=$2'" app.js; done
+for name in game.js net.js text.js page.js learn.js admin.js settings.js kana.js japanese.json trivia.json; do grep -q "$name?v=$2'" app.js; done
 ! grep -nE "from '\./[a-z]+\.js'" app.js game.js net.js text.js page.js learn.js lessons.js progress.js accounts.js admin.js directory.js settings.js kana.js news.js record.js pronounce.js

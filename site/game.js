@@ -16,13 +16,18 @@ function shuffle(list) {
   return copy;
 }
 
-// Goes through all the letters before any comes back, and never asks the same one twice in a row.
-function drawLetters(letters, count) {
+// Takes from each chosen topic in turn, so a long one doesn't crowd out a short one. Nothing comes back before everything
+// has been asked, and never twice in a row. topics: lists of anything; gives [thing, its topic].
+function draw(topics, count) {
   const drawn = [];
   while (drawn.length < count) {
-    const batch = shuffle(letters);
-    if (batch[0] === drawn.at(-1)) batch.push(batch.shift());
-    drawn.push(...batch);
+    let decks = shuffle(topics).map(topic => ({ topic, left: shuffle(topic) }));
+    const [first] = decks;
+    if (first.left.length > 1 && first.left[0] === drawn.at(-1)?.[0]) first.left.push(first.left.shift());
+    while (decks.length && drawn.length < count) {
+      for (const { topic, left } of decks) drawn.push([left.shift(), topic]);
+      decks = shuffle(decks.filter(({ left }) => left.length));
+    }
   }
   return drawn.slice(0, count);
 }
@@ -57,7 +62,14 @@ function makeQuestion(letter, letters, toRomaji, lookAlikes) {
     if (wrong.length < 3 && !wrong.some(w => w[1] === other[1])) wrong.push(other);
   }
   const side = toRomaji ? 1 : 0;
-  return { letter, toRomaji, prompt: letter[1 - side], answer: letter[side], options: shuffle([letter, ...wrong]).map(l => l[side]) };
+  const options = shuffle([letter, ...wrong]);
+  return { letter, toRomaji, prompt: letter[1 - side], answer: options.indexOf(letter), options: options.map(l => l[side]) };
+}
+
+// A question of general knowledge: [question, right answer, and three wrong ones]. Each text is [Indonesian, English], or one text for both.
+function makeTrivia([prompt, right, ...wrong], topic) {
+  const options = shuffle([right, ...wrong]);
+  return { topic, prompt, answer: options.indexOf(right), options };
 }
 
 export class Game {
@@ -67,8 +79,8 @@ export class Game {
     this.broadcast = broadcast;
     this.players = [];
     this.phase = 'lobby'; // lobby, question, reveal, done
-    this.set = data.sets[0].id;
-    this.direction = 'read'; // read (hiragana to romaji), write (romaji to hiragana) or both
+    this.sets = [data.trivia[0].id]; // the chosen topics, of general knowledge and Japanese
+    this.direction = 'read'; // for Japanese: read (Japanese to romaji), write (romaji to Japanese) or both
     this.count = data.questionsPerRound;
     this.seconds = data.secondsPerQuestion; // 0 is no timer
     this.pause = data.secondsBetweenQuestions; // 0 is until the host goes on
@@ -95,13 +107,13 @@ export class Game {
   }
 
   lobbyMessage() {
-    return { type: 'lobby', players: this.standings(), set: this.set, direction: this.direction, count: this.count, seconds: this.seconds, pause: this.pause };
+    return { type: 'lobby', players: this.standings(), sets: this.sets, direction: this.direction, count: this.count, seconds: this.seconds, pause: this.pause };
   }
 
   sendLobby() { this.broadcast(this.lobbyMessage()); }
 
-  setup({ set, direction, count, seconds, pause }) {
-    Object.assign(this, { set, direction, count, seconds, pause });
+  setup({ sets, direction, count, seconds, pause }) {
+    Object.assign(this, { sets, direction, count, seconds, pause });
     this.sendLobby();
   }
 
@@ -119,11 +131,14 @@ export class Game {
   }
 
   start() {
-    if (this.phase !== 'lobby' || this.players.some(p => !p.ready)) return;
-    const letters = lettersIn(this.data, this.set);
-    this.questions = drawLetters(letters, this.count).map(letter => {
+    if (this.phase !== 'lobby' || !this.sets.length || this.players.some(p => !p.ready)) return;
+    const trivia = new Map(this.data.trivia.map(({ id, questions }) => [questions, id]));
+    const topics = [...trivia].filter(([, id]) => this.sets.includes(id)).map(([questions]) => questions)
+      .concat(this.data.sets.filter(({ id }) => this.sets.includes(id)).map(({ letters }) => letters));
+    this.questions = draw(topics, this.count).map(([item, topic]) => {
+      if (trivia.has(topic)) return makeTrivia(item, trivia.get(topic));
       const toRomaji = this.direction === 'both' ? Math.random() < 0.5 : this.direction === 'read';
-      return makeQuestion(letter, letters, toRomaji, this.data.lookAlikes);
+      return makeQuestion(item, topic, toRomaji, this.data.lookAlikes);
     });
     this.index = -1;
     for (const player of this.players) Object.assign(player, { score: 0, gained: 0, correct: 0, time: 0 });
@@ -142,17 +157,18 @@ export class Game {
     this.picks = {};
     for (const player of this.players) player.gained = 0;
     this.askedAt = Date.now();
-    const { letter, prompt, toRomaji, options } = this.questions[this.index];
+    const { letter, topic, prompt, toRomaji, options } = this.questions[this.index];
     const { seconds } = this;
-    this.broadcast({ type: 'question', index: this.index, total: this.questions.length, prompt, toRomaji, phrase: letter.length > 2, options, seconds, players: this.standings() });
+    this.broadcast({ type: 'question', index: this.index, total: this.questions.length, topic, prompt, toRomaji, phrase: letter?.length > 2, options, seconds, players: this.standings() });
     if (seconds) this.timer = setTimeout(() => this.reveal(), seconds * 1000 + TIMER_GRACE);
   }
 
+  // option is the place of the picked answer among the options.
   pick(id, index, option) {
     const player = this.players.find(p => p.id === id);
     if (!player || this.phase !== 'question' || index !== this.index || id in this.picks) return;
     const item = this.questions[index];
-    if (!item.options.includes(option)) return;
+    if (!(option in item.options)) return;
     this.picks[id] = option;
     if (option === item.answer) {
       const took = Date.now() - this.askedAt;

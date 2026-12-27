@@ -45,7 +45,7 @@ def speak(folder, minutes, runtime, model):
     with VoiceModelFile.open(model) as opened:
         voice.load_voice_model(opened)
         voices = [style.id for person in opened.metas for style in person.styles]
-    data = json.loads((ROOT / 'site/hiragana.json').read_text('utf8'))
+    data = json.loads((ROOT / 'site/japanese.json').read_text('utf8'))
     lines = (ROOT / 'scripts/spoken.txt').read_text('utf8').splitlines()
     spelling = dict(line.split('=', 1) for line in lines if line)
     katakana = [''.join(chr(ord(c) + 0x60) for c in kana) for part in data['sets'] if part['group'] == 'letters' for kana, *_ in part['letters']]
@@ -94,7 +94,7 @@ SPELLINGS = {'sh': 'sy', 'ch': 'c'}
 
 def indonesian(folder, minutes):
     """The same letters, read by Indonesian voices."""
-    data = json.loads((ROOT / 'site/hiragana.json').read_text('utf8'))
+    data = json.loads((ROOT / 'site/japanese.json').read_text('utf8'))
     letters = [romaji for part in data['sets'] if part['group'] == 'letters' for _, romaji, *_ in part['letters'] if romaji != 'n']
     waves, spoken = [], []
     end = time.time() + minutes * 60

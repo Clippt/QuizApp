@@ -181,7 +181,7 @@ export function hear({ net, sounds, dilations }, { count, values }) {
 
 /* Comparing with what was asked */
 
-// Romaji, as in hiragana.json, to the sounds that the network knows.
+// Romaji, as in japanese.json, to the sounds that the network knows.
 export function soundsOf(romaji) {
   const found = [];
   for (const word of romaji.toLowerCase().replace(/tch/g, 'cch').replace(/wo/g, 'o').split(/[^a-z']+/)) {

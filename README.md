@@ -1,11 +1,12 @@
-# Hiragana Quiz
+# Quiz Time
 
-A multiplayer browser game for learning to read hiragana. Put your name on a podium, and hit the buzzer to create a room
-with a five-character code. Friends enter that code on the front page to join. Everyone gets the same 15, 20, 50 or 100 questions, hiragana to romaji, romaji to hiragana, or both.
+A multiplayer browser quiz about general knowledge and Japanese, with lessons for hiragana, katakana and kanji. Put your name on a podium, and hit the buzzer to create a room
+with a five-character code. Friends enter that code on the front page to join. Everyone gets the same 15, 20, 50 or 100 questions.
 A correct answer is worth 100 points, plus up to 50 for speed when the timer is on.
 You can also play alone. An account is optional.
 
-The questions are everyday Japanese phrases, or single letters. After each phrase the game shows its meaning in Indonesian and English.
+The host ticks the categories: geography, history, nations, science, animals, cars, weapons, sports, food, technology, and the Japanese topics.
+Several are mixed in equal parts. Every player sees the questions in their own language, Indonesian or English.
 
 ## How multiplayer works
 
@@ -21,7 +22,7 @@ The host has to keep the page open during the game.
 - `site/learn.js` and `site/lessons.js`: learning alone, with short lessons, cards and a word list
 - `site/progress.js`: XP, day streak, finished lessons and how well each item is known, kept in the browser
 - `site/accounts.js`, `site/directory.js` and `site/admin.js`: accounts, where they are kept, and signing in and the admin's page
-- `site/kana.js`: turns typed romaji into hiragana, and checks typed answers
+- `site/kana.js`: turns typed romaji into hiragana or katakana, and checks typed answers
 - `site/record.js`: records a voice to play it back. Nothing is sent anywhere
 - `site/pronounce.js` and `site/sounds.bin`: check on the device what someone said, with a small neural network
   that learned from VOICEVOX Nemo, eSpeak NG, SVOX Pico, Festival and MBROLA voices. The MBROLA voices may only be used in
@@ -49,9 +50,12 @@ Anyone can create an account. The admin can also create them, reset a password o
 - `node scripts/make-admin.mjs <username> <password file>` makes the admin account. The password file must stay out of this repository.
   A new admin can't open the accounts that were there before, so it starts with an empty list.
 
-## Change the letters
+## Change the questions
 
-Everything is in [`site/hiragana.json`](site/hiragana.json): the title, the choices for the number of questions, seconds per question (0 is no timer), and the pause between questions (0 lets the host go on by hand),
+The general knowledge is in [`site/trivia.json`](site/trivia.json). Each question is a list: the question, the right answer, and three wrong ones.
+Every text is `["Indonesian", "English"]`, or a single text when both are the same.
+
+The settings and the Japanese are in [`site/japanese.json`](site/japanese.json): the title, the choices for the number of questions, seconds per question (0 is no timer), and the pause between questions (0 lets the host go on by hand),
 the phrases with their meanings, the letter sets, and which letters look alike. Look-alike letters are used as wrong options.
 After adding letters or phrases, add the spelling with kanji to
 `scripts/spoken.txt` and make their sounds with `scripts/make-audio.py`, which explains what it needs.

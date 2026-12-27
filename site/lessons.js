@@ -1,10 +1,11 @@
 // What a lesson asks, without knowing anything about the page. A letter is a [hiragana, romaji] pair;
-// a word or phrase also has its meaning in Indonesian and in English after those two.
+// a word or phrase also has its meaning in Indonesian and in English after those two, and one in kanji its reading in hiragana.
 
 import { isLikeIt } from './game.js';
+import { scriptOf } from './kana.js';
 
 const PER_LESSON = 5;
-const TILES = 10; // hiragana to choose from when putting a word together
+const TILES = 10; // letters to choose from when putting a word together
 
 export function shuffle(list) {
   const copy = [...list];
@@ -45,14 +46,14 @@ function wordBank(letter, letters) {
 
 const leastKnown = (items, count) => shuffle(items).sort((a, b) => a.strength - b.strength || a.time - b.time).slice(0, count);
 
-// Practice of one kind with what someone learned: romaji (read hiragana, type it in romaji), kana (type or put together
-// the hiragana) or speak. pool has the letters to take wrong tiles from.
+// Practice of one kind with what someone learned: romaji (read Japanese, type it in romaji), kana (type or put together
+// the hiragana or katakana, or pick the kanji) or speak. pool has the letters to take wrong tiles from.
 export function practiceFor(kind, items, count, pool) {
   return leastKnown(items, count).map(({ letter, group }, i) => {
     if (kind !== 'kana') return { type: kind === 'speak' ? 'speak' : 'typeRomaji', letter };
-    if (group === 'phrases' || (group === 'words' && i % 2)) return { type: 'typeKana', letter };
+    if (group === 'phrases' || (['words', 'loanwords'].includes(group) && i % 2)) return { type: 'typeKana', letter };
     const own = [...letter[0]];
-    const others = shuffle([...new Set(pool.flatMap(other => [...other[0].replaceAll(' ', '')]))].filter(kana => !own.includes(kana) && /[ぁ-ゖ]/.test(kana)));
+    const others = shuffle([...new Set(pool.flatMap(other => [...other[0].replaceAll(' ', '')]))].filter(kana => !own.includes(kana) && /[ぁ-ゖァ-ヶー一-鿿]/.test(kana) && (scriptOf(letter[0]) !== 'kanji' || scriptOf(kana) === 'kanji')));
     return { type: 'spell', letter, words: shuffle([...own, ...others.slice(0, Math.max(4, TILES - own.length))]) };
   });
 }

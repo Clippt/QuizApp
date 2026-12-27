@@ -1,4 +1,13 @@
-// Romaji and hiragana for the typing exercises: turns typed romaji into hiragana, and compares what was typed with the answer.
+// Romaji and kana for the typing exercises: turns typed romaji into hiragana or katakana, and compares what was typed with the answer.
+
+const KATAKANA = 0x60; // how far each katakana comes after its hiragana
+const moved = (text, from, step) => text.replace(from, kana => String.fromCharCode(kana.charCodeAt(0) + step));
+export const toKatakana = hiragana => moved(hiragana, /[ぁ-ゖ]/g, KATAKANA).replace(/-/g, 'ー');
+const toHiragana = text => moved(text, /[ァ-ヶ]/g, -KATAKANA);
+
+// Which script a Japanese text is in. One kanji makes it kanji, as in 食べる.
+export const scriptOf = text => (/[一-鿿]/.test(text) ? 'kanji' : /[ァ-ヶ]/.test(text) ? 'katakana' : 'hiragana');
+export const scripts = ['hiragana', 'katakana', 'kanji']; // in the order to learn them
 
 const rows = {
   '': 'あいうえお', k: 'かきくけこ', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも', r: 'らりるれろ',
@@ -55,12 +64,14 @@ export function toKana(text, isFinished = false) {
   return kana;
 }
 
-// Hiragana letter by letter in romaji, so the particle は is "ha".
-function toRomaji(kana) {
+// Kana letter by letter in romaji, so the particle は is "ha". A ー makes the vowel before it longer.
+function toRomaji(text) {
+  const kana = toHiragana(text);
   let romaji = '';
   for (let i = 0; i < kana.length; i++) {
     const two = romajiOf.get(kana.slice(i, i + 2));
-    if (kana[i] === 'っ') romaji += (romajiOf.get(kana.slice(i + 1, i + 3)) ?? romajiOf.get(kana[i + 1]) ?? '')[0] ?? '';
+    if (kana[i] === 'ー') romaji += romaji.at(-1) ?? '';
+    else if (kana[i] === 'っ') romaji += (romajiOf.get(kana.slice(i + 1, i + 3)) ?? romajiOf.get(kana[i + 1]) ?? '')[0] ?? '';
     else if (two && kana[i + 1]) { romaji += two; i++; } else romaji += romajiOf.get(kana[i]) ?? '';
   }
   return romaji;
@@ -79,11 +90,15 @@ function plain(romaji) {
 // In a phrase, は and へ can be typed as they sound or as they are written.
 const loose = romaji => plain(romaji).replace(/ha/g, 'wa').replace(/he/g, 'e');
 
-// Is the typed romaji, or hiragana, right for this letter, word or phrase?
+// Long vowels in katakana words are typed in many ways: koohii, kouhii, kōhī or ko-hi-.
+const long = romaji => plain(romaji.toLowerCase().replace(/([aiueo])-/g, '$1$1')).replace(/ou/g, 'oo').replace(/ei/g, 'ee');
+
+// Is the typed romaji, or kana, right for this letter, word or phrase?
 export function isRight(typed, [kana, romaji]) {
-  const isKana = /[ぁ-ゖ]/.test(typed);
+  const script = scriptOf(kana);
+  const isKana = /[ぁ-ゖァ-ヶ]/.test(typed);
   const text = isKana ? toRomaji(toKana(typed, true)) : typed;
   if (!plain(text)) return false;
-  const same = kana.includes(' ') || kana.length > 4 ? loose : plain;
-  return [romaji, toRomaji(kana)].some(answer => same(answer) === same(text));
+  const same = script === 'katakana' ? long : script === 'hiragana' && (kana.includes(' ') || kana.length > 4) ? loose : plain;
+  return [romaji, ...(script === 'kanji' ? [] : [toRomaji(kana)])].some(answer => same(answer) === same(text));
 }

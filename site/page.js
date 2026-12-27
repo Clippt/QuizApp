@@ -1,5 +1,6 @@
 // What the screens share: finding and making elements, storage, topics, and the cards with their sound.
 import { lettersIn } from './game.js';
+import { scripts } from './kana.js';
 import { t, language } from './text.js';
 
 export const $ = id => document.getElementById(id);
@@ -19,12 +20,18 @@ export const store = {
 export const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
 export const nameOf = (list, id) => list.find(item => item.id === id)?.name;
 
-// In the order to learn them.
+// The Japanese topics, in the order to learn them.
 const groups = {
-  letters: { all: 'allLetters', amount: 'amountLetters' },
-  words: { all: 'allWords', amount: 'amountWords' },
-  phrases: { all: 'allPhrases', amount: 'amountPhrases' },
+  letters: { script: 'hiragana', title: 'letterSets', all: 'allLetters', amount: 'amountLetters' },
+  words: { script: 'hiragana', title: 'wordSets', all: 'allWords', amount: 'amountWords' },
+  phrases: { script: 'hiragana', title: 'phraseSets', all: 'allPhrases', amount: 'amountPhrases' },
+  katakana: { script: 'katakana', title: 'letterSets', all: 'allLetters', amount: 'amountLetters' },
+  loanwords: { script: 'katakana', title: 'wordSets', all: 'allWords', amount: 'amountWords' },
+  kanji: { script: 'kanji', title: 'kanji', all: 'allKanji', amount: 'amountKanji' },
 };
+export const groupsOf = script => Object.entries(groups).filter(([, group]) => group.script === script).map(([id, { title }]) => ({ id, title: t(title) }));
+export const scriptOfSet = set => groups[set.group].script;
+export const scriptNames = Object.fromEntries(scripts.map(script => [script, t(script)]));
 
 export const setsIn = (data, group) => [
   ...data.sets.filter(s => s.group === group).map(({ id, name }) => ({ id, name: name[language] })),
@@ -62,10 +69,10 @@ export function choices(group, list, checked) {
 
 // What to remember about a letter or phrase: how it's written, how it's read, and what it means.
 // The meaning in the player's language comes first.
-export function card([kana, romaji, indonesian, english]) {
-  const written = el('b', kana);
+export function card([kana, romaji, indonesian, english, reading]) {
+  const written = el('b', kana, reading && 'kanji');
   written.lang = 'ja';
-  const parts = [written, el('span', romaji)];
+  const parts = [written, el('span', reading ? `${reading} (${romaji})` : romaji)]; // a kanji's reading is in hiragana too
   if (indonesian) {
     const meanings = [['id', indonesian], ['en', english]].sort(([a]) => (a === language ? -1 : 1));
     parts.push(...meanings.map(([lang, text], i) => {
