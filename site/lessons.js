@@ -78,9 +78,9 @@ export function assessmentFor(items, count, poolOf) {
   });
 }
 
-// One lesson: first everything in it on one page ("study"), then a short quiz that asks each of them twice.
+// One lesson: first everything in it on one page ("study"), then a short quiz that asks each of them three times.
 // read (hiragana, pick the meaning or reading), listen (a sound, pick the hiragana),
-// recall (meaning or reading, pick the hiragana) and build (put the words of a phrase in order).
+// recall (meaning or reading, pick the hiragana) or build (put the words of a phrase in order), and speak (read it aloud).
 export function exercisesFor(lesson, letters) {
   const ask = (type, letter) => ({ type, letter, options: options(letter, letters, lesson) });
   const first = shuffle(lesson).map(letter => ask('read', letter));
@@ -89,5 +89,5 @@ export function exercisesFor(lesson, letters) {
     if (letter[0].split(' ').length > 2) return { type: 'build', letter, words: wordBank(letter, letters) };
     return ask('recall', letter);
   });
-  return [{ type: 'study', letters: lesson }, ...first, ...second];
+  return [{ type: 'study', letters: lesson }, ...first, ...second, ...shuffle(lesson).map(letter => ({ type: 'speak', letter }))];
 }

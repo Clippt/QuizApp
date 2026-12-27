@@ -82,7 +82,7 @@ function signOut() {
   stopWatching = undefined;
   stopSending?.();
   stopSending = undefined;
-  const wasHome = !$('home').hidden || !$('admin').hidden || !$('myProgress').hidden;
+  const wasHome = !$('home').hidden || !$('admin').hidden || !$('myProgress').hidden || !$('settings').hidden;
   me = undefined;
   seen.clear();
   remember();

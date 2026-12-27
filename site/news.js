@@ -5,6 +5,10 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['5.2.0', '2026-12-27', [
+    ['Kuis singkat di setiap pelajaran sekarang juga berisi tes berbicara.', 'The short quiz in every lesson now has a speaking test too.'],
+    ['Keluar Akun pindah ke Pengaturan.', 'Sign Out moved to Settings.'],
+  ]],
   ['5.1.2', '2026-12-27', [
     ['Pemeriksa ucapan lebih mengenal pengucapan orang Indonesia, terutama huruf u dan o seperti ku dan ko.', 'The speaking check knows Indonesian pronunciation better, mainly u and o as in ku and ko.'],
   ]],

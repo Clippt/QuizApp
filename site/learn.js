@@ -412,15 +412,17 @@ function drawSpeaking() {
   const { letter } = lesson.left[0];
   const mine = lesson;
   const isExam = Boolean(lesson.exam);
+  const inLesson = lesson.index !== undefined;
+  const isTest = isExam || (inLesson && !lesson.left[0].again); // the reading and the example would give it away
   const { group } = data.sets.find(set => set.letters.includes(letter));
   $('asked').className = '';
-  setPrompt(japanese('b', letter[0]), ...(isExam ? [] : [el('strong', letter[1])]));
+  setPrompt(japanese('b', letter[0]), ...(isTest ? [] : [el('strong', letter[1])]));
   const tools = el('div', undefined, 'speaking');
-  const note = el('p', t('speakHelp'));
+  const note = el('p', t(isTest ? 'speakTestHelp' : 'speakHelp'));
   note.role = 'status';
   const example = listenButton(letter);
   example.addEventListener('click', stopRecording);
-  example.hidden = isExam;
+  example.hidden = isTest;
   const byEar = el('div', undefined, 'verdicts');
   const judge = isRight => () => { stopRecording(); answer(isRight); };
   byEar.append(button(t('soundsAlike'), 'main', judge(true)), button(t('soundsDifferent'), '', judge(false)));
@@ -428,6 +430,7 @@ function drawSpeaking() {
   const withoutCheck = key => {
     note.textContent = t(isExam ? 'examNeedsMicrophone' : key);
     record.hidden = !isExam && key === 'noMicrophone';
+    example.hidden = isExam;
     byEar.hidden = isExam;
   };
   const isOpen = () => lesson === mine && record.isConnected;
@@ -447,7 +450,7 @@ function drawSpeaking() {
     if (isExam) return;
     tools.hidden = true;
     const heardAs = !result.isRight && result.heardAs;
-    if (heardAs) $('outcome').textContent = `${t('soundedLike', `${heardAs[0]} (${heardAs[1]})`)} ${t('comesBack')}`;
+    if (heardAs) $('outcome').textContent = `${t('soundedLike', `${heardAs[0]} (${heardAs[1]})`)} ${t(comesBack(lesson.left[0]) ? 'comesBack' : 'wrong')}`;
     const playback = el('div', undefined, 'playback');
     playback.append(el('span', t('yourVoice')), Object.assign(el('audio'), { src: url, controls: true }));
     $('solution').append(playback);
@@ -465,6 +468,7 @@ function drawSpeaking() {
     record.disabled = false;
   });
   tools.append(note, record, example, byEar);
+  if (inLesson) tools.append(button(t('skipSpeaking'), 'plain', skipSpeaking));
   if (canRecord()) warmUpCheck(); else withoutCheck('noMicrophone');
   $('choices').replaceChildren(tools);
 }
@@ -487,7 +491,7 @@ function answer(isRight, picked) {
   $('check').hidden = true;
   $('checked').hidden = false;
   $('checked').className = isRight ? 'good' : 'bad';
-  $('outcome').textContent = t(isRight ? 'right' : lesson.once ? 'wrong' : 'comesBack');
+  $('outcome').textContent = t(isRight ? 'right' : comesBack(exercise) ? 'comesBack' : 'wrong');
   const text = el('div');
   text.append(...card(exercise.letter));
   $('solution').replaceChildren(text, listenButton(exercise.letter));
@@ -498,9 +502,22 @@ function answer(isRight, picked) {
 }
 
 // What went wrong comes back at the end of the lesson, until it's right. The assessment and the exams ask everything once.
+// In a lesson, speaking comes back only once, so that nobody is held up when the check doesn't understand them.
+const comesBack = exercise => !lesson.once && !(exercise.type === 'speak' && exercise.again && lesson.index !== undefined);
+
+// For someone who can't talk where they are, or has no microphone. What is skipped doesn't count.
+function skipSpeaking() {
+  stopRecording();
+  const isSpeaking = ({ type }) => type === 'speak';
+  lesson.asked -= lesson.left.filter(one => isSpeaking(one) && !one.again).length;
+  lesson.total -= lesson.left.filter(isSpeaking).length;
+  lesson.left = lesson.left.filter(one => !isSpeaking(one));
+  drawExercise();
+}
+
 function goOn() {
   const exercise = lesson.left.shift();
-  if (exercise.failed && !lesson.once) lesson.left.push({ ...exercise, failed: false, again: true });
+  if (exercise.failed && comesBack(exercise)) lesson.left.push({ ...exercise, failed: false, again: true });
   else lesson.done++;
   drawExercise();
 }
