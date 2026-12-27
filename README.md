@@ -52,7 +52,7 @@ Anyone can create an account. The admin can also create them, reset a password o
 
 ## Change the questions
 
-The general knowledge is in [`site/trivia.json`](site/trivia.json). Each question is a list: the question, the right answer, and three wrong ones.
+The general knowledge is in [`site/trivia.json`](site/trivia.json). Each question is a list: the question, the right answer, three wrong ones, and a short explanation that shows after answering.
 Every text is `["Indonesian", "English"]`, or a single text when both are the same.
 
 The settings and the Japanese are in [`site/japanese.json`](site/japanese.json): the title, the choices for the number of questions, seconds per question (0 is no timer), and the pause between questions (0 lets the host go on by hand),

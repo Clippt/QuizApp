@@ -66,10 +66,10 @@ function makeQuestion(letter, letters, toRomaji, lookAlikes) {
   return { letter, toRomaji, prompt: letter[1 - side], answer: options.indexOf(letter), options: options.map(l => l[side]) };
 }
 
-// A question of general knowledge: [question, right answer, and three wrong ones]. Each text is [Indonesian, English], or one text for both.
-function makeTrivia([prompt, right, ...wrong], topic) {
-  const options = shuffle([right, ...wrong]);
-  return { topic, prompt, answer: options.indexOf(right), options };
+// A question of general knowledge: [question, right answer, three wrong ones, and what there is to know about it]. Each text is [Indonesian, English], or one text for both.
+function makeTrivia([prompt, right, wrong1, wrong2, wrong3, why], topic) {
+  const options = shuffle([right, wrong1, wrong2, wrong3]);
+  return { topic, why, prompt, answer: options.indexOf(right), options };
 }
 
 export class Game {
@@ -191,9 +191,9 @@ export class Game {
     if (this.phase !== 'question') return;
     clearTimeout(this.timer);
     this.phase = 'reveal';
-    const { answer, letter } = this.questions[this.index];
+    const { answer, letter, why } = this.questions[this.index];
     const { pause } = this;
-    this.broadcast({ type: 'reveal', answer, letter, picks: this.picks, players: this.standings(), last: this.index === this.questions.length - 1, pause });
+    this.broadcast({ type: 'reveal', answer, letter, why, picks: this.picks, players: this.standings(), last: this.index === this.questions.length - 1, pause });
     if (pause) this.timer = setTimeout(() => this.next(), pause * 1000);
   }
 

@@ -426,10 +426,11 @@ function showWaiting({ waiting }) {
   }
 }
 
-function showAnswer({ answer, letter, picks, players, last, pause }) {
+function showAnswer({ answer, letter, why, picks, players, last, pause }) {
   clearInterval(ticker);
   const mine = picks[myId];
-  const shown = letter ? card(letter) : [el('b', inMyLanguage(current.prompt)), el('strong', inMyLanguage(current.options[answer]))];
+  const explained = () => [el('strong', inMyLanguage(current.options[answer])), ...(why ? [el('p', inMyLanguage(why))] : [])];
+  const shown = letter ? card(letter) : [el('b', inMyLanguage(current.prompt)), ...explained()];
   if (mine !== answer && !missed.some(([first]) => first.textContent === shown[0].textContent)) missed.push(shown);
   lamps[current.index] = mine === answer ? 'hit' : 'miss';
   [...$('options').children].forEach((button, i) => {
@@ -444,8 +445,8 @@ function showAnswer({ answer, letter, picks, players, last, pause }) {
   });
   const opening = t(mine === answer ? 'right' : mine === undefined ? 'timeUp' : 'wrong');
   $('verdict').textContent = opening;
-  $('meaning').hidden = !letter;
-  if (letter) $('meaning').replaceChildren(...card(letter), listenButton(letter));
+  $('meaning').hidden = false;
+  $('meaning').replaceChildren(...(letter ? [...card(letter), listenButton(letter)] : explained()));
   drawLamps(current.total);
   drawBoard(players);
   startPause(pause, last);

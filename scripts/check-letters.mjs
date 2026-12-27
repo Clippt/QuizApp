@@ -54,15 +54,15 @@ for (const { id, name, questions } of trivia) {
   if (!inBoth(name)) problems.push(`the name of category "${id}" must have an "id" (Indonesian) and an "en" (English) text`);
   for (const question of questions ?? []) {
     const isBilingual = text => isText(text) || (Array.isArray(text) && text.length === 2 && text.every(isText));
-    if (!Array.isArray(question) || question.length !== 5 || !question.every(isBilingual)) {
-      problems.push(`${id}: ${JSON.stringify(question)} must be a question, its right answer and three wrong ones`);
+    if (!Array.isArray(question) || question.length !== 6 || !question.every(isBilingual)) {
+      problems.push(`${id}: ${JSON.stringify(question)} must be a question, its right answer, three wrong ones and an explanation`);
       continue;
     }
     const [text] = [question[0]].flat();
     if (asked.has(text)) problems.push(`${id}: "${text}" is there twice`);
     asked.add(text);
     for (const side of [0, 1]) {
-      if (new Set(question.slice(1).map(option => (Array.isArray(option) ? option[side] : option))).size < 4) problems.push(`${id}: "${text}" has the same answer twice`);
+      if (new Set(question.slice(1, 5).map(option => (Array.isArray(option) ? option[side] : option))).size < 4) problems.push(`${id}: "${text}" has the same answer twice`);
     }
   }
 }
