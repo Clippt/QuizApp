@@ -389,3 +389,11 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   #homeTitle{margin-top:14px}
   #learnStatus,#topics,#buzzer,#joinForm{margin-top:22px}
 }
+/* Words: the card on the left, and beside it a list as high as the card, which scrolls by itself. */
+@media(min-width:761px){
+  #cards:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+  #card{min-height:440px}
+  #list{contain:size;display:flex;flex-direction:column;margin-top:0}
+  #list>*{flex:none}
+  #list #words{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+}

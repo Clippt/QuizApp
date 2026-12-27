@@ -51,6 +51,7 @@ export function openTopic(id) {
   drawCard();
   drawList();
   show('topic');
+  markCurrent(); // the list can only scroll once it's on the page
   $('topicTitle').focus({ preventScroll: true });
 }
 
@@ -58,6 +59,7 @@ function drawView() {
   stopSound();
   const views = { cards: 'cards', lessons: 'lessons', practice: 'practiceKinds', exam: 'exams' };
   for (const [view, id] of Object.entries(views)) $(id).hidden = view !== chosen('view');
+  markCurrent();
 }
 
 function drawLessons() {
@@ -129,16 +131,25 @@ function turnCard(step) {
 
 // Which one in the list is on the card.
 function markCurrent() {
-  for (const pick of $('words').querySelectorAll('.pick')) pick.ariaCurrent = String(pick.dataset.kana === letters[at][0]);
+  const list = $('words');
+  for (const pick of list.querySelectorAll('.pick')) {
+    const isCurrent = pick.dataset.kana === letters[at][0];
+    pick.ariaCurrent = String(isCurrent);
+    if (!isCurrent) continue;
+    // Keeps it in sight in the list, without moving the page.
+    const [row, box] = [pick.parentNode.getBoundingClientRect(), list.getBoundingClientRect()];
+    if (row.top < box.top) list.scrollTop -= box.top - row.top;
+    else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom;
+  }
 }
 
 function openCard(letter) {
   at = letters.indexOf(letter);
   drawCard();
-  $('cardCount').scrollIntoView({ block: 'start' });
+  if ($('cardCount').getBoundingClientRect().top < 0) $('cardCount').scrollIntoView({ block: 'start' }); // on a phone, the card is above the list
 }
 
-// The list under the card, with everything that has the searched text in it, in any of its forms.
+// The list beside the card, with everything that has the searched text in it, in any of its forms.
 function drawList() {
   const search = $('search').value.trim().toLowerCase();
   const tight = search.replaceAll(' ', '');
@@ -146,7 +157,9 @@ function drawList() {
     (i < 2 ? text.replaceAll(' ', '').includes(tight) : text.toLowerCase().includes(search))));
   $('found').textContent = found.length ? t('found', found.length) : t('nothingFound');
   $('words').replaceChildren(...found.map(letter => wordRow(letter, 'li', () => openCard(letter))));
-  markCurrent();
+  $('words').scrollTop = 0;
+  if (search && found.length && !found.includes(letters[at])) { at = letters.indexOf(found[0]); drawCard(); } // the card shows what was searched
+  else markCurrent();
 }
 
 // onPick: what happens when someone presses the row itself.

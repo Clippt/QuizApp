@@ -191,7 +191,7 @@ const texts = {
   totalRight: ['Total Jawaban Benar', 'Total Right Answers'],
   totalExams: ['Ujian Lulus', 'Exams Passed'],
   totalTopics: ['Topik Selesai', 'Topics Finished'],
-  'view-cards': ['Kartu dan Kata', 'Cards and Words'],
+  'view-cards': ['Kata', 'Word'],
   lesson: ['Pelajaran {0}', 'Lesson {0}'],
   lessonsDone: ['{0} dari {1} Pelajaran Selesai', '{0} of {1} Lessons Done'],
   lessonScore: ['{0}% Benar', '{0}% Right'],

@@ -5,6 +5,9 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['5.5.0', '2026-12-27', [
+    ['Di menu Kata, kartu ada di kiri dan daftar yang bisa digulir dan dicari ada di kanan.', 'On the Word page, the card is on the left, with a list to scroll and search on the right.'],
+  ]],
   ['5.4.0', '2026-12-27', [
     ['Kartu dan Kosakata digabung dalam satu halaman. Pilih satu di daftar untuk membuka kartunya.', 'Cards and Words are now one page. Pick one in the list to open its card.'],
     ['Kartu selalu menampilkan cara baca dan arti.', 'Cards always show the reading and meaning.'],
