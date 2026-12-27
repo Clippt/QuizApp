@@ -34,14 +34,13 @@ h2:focus{outline:0}
 #lessonList small{font-size:15px;font-weight:450;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lessonList em{font-style:normal;font-size:15px;white-space:nowrap}
 #card{display:grid;justify-items:center;align-content:center;gap:4px;padding:28px 20px;border-radius:18px;background:var(--paper);text-align:center}
-#card{min-height:360px;margin-bottom:14px}
+#card{min-height:360px}
 #card b,#asked:not(.study) b{font-size:clamp(96px,20vw,150px);line-height:1.2}
 .phrase#card b,.phrase #asked:not(.study) b{font-size:clamp(30px,6vw,52px);line-height:1.35}
 #card>span{font-size:24px;font-weight:650}
 #card strong{margin-top:10px;font-size:28px;line-height:1.25}
 #card em,#asked em,.wordRows em,#solution em{font-style:normal}
 #card>button{min-width:180px;margin-top:18px;justify-content:center}
-#moves button{flex:1;min-height:56px}
 #topic button:disabled,#check:disabled{opacity:.4;cursor:default}
 #list label{display:block;margin-bottom:8px;font-weight:650}
 #search{width:100%;min-height:52px;margin-bottom:14px;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:19px}
@@ -389,11 +388,17 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   #homeTitle{margin-top:14px}
   #learnStatus,#topics,#buzzer,#joinForm{margin-top:22px}
 }
-/* Words: the card on the left, and beside it a list as high as the card, which scrolls by itself. */
+/* Words: a card, and a list that scrolls by itself: beside the card and as high, or under it on a phone. */
+#list #words{overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
 @media(min-width:761px){
   #cards:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
-  #card{min-height:440px}
+  #card{min-height:480px}
   #list{contain:size;display:flex;flex-direction:column;margin-top:0}
   #list>*{flex:none}
-  #list #words{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+  #list #words{flex:1;min-height:0}
+}
+@media(max-width:760px){
+  #card{min-height:250px;padding-block:18px}
+  #list{margin-top:18px}
+  #list #words{max-height:max(260px,45vh)}
 }

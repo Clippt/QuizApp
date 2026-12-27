@@ -5,6 +5,9 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['5.5.1', '2026-12-27', [
+    ['Tombol Sebelumnya dan Berikutnya dihapus dari menu Kata. Pilih langsung dari daftarnya.', 'Previous and Next are gone from the Word page. Pick straight from the list.'],
+  ]],
   ['5.5.0', '2026-12-27', [
     ['Di menu Kata, kartu ada di kiri dan daftar yang bisa digulir dan dicari ada di kanan.', 'On the Word page, the card is on the left, with a list to scroll and search on the right.'],
   ]],

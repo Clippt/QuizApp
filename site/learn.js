@@ -118,11 +118,10 @@ function drawCard() {
   $('cardCount').textContent = t('cardOf', at + 1, letters.length);
   $('card').classList.toggle('phrase', letter.length > 2);
   $('card').replaceChildren(...card(letter), listenButton(letter));
-  $('previous').disabled = at === 0;
-  $('following').disabled = at === letters.length - 1;
   markCurrent();
 }
 
+// With the arrow keys.
 function turnCard(step) {
   if (!step || !letters[at + step]) return;
   at += step;
@@ -146,7 +145,7 @@ function markCurrent() {
 function openCard(letter) {
   at = letters.indexOf(letter);
   drawCard();
-  if ($('cardCount').getBoundingClientRect().top < 0) $('cardCount').scrollIntoView({ block: 'start' }); // on a phone, the card is above the list
+  if ($('cardCount').getBoundingClientRect().top < 0) $('cardCount').scrollIntoView({ block: 'start' });
 }
 
 // The list beside the card, with everything that has the searched text in it, in any of its forms.
@@ -608,8 +607,6 @@ export function setUpLearning(quizData, { onBack, onQuiz }) {
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('views', 'change', drawView);
   on('topicBack', 'click', onBack);
-  on('previous', 'click', () => turnCard(-1));
-  on('following', 'click', () => turnCard(1));
   on('search', 'input', drawList);
   on('quizThis', 'click', () => onQuiz(topic));
   const leaveLesson = () => (lesson.isTest ? openProgress() : openTopic(topic));

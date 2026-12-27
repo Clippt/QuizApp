@@ -130,8 +130,6 @@ const texts = {
   // Learning
   back: ['Kembali', 'Back'],
   cardOf: ['{0} dari {1}', '{0} of {1}'],
-  previous: ['Sebelumnya', 'Previous'],
-  next: ['Berikutnya', 'Next'],
   quizThis: ['Main Kuis Topik Ini', 'Play a Quiz on This Topic'],
   'view-lessons': ['Pelajaran', 'Lessons'],
   'view-practice': ['Latihan', 'Practice'],
