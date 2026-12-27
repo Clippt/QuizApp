@@ -156,6 +156,9 @@ progress::-moz-progress-bar{background:var(--right);border-radius:8px}
 .speaking{display:grid;justify-items:center;gap:14px;text-align:center}
 .speaking .listen{margin:0}
 .speaking .record{min-width:220px;min-height:60px}
+.review{display:grid;justify-items:center;gap:14px;width:100%}
+.review:empty{display:none}
+.review .main{min-width:220px;min-height:60px}
 .record[data-on]{background:var(--red);border-color:var(--red)}
 .playback{display:grid;gap:6px;justify-items:center;width:100%;font-weight:650}
 .playback audio{width:min(100%,360px)}

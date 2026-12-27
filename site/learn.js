@@ -434,9 +434,25 @@ function drawSpeaking() {
     byEar.hidden = isExam;
   };
   const isOpen = () => lesson === mine && record.isConnected;
-  const check = async (url, blob) => {
+  const playbackOf = url => {
+    const playback = el('div', undefined, 'playback');
+    playback.append(el('span', t('yourVoice')), Object.assign(el('audio'), { src: url, controls: true }));
+    return playback;
+  };
+  // In a lesson, someone listens to the recording first, and makes it again as often as they like until they confirm it.
+  const review = el('div', undefined, 'review');
+  const recorded = (url, blob) => {
     delete record.dataset.on;
     if (!isOpen()) return;
+    if (!inLesson) { check(url, blob); return; }
+    record.textContent = t('recordAgain');
+    record.classList.remove('main');
+    note.textContent = t('reviewHelp');
+    const confirm = button(t('confirmRecording'), 'main', () => { review.replaceChildren(); check(url, blob); });
+    review.replaceChildren(playbackOf(url), confirm);
+    confirm.focus({ preventScroll: true });
+  };
+  const check = async (url, blob) => {
     record.disabled = true;
     record.textContent = t('checking');
     let result;
@@ -450,24 +466,24 @@ function drawSpeaking() {
     if (isExam) return;
     tools.hidden = true;
     const heardAs = !result.isRight && result.heardAs;
-    if (heardAs) $('outcome').textContent = `${t('soundedLike', `${heardAs[0]} (${heardAs[1]})`)} ${t(comesBack(lesson.left[0]) ? 'comesBack' : 'wrong')}`;
-    const playback = el('div', undefined, 'playback');
-    playback.append(el('span', t('yourVoice')), Object.assign(el('audio'), { src: url, controls: true }));
-    $('solution').append(playback);
+    if (heardAs) $('outcome').textContent = `${t('soundedLike', `${heardAs[0]} (${heardAs[1]})`)} ${t(comesBack() ? 'comesBack' : 'wrong')}`;
+    $('solution').append(playbackOf(url));
   };
   const record = button(t('record'), 'main record', async () => {
     if (record.dataset.on) { stopRecording(); return; }
     stopSound();
+    review.replaceChildren();
+    record.classList.add('main');
     record.disabled = true;
     try {
-      await startRecording(check);
+      await startRecording(recorded);
       if (!isOpen()) { stopRecording(); return; }
       record.dataset.on = 'yes';
       record.textContent = t('stopRecording');
     } catch { withoutCheck('noMicrophone'); }
     record.disabled = false;
   });
-  tools.append(note, record, example, byEar);
+  tools.append(note, review, record, example, byEar);
   if (inLesson) tools.append(button(t('skipSpeaking'), 'plain', skipSpeaking));
   if (canRecord()) warmUpCheck(); else withoutCheck('noMicrophone');
   $('choices').replaceChildren(tools);
@@ -491,55 +507,60 @@ function answer(isRight, picked) {
   $('check').hidden = true;
   $('checked').hidden = false;
   $('checked').className = isRight ? 'good' : 'bad';
-  $('outcome').textContent = t(isRight ? 'right' : comesBack(exercise) ? 'comesBack' : 'wrong');
+  $('outcome').textContent = t(isRight ? 'right' : comesBack() ? 'comesBack' : 'wrong');
   const text = el('div');
   text.append(...card(exercise.letter));
   $('solution').replaceChildren(text, listenButton(exercise.letter));
-  $('recordAgain').hidden = isRight || exercise.type !== 'speak';
+  $('recordAgain').hidden = isRight || exercise.type !== 'speak' || lesson.index !== undefined; // in a lesson, that was possible before confirming
   $('continue').textContent = t('continue');
   $('continue').focus({ preventScroll: true });
   $('checked').scrollIntoView({ block: 'nearest' });
 }
 
 // What went wrong comes back at the end of the lesson, until it's right. The assessment and the exams ask everything once.
-// In a lesson, speaking comes back only once, so that nobody is held up when the check doesn't understand them.
-const comesBack = exercise => !lesson.once && !(exercise.type === 'speak' && exercise.again && lesson.index !== undefined);
+const comesBack = () => !lesson.once;
 
-// For someone who can't talk where they are, or has no microphone. What is skipped doesn't count.
+// For someone who can't talk where they are. The lesson isn't finished until these are done too.
 function skipSpeaking() {
   stopRecording();
-  const isSpeaking = ({ type }) => type === 'speak';
-  lesson.asked -= lesson.left.filter(one => isSpeaking(one) && !one.again).length;
-  lesson.total -= lesson.left.filter(isSpeaking).length;
-  lesson.left = lesson.left.filter(one => !isSpeaking(one));
+  lesson.skipped = lesson.left.filter(({ type }) => type === 'speak');
+  lesson.left = lesson.left.filter(({ type }) => type !== 'speak');
+  drawExercise();
+}
+
+function askSkipped() {
+  lesson.left = lesson.skipped;
+  lesson.skipped = undefined;
+  $('lessonEnd').hidden = true;
+  $('exercise').hidden = false;
   drawExercise();
 }
 
 function goOn() {
   const exercise = lesson.left.shift();
-  if (exercise.failed && comesBack(exercise)) lesson.left.push({ ...exercise, failed: false, again: true });
+  if (exercise.failed && comesBack()) lesson.left.push({ ...exercise, failed: false, again: true });
   else lesson.done++;
   drawExercise();
 }
 
 function finishLesson() {
   stopSound();
-  const { index, isTest, practice, exam, once, asked, wrong } = lesson;
+  const { index, isTest, practice, exam, once, asked, wrong, skipped } = lesson;
   const right = asked - wrong;
-  const xp = isTest ? saveTest(right, asked) : exam ? saveExam(`${topic}-${exam}`, right, asked) : practice ? savePractice(right) : saveLesson(lessonKey(index), right, asked);
+  const xp = isTest ? saveTest(right, asked) : exam ? saveExam(`${topic}-${exam}`, right, asked) : practice ? savePractice(right) : skipped ? 0 : saveLesson(lessonKey(index), right, asked);
   const missed = once ? [...new Set(lesson.missed)] : [];
   const isPassed = Math.round(100 * right / asked) >= PASS;
   $('exercise').hidden = true;
   $('lessonEnd').hidden = false;
-  $('endTitle').textContent = isTest ? t('assessmentDone') : exam ? t(isPassed ? 'examDone' : 'examNotYet', t(`exam-${exam}`)) : practice ? t('practiceDone') : t('lessonFinished', index + 1);
-  $('endRemark').textContent = t(once ? 'correctOf' : 'firstTry', right, asked) + (wrong ? '' : t('perfect')) + (exam && !isPassed ? ` ${t('examNeeds', PASS)}` : '');
+  $('endTitle').textContent = isTest ? t('assessmentDone') : exam ? t(isPassed ? 'examDone' : 'examNotYet', t(`exam-${exam}`)) : practice ? t('practiceDone') : t(skipped ? 'lessonUnfinished' : 'lessonFinished', index + 1);
+  $('endRemark').textContent = skipped ? t('speakingLeft', skipped.length) : t(once ? 'correctOf' : 'firstTry', right, asked) + (wrong ? '' : t('perfect')) + (exam && !isPassed ? ` ${t('examNeeds', PASS)}` : '');
   $('endXp').hidden = !xp;
   $('endXp').textContent = t('earned', xp);
   $('endMissed').hidden = !missed.length;
   $('endMissed').replaceChildren(...missed.map(letter => wordRow(letter, 'li')));
-  $('practiceAgain').hidden = !practice && !exam;
-  $('practiceAgain').textContent = t(exam ? 'examAgain' : 'practiceAgain');
-  $('nextLesson').hidden = once || practice || index + 1 >= lessonsIn(letters).length;
+  $('practiceAgain').hidden = !practice && !exam && !skipped;
+  $('practiceAgain').textContent = t(skipped ? 'doSpeaking' : exam ? 'examAgain' : 'practiceAgain');
+  $('nextLesson').hidden = once || practice || skipped || index + 1 >= lessonsIn(letters).length;
   $('endBack').textContent = t(isTest ? 'seeProgress' : 'toTopic');
   $('endTitle').focus({ preventScroll: true });
 }
@@ -575,7 +596,7 @@ export function setUpLearning(quizData, { onBack, onQuiz }) {
   on('continue', 'click', goOn);
   on('recordAgain', 'click', () => { lesson.left[0].again = true; drawExercise(); });
   for (const start of document.querySelectorAll('[data-practice]')) start.addEventListener('click', () => startPractice(start.dataset.practice));
-  on('practiceAgain', 'click', () => (lesson.exam ? startExam(lesson.exam) : startPractice(lesson.practice)));
+  on('practiceAgain', 'click', () => (lesson.skipped ? askSkipped() : lesson.exam ? startExam(lesson.exam) : startPractice(lesson.practice)));
   on('nextLesson', 'click', () => startLesson(lesson.index + 1));
   addEventListener('keydown', onKey);
 }

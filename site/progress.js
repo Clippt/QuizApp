@@ -164,7 +164,7 @@ export function rightAnswers(data, progress, topics = allSets(data).map(({ id })
     lessonsIn(lettersIn(data, id)).forEach((letters, i) => {
       const score = progress.lessons[`${id}-${i}`];
       if (score === undefined) return;
-      const asked = letters.length * 2; // exercisesFor asks each of them twice
+      const asked = letters.length * 3; // exercisesFor asks each of them three times
       sum.asked += asked;
       sum.right += Math.round(score * asked / 100);
     });
