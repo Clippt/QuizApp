@@ -56,7 +56,7 @@ export function openTopic(id) {
 
 function drawView() {
   stopSound();
-  const views = { cards: 'cards', list: 'list', lessons: 'lessons', practice: 'practiceKinds', exam: 'exams' };
+  const views = { cards: 'cards', lessons: 'lessons', practice: 'practiceKinds', exam: 'exams' };
   for (const [view, id] of Object.entries(views)) $(id).hidden = view !== chosen('view');
 }
 
@@ -109,16 +109,16 @@ function drawExams() {
   }));
 }
 
-function drawCard(hidden = $('hideAnswer').checked) {
+function drawCard() {
   stopSound();
   const letter = letters[at];
   store.set(`card-${topic}`, at);
   $('cardCount').textContent = t('cardOf', at + 1, letters.length);
   $('card').classList.toggle('phrase', letter.length > 2);
-  const [written, ...answer] = card(letter);
-  $('card').replaceChildren(written, ...(hidden ? [button(t('reveal'), '', () => drawCard(false))] : [...answer, listenButton(letter)]));
+  $('card').replaceChildren(...card(letter), listenButton(letter));
   $('previous').disabled = at === 0;
   $('following').disabled = at === letters.length - 1;
+  markCurrent();
 }
 
 function turnCard(step) {
@@ -127,19 +127,33 @@ function turnCard(step) {
   drawCard();
 }
 
-// The word list, with everything that has the searched text in it, in any of its forms.
+// Which one in the list is on the card.
+function markCurrent() {
+  for (const pick of $('words').querySelectorAll('.pick')) pick.ariaCurrent = String(pick.dataset.kana === letters[at][0]);
+}
+
+function openCard(letter) {
+  at = letters.indexOf(letter);
+  drawCard();
+  $('cardCount').scrollIntoView({ block: 'start' });
+}
+
+// The list under the card, with everything that has the searched text in it, in any of its forms.
 function drawList() {
   const search = $('search').value.trim().toLowerCase();
   const tight = search.replaceAll(' ', '');
   const found = letters.filter(letter => letter.some((text, i) =>
     (i < 2 ? text.replaceAll(' ', '').includes(tight) : text.toLowerCase().includes(search))));
   $('found').textContent = found.length ? t('found', found.length) : t('nothingFound');
-  $('words').replaceChildren(...found.map(letter => wordRow(letter, 'li')));
+  $('words').replaceChildren(...found.map(letter => wordRow(letter, 'li', () => openCard(letter))));
+  markCurrent();
 }
 
-function wordRow(letter, tag) {
+// onPick: what happens when someone presses the row itself.
+function wordRow(letter, tag, onPick) {
   const row = el(tag);
-  const text = el('div');
+  const text = onPick ? button(undefined, 'pick', onPick) : el('div');
+  text.dataset.kana = letter[0];
   text.append(...card(letter));
   row.append(text, listenButton(letter, true));
   return row;
@@ -576,14 +590,13 @@ function onKey(event) {
 export function setUpLearning(quizData, { onBack, onQuiz }) {
   data = quizData;
   importOldLessons(data);
-  $('views').append(...choices('view', ['cards', 'list', 'lessons', 'practice', 'exam'].map(id => ({ id, name: t(`view-${id}`) })), 'cards'));
+  $('views').append(...choices('view', ['cards', 'lessons', 'practice', 'exam'].map(id => ({ id, name: t(`view-${id}`) })), 'cards'));
   drawView();
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('views', 'change', drawView);
   on('topicBack', 'click', onBack);
   on('previous', 'click', () => turnCard(-1));
   on('following', 'click', () => turnCard(1));
-  on('hideAnswer', 'change', () => drawCard());
   on('search', 'input', drawList);
   on('quizThis', 'click', () => onQuiz(topic));
   const leaveLesson = () => (lesson.isTest ? openProgress() : openTopic(topic));

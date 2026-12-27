@@ -130,8 +130,6 @@ const texts = {
   // Learning
   back: ['Kembali', 'Back'],
   cardOf: ['{0} dari {1}', '{0} of {1}'],
-  hideAnswer: ['Sembunyikan bacaan dan arti, untuk menguji diri', 'Hide the reading and meaning, to test yourself'],
-  reveal: ['Lihat Jawabannya', 'Show the Answer'],
   previous: ['Sebelumnya', 'Previous'],
   next: ['Berikutnya', 'Next'],
   quizThis: ['Main Kuis Topik Ini', 'Play a Quiz on This Topic'],
@@ -193,8 +191,7 @@ const texts = {
   totalRight: ['Total Jawaban Benar', 'Total Right Answers'],
   totalExams: ['Ujian Lulus', 'Exams Passed'],
   totalTopics: ['Topik Selesai', 'Topics Finished'],
-  'view-cards': ['Kartu', 'Cards'],
-  'view-list': ['Kosakata', 'Words'],
+  'view-cards': ['Kartu dan Kata', 'Cards and Words'],
   lesson: ['Pelajaran {0}', 'Lesson {0}'],
   lessonsDone: ['{0} dari {1} Pelajaran Selesai', '{0} of {1} Lessons Done'],
   lessonScore: ['{0}% Benar', '{0}% Right'],
