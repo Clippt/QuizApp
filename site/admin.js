@@ -7,6 +7,7 @@ import { keep, watchKept } from './net.js';
 import { $, el, store, show } from './page.js';
 import { load, useAccount, onProgress, takeIn, merge, sameProgress, afterReset, streakOf, xpToday, xpInAll, learned, dayOf } from './progress.js';
 import { openProgress, drawArrived } from './learn.js';
+import { keyOf } from './pinyin.js';
 import { t, language } from './text.js';
 
 const SEND_AFTER = 300; // waits for more changes before progress is sent
@@ -323,7 +324,7 @@ function drawAccounts() {
   $('accountRows').replaceChildren(...accounts.map(account => {
     const progress = progressOf(account);
     const known = new Set(learned(data, progress).map(item => item.letter[0]));
-    const done = data.sets.flatMap(set => lessonsIn(lettersIn(data, set.id))).filter(letters => letters.every(([kana]) => known.has(kana))).length;
+    const done = data.sets.flatMap(set => lessonsIn(lettersIn(data, set.id))).filter(letters => letters.every(letter => known.has(keyOf(letter)))).length;
     const test = progress.days[dayOf(new Date())]?.test;
     const row = el('tr');
     const name = el('th');

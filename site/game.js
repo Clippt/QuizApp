@@ -2,6 +2,8 @@
 // or the network: it is told what players do, and sends out messages through send(playerId, message)
 // and broadcast(message).
 
+import { scriptOf } from './kana.js';
+
 const MAX_PLAYERS = 12;
 const POINTS = 100; // for a correct answer
 const SPEED_BONUS = 50; // extra for an instant answer, shrinking to 0 as the clock runs out
@@ -79,8 +81,8 @@ export class Game {
     this.broadcast = broadcast;
     this.players = [];
     this.phase = 'lobby'; // lobby, question, reveal, done
-    this.sets = [data.trivia[0].id]; // the chosen topics, of general knowledge and Japanese
-    this.direction = 'read'; // for Japanese: read (Japanese to romaji), write (romaji to Japanese) or both
+    this.sets = [data.trivia[0].id]; // the chosen topics, of general knowledge and languages
+    this.direction = 'read'; // for languages: read (characters to romaji or pinyin), write (the other way) or both
     this.count = data.questionsPerRound;
     this.seconds = data.secondsPerQuestion; // 0 is no timer
     this.pause = data.secondsBetweenQuestions; // 0 is until the host goes on
@@ -159,7 +161,7 @@ export class Game {
     this.askedAt = Date.now();
     const { letter, topic, prompt, toRomaji, options } = this.questions[this.index];
     const { seconds } = this;
-    this.broadcast({ type: 'question', index: this.index, total: this.questions.length, topic, prompt, toRomaji, phrase: letter?.length > 2, options, seconds, players: this.standings() });
+    this.broadcast({ type: 'question', index: this.index, total: this.questions.length, topic, prompt, toRomaji, phrase: letter?.length > 2, script: letter && scriptOf(letter), options, seconds, players: this.standings() });
     if (seconds) this.timer = setTimeout(() => this.reveal(), seconds * 1000 + TIMER_GRACE);
   }
 

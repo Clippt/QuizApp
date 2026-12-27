@@ -1,6 +1,7 @@
 // What the screens share: finding and making elements, storage, topics, and the cards with their sound.
 import { lettersIn } from './game.js';
 import { scripts } from './kana.js';
+import { isChinese } from './pinyin.js';
 import { t, language } from './text.js';
 
 export const $ = id => document.getElementById(id);
@@ -20,7 +21,7 @@ export const store = {
 export const chosen = name => document.querySelector(`[name=${name}]:checked`).value;
 export const nameOf = (list, id) => list.find(item => item.id === id)?.name;
 
-// The Japanese topics, in the order to learn them.
+// The topics of the languages, in the order to learn them.
 const groups = {
   letters: { script: 'hiragana', title: 'letterSets', all: 'allLetters', amount: 'amountLetters' },
   words: { script: 'hiragana', title: 'wordSets', all: 'allWords', amount: 'amountWords' },
@@ -28,6 +29,7 @@ const groups = {
   katakana: { script: 'katakana', title: 'letterSets', all: 'allLetters', amount: 'amountLetters' },
   loanwords: { script: 'katakana', title: 'wordSets', all: 'allWords', amount: 'amountWords' },
   kanji: { script: 'kanji', title: 'kanji', all: 'allKanji', amount: 'amountKanji' },
+  chinese: { script: 'chinese', title: 'wordSets', all: 'allWords', amount: 'amountWords' },
 };
 export const groupsOf = script => Object.entries(groups).filter(([, group]) => group.script === script).map(([id, { title }]) => ({ id, title: t(title) }));
 export const scriptOfSet = set => groups[set.group].script;
@@ -69,10 +71,13 @@ export function choices(group, list, checked) {
 
 // What to remember about a letter or phrase: how it's written, how it's read, and what it means.
 // The meaning in the player's language comes first.
-export function card([kana, romaji, indonesian, english, reading]) {
+export const langOf = letter => (isChinese(letter) ? 'zh-Hans' : 'ja');
+
+export function card(letter) {
+  const [kana, romaji, indonesian, english, reading] = letter;
   const written = el('b', kana, reading && 'kanji');
-  written.lang = 'ja';
-  const parts = [written, el('span', reading ? `${reading} (${romaji})` : romaji)]; // a kanji's reading is in hiragana too
+  written.lang = langOf(letter);
+  const parts = [written, el('span', reading && !isChinese(letter) ? `${reading} (${romaji})` : romaji)]; // a kanji's reading is in hiragana too
   if (indonesian) {
     const meanings = [['id', indonesian], ['en', english]].sort(([a]) => (a === language ? -1 : 1));
     parts.push(...meanings.map(([lang, text], i) => {
@@ -119,8 +124,8 @@ function applyVolume(audio) {
 let sound; // the answer being read aloud
 export const stopSound = () => sound?.pause();
 
-// The same rule as file_name in scripts/make-audio.py.
-const soundOf = romaji => `audio/${romaji.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3${new URL(import.meta.url).search}`; // with the version, so a changed sound isn't taken from the browser's cache
+// The same rules as file_name in scripts/make-audio.py and scripts/chinese-audio.py.
+const soundOf = letter => `audio/${isChinese(letter) ? `zh/${letter[4].replaceAll(' ', '-')}` : letter[1].toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3${new URL(import.meta.url).search}`; // with the version, so a changed sound isn't taken from the browser's cache
 
 // A button that reads the right answer aloud, as often as the player likes.
 // A small one shows only the icon, for long lists, and loads its sound once it's on the screen, so that it's ready when pressed.
@@ -132,10 +137,10 @@ const onScreen = new IntersectionObserver(entries => {
   }
 }, { rootMargin: '300px' });
 
-export function listenButton([, romaji], small) {
+export function listenButton(letter, small) {
   const mine = new Audio();
   mine.preload = small ? 'none' : 'auto';
-  mine.src = soundOf(romaji);
+  mine.src = soundOf(letter);
   if (!small) sound = mine;
   const button = el('button', undefined, 'listen');
   if (small) {

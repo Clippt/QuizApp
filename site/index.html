@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Quiz Time</title>
-<meta name="claude:search" content="A multiplayer quiz game for the browser, with general knowledge (geography, history, cars, sports and more) and Japanese, and a part for learning hiragana, katakana and kanji. Put your name on a podium, press the big red buzzer to create a room, and play with everyone who enters the same room code. Bright yellow game-show look.">
-<meta name="description" content="General knowledge and Japanese quizzes to play together, and lessons for hiragana, katakana and kanji. Create a room and share the code.">
+<meta name="claude:search" content="A multiplayer quiz game for the browser, with general knowledge (geography, history, cars, sports and more), Japanese and Chinese, and a part for learning hiragana, katakana, kanji and Mandarin Chinese. Put your name on a podium, press the big red buzzer to create a room, and play with everyone who enters the same room code. Bright yellow game-show look.">
+<meta name="description" content="General knowledge and language quizzes to play together, and lessons for Japanese and Chinese. Create a room and share the code.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231f1235'/%3E%3Ccircle cx='16' cy='15' r='10' fill='%23e3262e'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -61,7 +61,10 @@
         </div>
       </div>
     </div>
-    <fieldset id="scripts"><legend data-text="script"></legend></fieldset>
+    <div id="pickScript">
+      <fieldset id="learnLanguages"><legend data-text="learnLanguage"></legend></fieldset>
+      <fieldset id="scripts"></fieldset>
+    </div>
     <div id="topics"></div>
     <button id="buzzer">
       <svg viewBox="0 0 400 340" aria-hidden="true">
@@ -164,7 +167,7 @@
     <div id="practiceKinds">
       <p data-text="practiceLead"></p>
       <ul class="kinds">
-        <li><button type="button" data-practice="romaji"><span><strong data-text="practiceRomaji"></strong><small data-text="practiceRomajiNote"></small></span></button></li>
+        <li><button type="button" data-practice="romaji"><span><strong id="readingTitle"></strong><small data-text="practiceRomajiNote"></small></span></button></li>
         <li><button type="button" data-practice="kana"><span><strong id="kanaTitle"></strong><small id="kanaNote"></small></span></button></li>
         <li><button type="button" data-practice="speak"><span><strong data-text="practiceSpeak"></strong><small data-text="practiceSpeakNote"></small></span></button></li>
       </ul>
@@ -188,6 +191,7 @@
     </div>
     <button id="quizThis" type="button" data-text="quizThis"></button>
     <p id="voice"><span data-text="voice"></span> <a href="https://kanjialive.com" target="_blank" rel="noopener">Kanji alive</a> <span data-text="voiceRest"></span></p>
+    <p id="voiceChinese"><span data-text="voiceChinese"></span> <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">Audio-CMN</a> <span data-text="voiceChineseRest"></span></p>
   </section>
 
   <section id="myProgress" hidden>

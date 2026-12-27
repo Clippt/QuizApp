@@ -1,13 +1,17 @@
 // Romaji and kana for the typing exercises: turns typed romaji into hiragana or katakana, and compares what was typed with the answer.
 
+import { isChinese, isPinyinRight } from './pinyin.js';
+
 const KATAKANA = 0x60; // how far each katakana comes after its hiragana
 const moved = (text, from, step) => text.replace(from, kana => String.fromCharCode(kana.charCodeAt(0) + step));
 export const toKatakana = hiragana => moved(hiragana, /[ぁ-ゖ]/g, KATAKANA).replace(/-/g, 'ー');
 const toHiragana = text => moved(text, /[ァ-ヶ]/g, -KATAKANA);
 
-// Which script a Japanese text is in. One kanji makes it kanji, as in 食べる.
-export const scriptOf = text => (/[一-鿿]/.test(text) ? 'kanji' : /[ァ-ヶ]/.test(text) ? 'katakana' : 'hiragana');
-export const scripts = ['hiragana', 'katakana', 'kanji']; // in the order to learn them
+// Which script a letter or word is in. One kanji makes it kanji, as in 食べる.
+export const scriptOf = letter => (isChinese(letter) ? 'chinese' : /[一-鿿]/.test(letter[0]) ? 'kanji' : /[ァ-ヶ]/.test(letter[0]) ? 'katakana' : 'hiragana');
+export const isCharacters = letter => ['kanji', 'chinese'].includes(scriptOf(letter)); // rather than letters for sounds
+export const languagesToLearn = { japanese: ['hiragana', 'katakana', 'kanji'], chinese: ['chinese'] }; // their scripts, in the order to learn them
+export const scripts = Object.values(languagesToLearn).flat();
 
 const rows = {
   '': 'あいうえお', k: 'かきくけこ', s: 'さしすせそ', t: 'たちつてと', n: 'なにぬねの', h: 'はひふへほ', m: 'まみむめも', r: 'らりるれろ',
@@ -94,8 +98,10 @@ const loose = romaji => plain(romaji).replace(/ha/g, 'wa').replace(/he/g, 'e');
 const long = romaji => plain(romaji.toLowerCase().replace(/([aiueo])-/g, '$1$1')).replace(/ou/g, 'oo').replace(/ei/g, 'ee');
 
 // Is the typed romaji, or kana, right for this letter, word or phrase?
-export function isRight(typed, [kana, romaji]) {
-  const script = scriptOf(kana);
+export function isRight(typed, letter) {
+  if (isChinese(letter)) return isPinyinRight(typed, letter);
+  const [kana, romaji] = letter;
+  const script = scriptOf(letter);
   const isKana = /[ぁ-ゖァ-ヶ]/.test(typed);
   const text = isKana ? toRomaji(toKana(typed, true)) : typed;
   if (!plain(text)) return false;

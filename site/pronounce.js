@@ -1,5 +1,9 @@
 // Checks what someone said, on their own device: a small neural network (sounds.bin, made by scripts/train-sounds.py) hears
 // which Japanese sounds are in a recording, and those are compared with the letter or word that was asked. Nothing is sent anywhere.
+// For Chinese, mandarin.js does that.
+
+import { isChinese } from './pinyin.js';
+import { openEar, judge as judgeMandarin } from './mandarin.js';
 
 const RATE = 16000;
 const SIZE = 512;  // samples per Fourier transform
@@ -22,8 +26,8 @@ const bands = (() => {
   }));
 })();
 
-// The Fourier transform, in place.
-function transform(real, imaginary) {
+// The Fourier transform, in place, of SIZE samples.
+export function transform(real, imaginary) {
   for (let i = 1, j = 0; i < SIZE; i++) {
     let bit = SIZE >> 1;
     for (; j & bit; bit >>= 1) j ^= bit;
@@ -109,7 +113,27 @@ export function readNetwork(buffer) {
   return { net, sounds, dilations };
 }
 
-export const warmUpCheck = () => { network().catch(() => {}); };
+let openingEar;
+
+// ONNX Runtime and the network for Chinese are big, so they are fetched when someone is about to speak Chinese.
+async function mandarinEar() {
+  openingEar ??= (async () => {
+    const folder = new URL('mandarin/', import.meta.url);
+    const ort = await import(new URL('ort.wasm.min.mjs', folder));
+    ort.env.wasm.numThreads = 1;
+    ort.env.wasm.wasmPaths = folder.href;
+    ort.env.logLevel = 'error';
+    return openEar(ort, async name => {
+      const response = await fetch(new URL(name, folder));
+      if (!response.ok) throw new Error(`${name} returned ${response.status}`);
+      return response.arrayBuffer();
+    });
+  })();
+  try { return await openingEar; } catch (error) { openingEar = undefined; throw error; }
+}
+
+const earFor = letter => (isChinese(letter) ? mandarinEar() : network());
+export const warmUpCheck = letter => { earFor(letter).catch(() => {}); };
 
 function normalize(values, width) {
   for (let start = 0; start < values.length; start += width) {
@@ -250,11 +274,11 @@ export function judge(ear, sound, letter, others) {
 
 // The same for a recording from the microphone.
 export async function checkRecording(blob, letter, others) {
-  const [ear, bytes] = await Promise.all([network(), blob.arrayBuffer()]);
+  const [ear, bytes] = await Promise.all([earFor(letter), blob.arrayBuffer()]);
   const decoded = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
   const sound = new Float32Array(decoded.length);
   for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
     decoded.getChannelData(channel).forEach((value, i) => { sound[i] += value / decoded.numberOfChannels; });
   }
-  return judge(ear, sound, letter, others);
+  return isChinese(letter) ? judgeMandarin(ear, sound, letter, others, transform) : judge(ear, sound, letter, others);
 }

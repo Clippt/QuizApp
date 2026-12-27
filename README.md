@@ -1,6 +1,6 @@
 # Quiz Time
 
-A multiplayer browser quiz about general knowledge and Japanese, with lessons for hiragana, katakana and kanji. Put your name on a podium, and hit the buzzer to create a room
+A multiplayer browser quiz about general knowledge, Japanese and Chinese, with lessons for hiragana, katakana, kanji and Mandarin. Put your name on a podium, and hit the buzzer to create a room
 with a five-character code. Friends enter that code on the front page to join. Everyone gets the same 15, 20, 50 or 100 questions.
 A correct answer is worth 100 points, plus up to 50 for speed when the timer is on.
 You can also play alone. An account is optional.
@@ -22,17 +22,25 @@ The host has to keep the page open during the game.
 - `site/learn.js` and `site/lessons.js`: learning alone, with short lessons, cards and a word list
 - `site/progress.js`: XP, day streak, finished lessons and how well each item is known, kept in the browser
 - `site/accounts.js`, `site/directory.js` and `site/admin.js`: accounts, where they are kept, and signing in and the admin's page
+- `site/pinyin.js`: the same for Chinese: pinyin, its tones, and the sounds in it
 - `site/kana.js`: turns typed romaji into hiragana or katakana, and checks typed answers
 - `site/record.js`: records a voice to play it back. Nothing is sent anywhere
 - `site/pronounce.js` and `site/sounds.bin`: check on the device what someone said, with a small neural network
   that learned from VOICEVOX Nemo, eSpeak NG, SVOX Pico, Festival and MBROLA voices. The MBROLA voices may only be used in
   things that aren't sold, so train it again without them before selling the app
+- `site/mandarin.js` and the folder `site/mandarin`: the same for Chinese, tones included, also on the device. The network is
+  [sherpa-onnx-kws-zipformer-wenetspeech-3.3M](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models) (Apache 2.0), which learned from
+  10,000 hours of Mandarin (WenetSpeech), and [ONNX Runtime Web](https://onnxruntime.ai) (MIT) runs it. They are about 9 MB to download, once
 - `site/settings.js`: choosing the daily goal, and the settings page
 - `site/page.js`: what the screens share
 - `site/text.js`: every text on the page, in Indonesian and English
 - `site/audio`: the right answers read aloud. 73 of the vocabulary words are recordings of native Japanese speakers from
   [Kanji alive](https://kanjialive.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), trimmed and with their loudness
   evened out by `scripts/recordings.py`. The others are made with [VOICEVOX Nemo](https://voicevox.hiroshiba.jp/nemo/) (credit: VOICEVOX Nemo)
+- `site/audio/zh`: the Chinese words. 162 are recordings of the native speakers Yue Tan and Chen Wang from
+  [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez,
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), slowed down a little, trimmed and evened out by `scripts/chinese-audio.py`.
+  These changed recordings have the same licence. The others are made with Kokoro 82M v1.1-zh (Apache 2.0)
 
 ## Accounts
 
@@ -59,7 +67,9 @@ The settings and the Japanese are in [`site/japanese.json`](site/japanese.json):
 the phrases with their meanings, the letter sets, and which letters look alike. Look-alike letters are used as wrong options.
 After adding letters or phrases, add the spelling with kanji to
 `scripts/spoken.txt` and make their sounds with `scripts/make-audio.py`, which explains what it needs.
-Check the file with `node scripts/check-letters.mjs`. A mistake there stops the site from being updated.
+The Chinese words are in [`site/chinese.json`](site/chinese.json): characters, pinyin, the meanings, and the pinyin with numbers for the tones (5 is none, `v` is ü).
+Their sounds come from `scripts/chinese-audio.py`.
+Check the files with `node scripts/check-letters.mjs`. A mistake there stops the site from being updated.
 
 ## Run it on your computer
 
@@ -69,4 +79,4 @@ npx serve site
 
 Every push to `main` publishes the `site` folder to GitHub Pages.
 
-Licences: Archivo font in `site/archivo-LICENSE.txt`, MQTT.js in `site/mqtt-LICENSE.txt`.
+Licences: Archivo font in `site/archivo-LICENSE.txt`, MQTT.js in `site/mqtt-LICENSE.txt`, the Chinese speaking check in `site/mandarin/LICENSE.txt`.

@@ -2,6 +2,7 @@
 // { goal, days: { '2026-12-26': { xp, test: { right, asked } } }, lessons: { 'home-0': 80 }, exams: { 'home-read': 90 }, items: { 'ねこ': [strength, time] },
 //   nickname, nicknameAt, goalAt, at: when the goal and anything at all changed, resetAt: when the admin last cleared it }
 import { lettersIn } from './game.js';
+import { keyOf } from './pinyin.js';
 import { lessonsIn } from './lessons.js';
 import { allSets, store } from './page.js';
 
@@ -127,8 +128,8 @@ export function setNickname(name) { change(progress => { progress.nickname = nam
 
 export function saveAnswer(letter, isRight) {
   change(progress => {
-    const [strength] = progress.items[letter[0]] ?? [0];
-    progress.items[letter[0]] = [isRight ? Math.min(STRONGEST, strength + 1) : 0, Date.now()];
+    const [strength] = progress.items[keyOf(letter)] ?? [0];
+    progress.items[keyOf(letter)] = [isRight ? Math.min(STRONGEST, strength + 1) : 0, Date.now()];
   });
 }
 
@@ -207,8 +208,8 @@ export function learned(data, progress) {
     lessonsIn(lettersIn(data, id)).forEach((letters, i) => {
       if (progress.lessons[`${id}-${i}`] === undefined) return;
       for (const letter of letters) {
-        const [strength, time] = progress.items[letter[0]] ?? [0, 0];
-        found.set(letter[0], { letter, group, strength, time });
+        const [strength, time] = progress.items[keyOf(letter)] ?? [0, 0];
+        found.set(keyOf(letter), { letter, group, strength, time });
       }
     });
   }

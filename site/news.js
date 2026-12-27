@@ -5,6 +5,12 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['7.0.0', '2026-12-27', [
+    ['Belajar Bahasa Mandarin: 180 kata dalam 9 topik, mulai dari nada, salam, dan angka. Pilih bahasanya di halaman Belajar.', 'Learn Chinese (Mandarin): 180 words in 9 topics, starting with tones, greetings and numbers. Choose the language on the Learn page.'],
+    ['Setiap kata punya karakter, pinyin dengan nada, arti, dan suara, juga latihan dan ujian membaca, menulis, dan berbicara.', 'Every word has its characters, pinyin with tones, meaning and sound, with practice and exams for reading, writing and speaking.'],
+    ['Tes bicara Mandarin memeriksa bunyi dan nadanya.', 'The Chinese speaking test checks the sounds and the tones.'],
+    ['Topik Mandarin juga bisa dicentang sebagai kategori kuis.', 'The Chinese topics can be ticked as quiz categories too.'],
+  ]],
   ['6.1.0', '2026-12-27', [
     ['Setelah soal pengetahuan umum dijawab, muncul penjelasan singkat. Soal yang salah dan penjelasannya juga ada di akhir kuis.', 'After each general knowledge question there is a short explanation. The ones you got wrong are listed with it at the end too.'],
   ]],
