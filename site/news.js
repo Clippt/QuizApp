@@ -5,6 +5,9 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['6.0.1', '2026-12-27', [
+    ['Daftar kategori kuis hanya menampilkan nama kategorinya. Jumlah soal diatur di Jumlah Soal, lalu diambil acak dari kategori yang kamu pilih.', 'The quiz categories show only their names. Number of Questions sets how many are asked, picked at random from the categories you choose.'],
+  ]],
   ['6.0.0', '2026-12-27', [
     ['Kuis sekarang tentang pengetahuan umum: geografi, sejarah, negara, sains, hewan, mobil, senjata, olahraga, makanan, dan teknologi, masing-masing 50 soal.', 'The quiz is now about general knowledge: geography, history, nations, science, animals, cars, weapons, sports, food and technology, with 50 questions each.'],
     ['Pilih kategori kuis dengan checklist. Beberapa kategori bisa dicampur, juga dengan bahasa Jepang.', 'Choose the quiz categories from a checklist. You can mix several, with Japanese too.'],

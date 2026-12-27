@@ -273,17 +273,15 @@ function receive(message) {
   })[message.type]?.(message);
 }
 
-// The checklist of topics: which are ticked, and how many questions they have.
+// The checklist of categories.
 function tickTopics(sets) {
   for (const box of topicBoxes()) box.checked = sets.includes(box.value);
 }
 
 function drawChosen({ sets, direction, count }) {
-  const amount = [...data.trivia.map(({ id, questions }) => [id, questions.length]), ...data.sets.map(({ id, letters }) => [id, letters.length])]
-    .reduce((sum, [id, size]) => sum + (sets.includes(id) ? size : 0), 0);
   const best = store.get(bestKey({ sets, direction, count }));
   $('chosen').textContent = !sets.length ? t('pickCategory')
-    : t(sets.length === 1 ? 'chosenOne' : 'chosenMany', sets.length, amount) + (best === null ? '' : t('best', points(Number(best))));
+    : t(sets.length === 1 ? 'chosenOne' : 'chosenMany', sets.length, count) + (best === null ? '' : t('best', points(Number(best))));
   $('chosen').classList.toggle('problem', !sets.length);
   $('directions').hidden = !sets.some(isJapanese);
 }
@@ -536,11 +534,11 @@ async function boot() {
     for (const box of boxes) box.firstElementChild.type = 'checkbox';
     return boxes;
   };
-  $('generalSets').append(...ticks(data.trivia.map(({ id, name, questions }) => ({ id, name: name[language], note: t('amountQuestions', questions.length) }))));
+  $('generalSets').append(...ticks(data.trivia.map(({ id, name }) => ({ id, name: name[language] }))));
   $('languageSets').append(...scripts.map(script => {
     const group = el('fieldset', undefined, 'ticks');
     group.append(el('legend', t('japaneseIn', scriptNames[script])),
-      ...ticks(inLearningOrder(data).filter(set => scriptOfSet(set) === script).map(({ id, name }) => ({ id, name: name[language], note: amountIn(data, id) }))));
+      ...ticks(inLearningOrder(data).filter(set => scriptOfSet(set) === script).map(({ id, name }) => ({ id, name: name[language] }))));
     return group;
   }));
   const general = data.trivia.map(({ id }) => id);
