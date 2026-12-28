@@ -389,7 +389,7 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   #learnStatus,#topics,#buzzer,#joinForm{margin-top:22px}
 }
 /* Words: a card, and a list that scrolls by itself: beside the card and as high, or under it on a phone. */
-#list #words{overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+#list #words{position:relative;overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
 @media(min-width:761px){
   #cards:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
   #card{min-height:480px}
@@ -402,6 +402,25 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   #list{margin-top:18px}
   #list #words{max-height:max(260px,45vh)}
 }
+.part{grid-column:1/-1;margin-top:10px}
+/* Chinese tones */
+.tones{display:inline-flex;gap:3px;margin-left:8px;vertical-align:-.15em}
+.tones svg{width:1.15em;height:1.15em;fill:none;stroke:currentcolor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.tones path{stroke-width:1.5;opacity:.35}
+.tones circle{fill:currentcolor;stroke:none}
+:is(#card,.wordRows,#solution) span small{display:block;font-size:15px;font-weight:450}
+#about:not(:empty){margin-bottom:22px}
+#about>p,#asked.study>p{max-width:44em;margin:0 0 12px;text-wrap:pretty}
+.toneGuide{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.wordRows>.toneGuide{padding:0;background:none}
+.toneGuide li{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;background:var(--ink);color:#fff}
+.toneGuide .tones{margin:0;font-size:38px}
+.toneGuide div{flex:1;display:grid}
+.toneGuide .listen{flex:none;margin:0;padding:10px;border-color:#fff}
+.toneGuide .listen:hover{background:#3b2760}
+#choices>button .tones{margin-left:auto;font-size:26px}
+#choices>button small{display:block;font-size:14px;font-weight:450}
+
 /* The checklist of quiz categories */
 #tickRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 #tickRow h3{flex:1 1 240px;margin:0}

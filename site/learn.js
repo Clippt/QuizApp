@@ -1,10 +1,10 @@
 // Learning alone: a topic with its lessons, cards and word list, and the screen of one lesson.
 import { lettersIn } from './game.js';
 import { lessonsIn, exercisesFor, assessmentFor, practiceFor, examFor } from './lessons.js';
-import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound, scriptNames, scriptOfSet, langOf } from './page.js';
+import { $, el, store, chosen, nameOf, allSets, inLearningOrder, show, choices, card, listenButton, stopSound, scriptNames, scriptOfSet, langOf, toneLines } from './page.js';
 import { load, saveAnswer, saveLesson, savePractice, saveTest, saveExam, examsPassed, examKinds, rightAnswers, PASS, importOldLessons, streakOf, xpToday, xpInAll, learned, dayOf, daysAgo } from './progress.js';
 import { toKana, toKatakana, scriptOf, isCharacters, scripts, isRight as isTypedRight } from './kana.js';
-import { isChinese, keyOf, plainPinyin } from './pinyin.js';
+import { isChinese, keyOf, plainPinyin, tonesOf, withTones } from './pinyin.js';
 import { checkRecording, warmUpCheck } from './pronounce.js';
 import { canRecord, startRecording, stopRecording } from './record.js';
 import { t, language } from './text.js';
@@ -26,6 +26,8 @@ const meaningOf = letter => letter[language === 'id' ? 2 : 3];
 const answerOf = letter => meaningOf(letter) ?? letter[1];
 const written = (tag, letter, text = letter[0]) => { const node = el(tag, text); node.lang = langOf(letter); return node; };
 const nameOfScript = letter => scriptNames[scriptOf(letter)];
+const groupOf = letter => data.sets.find(set => set.letters.includes(letter)).group;
+const examText = (what, kind) => t(`${what}-${kind}${groupOf(letters[0]) === 'tones' && kind !== 'speak' ? '-tones' : ''}`);
 const lessonKey = index => `${topic}-${index}`;
 
 function button(text, className, onClick) {
@@ -50,11 +52,14 @@ export function openTopic(id) {
   $('topicTitle').textContent = nameOf(allSets(data), topic);
   const chinese = isChinese(letters[0]);
   const byPicking = isCharacters(letters[0]);
-  $('readingTitle').textContent = t('practiceReading', t(chinese ? 'pinyin' : 'romaji'));
-  $('kanaTitle').textContent = t(chinese ? 'practiceCharacters' : byPicking ? 'practiceKanji' : 'practiceKana', nameOfScript(letters[0]));
-  $('kanaNote').textContent = t(byPicking ? 'practiceCharactersNote' : 'practiceKanaNote', nameOfScript(letters[0]));
+  const forTones = groupOf(letters[0]) === 'tones';
+  $('readingTitle').textContent = forTones ? t('practiceTone') : t('practiceReading', t(chinese ? 'pinyin' : 'romaji'));
+  $('readingNote').textContent = t(forTones ? 'practiceToneNote' : 'practiceRomajiNote');
+  $('kanaTitle').textContent = t(forTones ? 'practiceDictation' : chinese ? 'practiceCharacters' : byPicking ? 'practiceKanji' : 'practiceKana', nameOfScript(letters[0]));
+  $('kanaNote').textContent = t(forTones ? 'practiceDictationNote' : byPicking ? 'practiceCharactersNote' : 'practiceKanaNote', nameOfScript(letters[0]));
   $('voice').hidden = chinese;
   $('voiceChinese').hidden = !chinese;
+  $('about').replaceChildren(...aboutTopic());
   drawLessons();
   drawExams();
   drawCard();
@@ -62,6 +67,23 @@ export function openTopic(id) {
   show('topic');
   markCurrent(); // the list can only scroll once it's on the page
   $('topicTitle').focus({ preventScroll: true });
+}
+
+// What to know before starting: the four tones, or what the topic is about.
+function aboutTopic() {
+  const { id, note, letters: all } = data.sets.find(set => set.letters.includes(letters[0]));
+  if (topic !== id && !lesson) return [];
+  if (note) return [el('p', note[language])];
+  if (id !== 'zhtones') return [];
+  const guide = el('ol', undefined, 'toneGuide');
+  guide.append(...[1, 2, 3, 4, 5].map((tone, i) => {
+    const item = el('li');
+    const text = el('div');
+    text.append(el('strong', t(`tone-${tone}`)), el('span', t(`toneNote-${tone}`)));
+    item.append(toneLines([tone]), text, listenButton(all[i], true));
+    return item;
+  }));
+  return [el('p', t('toneLead')), guide];
 }
 
 function drawView() {
@@ -112,7 +134,7 @@ function drawExams() {
     const best = progress.exams[`${topic}-${kind}`];
     const start = button(undefined, passed.includes(kind) ? 'done' : '', () => startExam(kind));
     const text = el('span');
-    text.append(el('strong', t(`exam-${kind}`)), el('small', t(`examNote-${kind}`)));
+    text.append(el('strong', examText('exam', kind)), el('small', examText('examNote', kind)));
     start.append(text, el('em', best === undefined ? t('examNew') : t(passed.includes(kind) ? 'examPassed' : 'examFailed', best)));
     const item = el('li');
     item.append(start);
@@ -292,22 +314,22 @@ function startAssessment() {
 
 // With what was learned in this topic, or its first items when nothing was yet.
 function startPractice(kind) {
-  const inTopic = new Set(letters.map(keyOf));
-  const known = learned(data, load()).filter(({ letter }) => inTopic.has(keyOf(letter)));
-  const group = data.sets.find(set => set.letters.includes(letters[0])).group;
+  const group = groupOf(letters[0]);
+  const all = new Map(learned(data, load()).map(item => [keyOf(item.letter), item]));
+  const known = letters.filter(letter => all.has(keyOf(letter))).map(letter => ({ ...all.get(keyOf(letter)), letter, group })); // a word may be in two groups
   const items = known.length ? known : letters.slice(0, PRACTICE).map(letter => ({ letter, group, strength: 0, time: 0 }));
   begin({ practice: kind, left: practiceFor(kind, items, PRACTICE, lettersIn(data, `all-${group}`)) });
 }
 
 function startExam(kind) {
-  const { group } = data.sets.find(set => set.letters.includes(letters[0]));
+  const group = groupOf(letters[0]);
   begin({ exam: kind, once: true, left: examFor(kind, letters, group, EXAM, lettersIn(data, `all-${group}`)), missed: [] });
 }
 
 /* A lesson, practice, an exam, or the daily assessment */
 
 function startLesson(index) {
-  begin({ index, left: exercisesFor(lessonsIn(letters)[index], letters) });
+  begin({ index, left: exercisesFor(lessonsIn(letters)[index], letters, groupOf(letters[0])) });
 }
 
 function begin(started) {
@@ -339,13 +361,15 @@ function drawExercise() {
     typeRomaji: 'taskTypeRomaji',
     typeKana: 'taskTypeKana',
     speak: 'taskSpeak',
+    tone: type === 'tone' && tonesOf(letter).length > 1 ? 'taskTones' : 'taskTone',
+    dictation: 'taskDictation',
   }[type], scriptName);
   $('exercise').classList.toggle('phrase', isPhrase);
   $('exercise').classList.toggle('kanji', isPhrase && isCharacters(letter));
   $('checked').hidden = true;
   $('check').hidden = true;
   $('choices').replaceChildren();
-  ({ study: drawStudy, build: drawBuild, spell: drawBuild, typeRomaji: drawTyping, typeKana: drawTyping, speak: drawSpeaking }[type] ?? drawPick)();
+  ({ study: drawStudy, build: drawBuild, spell: drawBuild, typeRomaji: drawTyping, typeKana: drawTyping, dictation: drawTyping, speak: drawSpeaking }[type] ?? drawPick)();
   $('task').focus({ preventScroll: true });
   scrollTo(0, 0);
 }
@@ -356,7 +380,7 @@ function drawStudy() {
   $('recordAgain').hidden = true;
   const studied = lesson.left[0].letters;
   $('asked').className = `study ${studied[0].length > 2 ? 'wordRows' : 'letterCards'}`;
-  setPrompt(...studied.map(letter => wordRow(letter, 'div')));
+  setPrompt(...(groupOf(studied[0]) === 'tones' ? aboutTopic() : []), ...studied.map(letter => wordRow(letter, 'div')));
   $('checked').hidden = false;
   $('checked').className = '';
   $('outcome').textContent = '';
@@ -364,20 +388,29 @@ function drawStudy() {
   $('continue').textContent = t('startQuiz');
 }
 
+// Plays right away; the button plays it again.
+function askSound(letter) {
+  const listen = listenButton(letter);
+  setPrompt(listen);
+  listen.click();
+}
+
 function drawPick() {
   const { type, letter, options } = lesson.left[0];
   $('asked').className = '';
-  if (type === 'listen') {
-    const listen = listenButton(letter);
-    setPrompt(listen);
-    listen.click(); // plays right away; the button plays it again
-  } else {
+  if (['listen', 'tone'].includes(type)) askSound(letter);
+  else {
     setPrompt(type === 'read' ? written('b', letter) : el('strong', answerOf(letter)));
   }
   $('choices').replaceChildren(...options.map((option, i) => {
-    const pick = button(undefined, '', () => answer(option === letter, pick));
-    pick.dataset.right = option === letter;
-    pick.append(el('b', i + 1), type === 'read' ? el('span', answerOf(option)) : written('span', option));
+    const isRight = type === 'tone' ? option.join() === tonesOf(letter).join() : option === letter;
+    const pick = button(undefined, '', () => answer(isRight, pick));
+    pick.dataset.right = isRight;
+    if (type === 'tone') {
+      const text = el('span', withTones(letter, option));
+      if (option.length === 1) text.append(el('small', t(`tone-${option[0]}`)));
+      pick.append(el('b', i + 1), text, toneLines(option));
+    } else pick.append(el('b', i + 1), type === 'read' ? el('span', answerOf(option)) : written('span', option));
     return pick;
   }));
 }
@@ -415,15 +448,17 @@ function drawBuild() {
 function drawTyping() {
   const { type, letter } = lesson.left[0];
   const inKana = type === 'typeKana';
+  const isDictation = type === 'dictation';
   const isKatakana = scriptOf(letter) === 'katakana';
   const kanaFrom = (text, isFinished) => (isKatakana ? toKatakana(toKana(text, isFinished)) : toKana(text, isFinished));
   $('asked').className = '';
-  setPrompt(inKana ? el('strong', answerOf(letter)) : written('b', letter));
+  if (isDictation) askSound(letter);
+  else setPrompt(inKana ? el('strong', answerOf(letter)) : written('b', letter));
   const field = el('input');
   Object.assign(field, { type: 'text', id: 'typed', autocomplete: 'off', spellcheck: false, autocapitalize: 'none', enterKeyHint: 'done', ariaLabel: t('yourAnswer') });
   field.setAttribute('autocorrect', 'off');
   if (inKana) field.lang = 'ja';
-  const help = el('p', t(isChinese(letter) ? 'typePinyinHelp' : !inKana ? 'typeRomajiHelp' : isKatakana ? 'typeKatakanaHelp' : 'typeKanaHelp'));
+  const help = el('p', t(isDictation ? 'dictationHelp' : isChinese(letter) ? 'typePinyinHelp' : !inKana ? 'typeRomajiHelp' : isKatakana ? 'typeKatakanaHelp' : 'typeKanaHelp'));
   $('choices').replaceChildren(field, help);
   $('check').hidden = false;
   $('check').disabled = true;
@@ -434,7 +469,7 @@ function drawTyping() {
   const check = () => {
     if (!field.value.trim() || field.disabled) return;
     if (inKana) field.value = kanaFrom(field.value, true);
-    const isRight = isTypedRight(field.value, letter);
+    const isRight = isTypedRight(field.value, letter, isDictation);
     field.disabled = true;
     field.classList.add(isRight ? 'right' : 'wrong');
     answer(isRight);
@@ -455,7 +490,7 @@ function drawSpeaking() {
   const isExam = Boolean(lesson.exam);
   const inLesson = lesson.index !== undefined;
   const isTest = isExam || (inLesson && !lesson.left[0].again); // the reading and the example would give it away
-  const { group } = data.sets.find(set => set.letters.includes(letter));
+  const group = groupOf(letter);
   $('asked').className = '';
   setPrompt(written('b', letter), ...(isTest ? [] : [el('strong', letter[1])]));
   const tools = el('div', undefined, 'speaking');
@@ -593,7 +628,7 @@ function finishLesson() {
   const isPassed = Math.round(100 * right / asked) >= PASS;
   $('exercise').hidden = true;
   $('lessonEnd').hidden = false;
-  $('endTitle').textContent = isTest ? t('assessmentDone') : exam ? t(isPassed ? 'examDone' : 'examNotYet', t(`exam-${exam}`)) : practice ? t('practiceDone') : t(skipped ? 'lessonUnfinished' : 'lessonFinished', index + 1);
+  $('endTitle').textContent = isTest ? t('assessmentDone') : exam ? t(isPassed ? 'examDone' : 'examNotYet', examText('exam', exam)) : practice ? t('practiceDone') : t(skipped ? 'lessonUnfinished' : 'lessonFinished', index + 1);
   $('endRemark').textContent = skipped ? t('speakingLeft', skipped.length) : t(once ? 'correctOf' : 'firstTry', right, asked) + (wrong ? '' : t('perfect')) + (exam && !isPassed ? ` ${t('examNeeds', PASS)}` : '');
   $('endXp').hidden = !xp;
   $('endXp').textContent = t('earned', xp);

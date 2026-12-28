@@ -26,16 +26,26 @@ export function withMark(syllable) {
   return (letters.slice(0, at + 1) + TONES[syllable.at(-1)] + letters.slice(at + 1)).replace(/v/, 'u\u0308').normalize('NFC');
 }
 
-// The tones may be left out, but when they are there, they have to be right.
-export function isPinyinRight(typed, letter) {
+// The tones may be left out unless they are what is being learned, but when they are there, they have to be right:
+// as the word is written, or as it is spoken.
+export function isPinyinRight(typed, letter, needsTones) {
   const { letters, tones } = takeApart(typed);
-  const wanted = syllablesOf(letter).map(syllable => Number(syllable.at(-1))).filter(tone => tone < 5);
-  return letters === plainPinyin(letter) && (!tones.length || tones.join() === wanted.join());
+  const wanted = [syllablesOf(letter), spokenOf(letter)].map(syllables => syllables.map(toneOf).filter(tone => tone < 5).join());
+  return letters === plainPinyin(letter) && ((!tones.length && !needsTones) || wanted.includes(tones.join()));
 }
 
-// The same syllables as they are spoken: a third tone before another one becomes a second tone, and so does 不 (bù) before a fourth tone.
-export const spokenAs = written => written.map((syllable, i) => {
+const toneOf = syllable => Number(syllable.at(-1));
+export const tonesOf = letter => spokenOf(letter).map(toneOf);
+
+// The pinyin of a word with these tones instead of its own.
+export const withTones = (letter, tones) => syllablesOf(letter).map((syllable, i) => (i && /^[aeo]/.test(syllable) ? "'" : '') + withMark(syllable.slice(0, -1) + tones[i])).join('');
+
+// The syllables as they are spoken, for a word in characters: a third tone before another one becomes a second tone, 不 (bù) gets
+// a second tone before a fourth one, and 一 (yī) a second tone before a fourth one and otherwise a fourth tone.
+export const spokenAs = (written, characters) => written.map((syllable, i) => {
   const next = written[i + 1]?.at(-1);
+  if (syllable === 'yi1' && characters[i] === '一' && next) return next === '4' ? 'yi2' : 'yi4';
   if (syllable.endsWith('3') && next === '3') return `${syllable.slice(0, -1)}2`;
   return syllable === 'bu4' && next === '4' ? 'bu2' : syllable;
 });
+export const spokenOf = letter => spokenAs(syllablesOf(letter), letter[0]);

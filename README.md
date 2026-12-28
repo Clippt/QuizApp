@@ -37,10 +37,10 @@ The host has to keep the page open during the game.
 - `site/audio`: the right answers read aloud. 73 of the vocabulary words are recordings of native Japanese speakers from
   [Kanji alive](https://kanjialive.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), trimmed and with their loudness
   evened out by `scripts/recordings.py`. The others are made with [VOICEVOX Nemo](https://voicevox.hiroshiba.jp/nemo/) (credit: VOICEVOX Nemo)
-- `site/audio/zh`: the Chinese words. 162 are recordings of the native speakers Yue Tan and Chen Wang from
+- `site/audio/zh`: the Chinese words, all recordings of the native speakers Yue Tan and Chen Wang from
   [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez,
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), slowed down a little, trimmed and evened out by `scripts/chinese-audio.py`.
-  These changed recordings have the same licence. The others are made with Kokoro 82M v1.1-zh (Apache 2.0)
+  The few words that have no recording are put together from recordings of their parts. These changed recordings have the same licence
 
 ## Accounts
 

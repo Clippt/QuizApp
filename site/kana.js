@@ -98,8 +98,8 @@ const loose = romaji => plain(romaji).replace(/ha/g, 'wa').replace(/he/g, 'e');
 const long = romaji => plain(romaji.toLowerCase().replace(/([aiueo])-/g, '$1$1')).replace(/ou/g, 'oo').replace(/ei/g, 'ee');
 
 // Is the typed romaji, or kana, right for this letter, word or phrase?
-export function isRight(typed, letter) {
-  if (isChinese(letter)) return isPinyinRight(typed, letter);
+export function isRight(typed, letter, needsTones) {
+  if (isChinese(letter)) return isPinyinRight(typed, letter, needsTones);
   const [kana, romaji] = letter;
   const script = scriptOf(letter);
   const isKana = /[ぁ-ゖァ-ヶ]/.test(typed);

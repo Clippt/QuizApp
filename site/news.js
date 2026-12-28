@@ -5,6 +5,13 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['7.1.0', '2026-12-28', [
+    ['Bahasa Mandarin sekarang dimulai dengan bagian Nada, sebelum Kosakata: empat nada, dua nada berurutan, dan nada yang berubah.', 'Chinese now starts with a Tones section, before Vocabulary: the four tones, two tones together, and tones that change.'],
+    ['Setiap nada punya penjelasan dan garis yang menunjukkan naik turunnya suara. Latihannya: dengar dan pilih nadanya, ketik yang kamu dengar, dan ucapkan sendiri.', 'Each tone has an explanation and a line that shows how the voice moves. You practice by picking the tone you hear, typing what you hear, and saying it yourself.'],
+    ['Kosakata Mandarin disusun ulang menjadi 30 topik yang lebih jelas, seperti Keluarga, Pekerjaan, Buah, Cuaca, Transportasi, dan Warna, dengan 281 kata.', 'The Chinese vocabulary is sorted again into 30 clearer topics, such as Family, Jobs, Fruit, Weather, Transport and Colors, with 281 words.'],
+    ['Semua suara Mandarin sekarang dari penutur asli. Suara komputer sudah tidak dipakai.', 'All Chinese sounds are now from native speakers. The computer voice is gone.'],
+    ['Halaman topik tidak lagi punya ruang kosong yang panjang di bawahnya.', 'Topic pages no longer have a long empty space at the bottom.'],
+  ]],
   ['7.0.0', '2026-12-27', [
     ['Belajar Bahasa Mandarin: 180 kata dalam 9 topik, mulai dari nada, salam, dan angka. Pilih bahasanya di halaman Belajar.', 'Learn Chinese (Mandarin): 180 words in 9 topics, starting with tones, greetings and numbers. Choose the language on the Learn page.'],
     ['Setiap kata punya karakter, pinyin dengan nada, arti, dan suara, juga latihan dan ujian membaca, menulis, dan berbicara.', 'Every word has its characters, pinyin with tones, meaning and sound, with practice and exams for reading, writing and speaking.'],

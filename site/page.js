@@ -1,7 +1,7 @@
 // What the screens share: finding and making elements, storage, topics, and the cards with their sound.
 import { lettersIn } from './game.js';
 import { scripts } from './kana.js';
-import { isChinese } from './pinyin.js';
+import { isChinese, tonesOf, spokenOf, syllablesOf, withTones } from './pinyin.js';
 import { t, language } from './text.js';
 
 export const $ = id => document.getElementById(id);
@@ -29,6 +29,7 @@ const groups = {
   katakana: { script: 'katakana', title: 'letterSets', all: 'allLetters', amount: 'amountLetters' },
   loanwords: { script: 'katakana', title: 'wordSets', all: 'allWords', amount: 'amountWords' },
   kanji: { script: 'kanji', title: 'kanji', all: 'allKanji', amount: 'amountKanji' },
+  tones: { script: 'chinese', title: 'toneSets', all: 'allTones', amount: 'amountWords' },
   chinese: { script: 'chinese', title: 'wordSets', all: 'allWords', amount: 'amountWords' },
 };
 export const groupsOf = script => Object.entries(groups).filter(([, group]) => group.script === script).map(([id, { title }]) => ({ id, title: t(title) }));
@@ -36,7 +37,7 @@ export const scriptOfSet = set => groups[set.group].script;
 export const scriptNames = Object.fromEntries(scripts.map(script => [script, t(script)]));
 
 export const setsIn = (data, group) => [
-  ...data.sets.filter(s => s.group === group).map(({ id, name }) => ({ id, name: name[language] })),
+  ...data.sets.filter(s => s.group === group).map(({ id, name, part }) => ({ id, name: name[language], part: part?.[language] })),
   { id: `all-${group}`, name: t(groups[group].all) },
 ];
 export const allSets = data => Object.keys(groups).flatMap(group => setsIn(data, group));
@@ -58,14 +59,14 @@ export function show(id, onLeave) {
 }
 
 export function choices(group, list, checked) {
-  return list.map(({ id, name, note }) => {
+  return list.flatMap(({ id, name, note, part }) => {
     const label = el('label');
     const input = el('input');
     Object.assign(input, { type: 'radio', name: group, value: id, id: `${group}-${id}`, checked: id === checked });
     const face = el('span', name);
     if (note !== undefined) face.append(el('small', note));
     label.append(input, face);
-    return label;
+    return part ? [el('strong', part, 'part'), label] : [label];
   });
 }
 
@@ -73,11 +74,24 @@ export function choices(group, list, checked) {
 // The meaning in the player's language comes first.
 export const langOf = letter => (isChinese(letter) ? 'zh-Hans' : 'ja');
 
+// How the voice moves in each tone, from left to right, with 5 as high and 1 as low. 5 is the light tone, which is only a dot.
+const TONE_LINES = { 1: '4,6 32,6', 2: '4,20 32,6', 3: '4,23 15,30 32,13', 4: '4,6 32,30' };
+export function toneLines(tones) {
+  const lines = el('i', undefined, 'tones');
+  lines.ariaHidden = 'true';
+  lines.innerHTML = tones.map(tone => `<svg viewBox="0 0 36 36"><path d="M0 1h36M0 35h36"/>${tone < 5 ? `<polyline points="${TONE_LINES[tone]}"/>` : '<circle cx="18" cy="19" r="4"/>'}</svg>`).join('');
+  return lines;
+}
+
 export function card(letter) {
   const [kana, romaji, indonesian, english, reading] = letter;
   const written = el('b', kana, reading && 'kanji');
   written.lang = langOf(letter);
   const parts = [written, el('span', reading && !isChinese(letter) ? `${reading} (${romaji})` : romaji)]; // a kanji's reading is in hiragana too
+  if (isChinese(letter)) {
+    parts[1].append(toneLines(tonesOf(letter)));
+    if (spokenOf(letter).join() !== syllablesOf(letter).join()) parts[1].append(el('small', t('spokenAs', withTones(letter, tonesOf(letter)))));
+  }
   if (indonesian) {
     const meanings = [['id', indonesian], ['en', english]].sort(([a]) => (a === language ? -1 : 1));
     parts.push(...meanings.map(([lang, text], i) => {

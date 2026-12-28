@@ -1,7 +1,7 @@
 // Checks spoken Chinese, tones included, on the device itself. The network in the folder mandarin is an open one that learned from
 // 10,000 hours of Mandarin (sherpa-onnx-kws-zipformer-wenetspeech-3.3M, Apache 2.0), and ONNX Runtime Web (MIT) runs it.
 // It is a transducer: from the sound so far and the last two sounds it wrote, it tells which initial or final with its tone comes next.
-import { syllablesOf, spokenAs, withMark } from './pinyin.js';
+import { syllablesOf, spokenAs, spokenOf, withMark } from './pinyin.js';
 
 const RATE = 16000;
 const BEFORE = 0.3 * RATE; // silence that is added
@@ -223,7 +223,7 @@ export async function judge(ear, sound, letter, others, transform) {
   };
   const measure = async said => {
     let best = { fit: -Infinity, fair: -Infinity };
-    for (const way of new Map([said, spokenAs(said)].flatMap(waysToSay).map(one => [one.join(), one])).values()) {
+    for (const way of new Map([said, spokenAs(said, letter[0])].flatMap(waysToSay).map(one => [one.join(), one])).values()) {
       const wanted = numbersOf(way);
       if (wanted.includes(undefined)) continue;
       const fit = await recording.fit(wanted);
@@ -238,7 +238,7 @@ export async function judge(ear, sound, letter, others, transform) {
     for (const [i, syllable] of written.entries()) {
       for (const like of likes(syllable)) {
         const said = written.map((one, at) => (at === i ? like : one));
-        if (spokenAs(said).join() === spokenAs(written).join()) continue;
+        if (spokenAs(said, letter[0]).join() === spokenOf(letter).join()) continue;
         const found = await measure(said);
         if (found.fair > best.fair) best = { ...found, said };
       }
@@ -251,7 +251,7 @@ export async function judge(ear, sound, letter, others, transform) {
   const word = await recording.fit(heard);
   if (own.fair >= tone.fair - TONE_MARGIN && own.fair >= other.fair - SOUND_MARGIN && own.fit >= word - WORD_MARGIN) return { isRight: true };
   if (own.fit < word - WORD_MARGIN) {
-    const known = others.find(one => one !== letter && [syllablesOf(one), spokenAs(syllablesOf(one))].some(said => numbersOf(said).join() === heard.join()));
+    const known = others.find(one => one !== letter && [syllablesOf(one), spokenOf(one)].some(said => numbersOf(said).join() === heard.join()));
     return { isRight: false, heardAs: known ?? (heard.length ? [undefined, heard.map(number => ear.names[number]).join('')] : undefined) };
   }
   return { isRight: false, heardAs: [undefined, (tone.fair - TONE_MARGIN > other.fair - SOUND_MARGIN ? tone : other).said.map(withMark).join(' ')] };

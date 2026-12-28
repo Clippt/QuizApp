@@ -25,9 +25,10 @@ if (!data.pauseChoices?.every(n => Number.isInteger(n) && n >= 0) || !data.pause
 if (!Array.isArray(data.lookAlikes) || !data.lookAlikes.every(isText)) problems.push('"lookAlikes" must be a list of texts');
 if (!Array.isArray(data.sets) || !data.sets.length) problems.push('"sets" is empty');
 
-const PARTS = { letters: 2, words: 4, phrases: 4, katakana: 2, loanwords: 4, kanji: 5, chinese: 5 }; // how many texts each item has
+const PARTS = { letters: 2, words: 4, phrases: 4, katakana: 2, loanwords: 4, kanji: 5, tones: 5, chinese: 5 }; // how many texts each item has
 const ids = new Set();
 const seen = new Set();
+const tones = new Set(chinese.sets.filter(({ group }) => group === 'tones').flatMap(({ letters }) => letters.map(letter => JSON.stringify(letter))));
 for (const { id, name, group, letters } of [...data.sets ?? [], ...chinese.sets]) {
   if (!/^[a-z0-9]+$/.test(id ?? '')) problems.push(`set id "${id}" must be lowercase letters and digits`);
   if (ids.has(id)) problems.push(`set id "${id}" is already used`);
@@ -39,9 +40,10 @@ for (const { id, name, group, letters } of [...data.sets ?? [], ...chinese.sets]
       problems.push(`${id}: ${JSON.stringify(letter)} must look like ["あ", "a"], or ["ありがとう", "arigatou", "Terima kasih", "Thank you"] for a phrase, and with the reading in hiragana at the end for kanji`);
       continue;
     }
-    if (seen.has(keyOf(letter))) problems.push(`${id}: ${letter[0]} is there twice`);
+    const isBoth = group === 'chinese' && tones.has(JSON.stringify(letter)); // a word may be in a topic about tones and in one about its meaning
+    if (seen.has(keyOf(letter)) && !isBoth) problems.push(`${id}: ${letter[0]} is there twice`);
     seen.add(keyOf(letter));
-    if (group === 'chinese') {
+    if (['tones', 'chinese'].includes(group)) {
       const plain = text => text.replace(/[ ']/g, '');
       if (!isChinese(letter) || syllablesOf(letter).length !== [...letter[0]].length) problems.push(`${id}: ${letter[0]} needs its pinyin with numbers at the end, such as "ni3 hao3"`);
       else if (plain(letter[1]) !== syllablesOf(letter).map(withMark).join('')) problems.push(`${id}: ${letter[0]} is ${letter[1]} but also ${letter[4]}`);

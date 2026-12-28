@@ -1,6 +1,6 @@
 {
   "sets": [
-    { "id": "zhtones", "group": "chinese", "name": { "id": "Empat Nada", "en": "The Four Tones" }, "letters": [
+    { "id": "zhtones", "group": "tones", "name": {"id": "Empat Nada", "en": "The Four Tones"}, "letters": [
       ["妈", "mā", "Mama", "Mum", "ma1"],
       ["麻", "má", "Rami", "Hemp", "ma2"],
       ["马", "mǎ", "Kuda", "Horse", "ma3"],
@@ -22,29 +22,91 @@
       ["猫", "māo", "Kucing", "Cat", "mao1"],
       ["毛", "máo", "Bulu", "Fur, Feather", "mao2"]
     ] },
-    { "id": "zhgreetings", "group": "chinese", "name": { "id": "Salam dan Ungkapan", "en": "Greetings and Phrases" }, "letters": [
+    { "id": "zhpairs", "group": "tones", "name": {"id": "Dua Nada Berurutan", "en": "Two Tones Together"},
+      "note": {"id": "Kebanyakan kata Mandarin punya dua suku kata, jadi latihlah nadanya berpasangan. Setiap pelajaran dimulai dengan satu nada, lalu diikuti nada 1, 2, 3, 4, dan nada ringan.", "en": "Most Chinese words have two syllables, so practice the tones in pairs. Each lesson starts with one tone, followed by tone 1, 2, 3, 4 and the light tone."}, "letters": [
+      ["沙发", "shāfā", "Sofa", "Sofa", "sha1fa1"],
+      ["公园", "gōngyuán", "Taman", "Park", "gong1yuan2"],
+      ["铅笔", "qiānbǐ", "Pensil", "Pencil", "qian1bi3"],
+      ["音乐", "yīnyuè", "Musik", "Music", "yin1yue4"],
+      ["衣服", "yīfu", "Baju", "Clothes", "yi1fu5"],
+      ["时间", "shíjiān", "Waktu", "Time", "shi2jian1"],
+      ["银行", "yínháng", "Bank", "Bank", "yin2hang2"],
+      ["词典", "cídiǎn", "Kamus", "Dictionary", "ci2dian3"],
+      ["颜色", "yánsè", "Warna", "Color", "yan2se4"],
+      ["名字", "míngzi", "Nama", "Name", "ming2zi5"],
+      ["火车", "huǒchē", "Kereta", "Train", "huo3che1"],
+      ["旅游", "lǚyóu", "Berwisata", "To Travel", "lv3you2"],
+      ["雨伞", "yǔsǎn", "Payung", "Umbrella", "yu3san3"],
+      ["考试", "kǎoshì", "Ujian", "Exam", "kao3shi4"],
+      ["椅子", "yǐzi", "Kursi", "Chair", "yi3zi5"],
+      ["蛋糕", "dàngāo", "Kue", "Cake", "dan4gao1"],
+      ["问题", "wèntí", "Pertanyaan", "Question", "wen4ti2"],
+      ["电脑", "diànnǎo", "Komputer", "Computer", "dian4nao3"],
+      ["电话", "diànhuà", "Telepon", "Telephone", "dian4hua4"],
+      ["帽子", "màozi", "Topi", "Hat", "mao4zi5"]
+    ] },
+    { "id": "zhchanges", "group": "tones", "name": {"id": "Nada yang Berubah", "en": "Tones That Change"},
+      "note": {"id": "Tiga aturan: (1) nada 3 sebelum nada 3 lain diucapkan sebagai nada 2. (2) 不 (bù) menjadi bú sebelum nada 4. (3) 一 (yī) menjadi yí sebelum nada 4, dan yì sebelum nada 1, 2, dan 3. Tulisan pinyinnya tetap.", "en": "Three rules: (1) tone 3 before another tone 3 is said as tone 2. (2) 不 (bù) becomes bú before tone 4. (3) 一 (yī) becomes yí before tone 4, and yì before tones 1, 2 and 3. The written pinyin stays the same."}, "letters": [
+      ["可以", "kěyǐ", "Boleh", "May, Can", "ke3yi3"],
+      ["手表", "shǒubiǎo", "Jam Tangan", "Watch", "shou3biao3"],
+      ["所以", "suǒyǐ", "Jadi", "So", "suo3yi3"],
+      ["了解", "liǎojiě", "Memahami", "To Understand", "liao3jie3"],
+      ["表演", "biǎoyǎn", "Pertunjukan", "Performance", "biao3yan3"],
+      ["不要", "bùyào", "Tidak Mau", "Don't Want", "bu4yao4"],
+      ["不对", "bùduì", "Tidak Benar", "Incorrect", "bu4dui4"],
+      ["不错", "bùcuò", "Lumayan Bagus", "Not Bad", "bu4cuo4"],
+      ["不用", "bùyòng", "Tidak Perlu", "No Need", "bu4yong4"],
+      ["不同", "bùtóng", "Berbeda", "Different", "bu4tong2"],
+      ["一样", "yīyàng", "Sama", "The Same", "yi1yang4"],
+      ["一定", "yīdìng", "Pasti", "Definitely", "yi1ding4"],
+      ["一起", "yīqǐ", "Bersama", "Together", "yi1qi3"],
+      ["一直", "yīzhí", "Terus", "All Along", "yi1zhi2"],
+      ["一般", "yībān", "Biasa", "Usual", "yi1ban1"]
+    ] },
+    { "id": "zhgreetings", "group": "chinese", "name": {"id": "Salam", "en": "Greetings"}, "part": {"id": "Dasar", "en": "Basics"}, "letters": [
       ["你好", "nǐ hǎo", "Halo", "Hello", "ni3 hao3"],
       ["您好", "nín hǎo", "Halo (Sopan)", "Hello (Polite)", "nin2 hao3"],
       ["早上好", "zǎoshang hǎo", "Selamat Pagi", "Good Morning", "zao3shang5 hao3"],
       ["晚上好", "wǎnshang hǎo", "Selamat Malam (Menyapa)", "Good Evening", "wan3shang5 hao3"],
       ["晚安", "wǎn'ān", "Selamat Tidur", "Good Night", "wan3an1"],
+      ["再见", "zàijiàn", "Sampai Jumpa", "Goodbye", "zai4jian4"],
+      ["欢迎", "huānyíng", "Selamat Datang", "Welcome", "huan1ying2"],
+      ["生日快乐", "shēngrì kuàilè", "Selamat Ulang Tahun", "Happy Birthday", "sheng1ri4 kuai4le4"]
+    ] },
+    { "id": "zhpolite", "group": "chinese", "name": {"id": "Ungkapan Sopan", "en": "Polite Phrases"}, "letters": [
       ["谢谢", "xièxie", "Terima Kasih", "Thank You", "xie4xie5"],
       ["不客气", "bù kèqi", "Sama-Sama", "You're Welcome", "bu4 ke4qi5"],
       ["对不起", "duìbuqǐ", "Maaf", "Sorry", "dui4bu5qi3"],
       ["没关系", "méiguānxi", "Tidak Apa-Apa", "It's All Right", "mei2guan1xi5"],
-      ["再见", "zàijiàn", "Sampai Jumpa", "Goodbye", "zai4jian4"],
       ["请", "qǐng", "Silakan", "Please", "qing3"],
-      ["请问", "qǐngwèn", "Permisi, Mau Tanya", "Excuse Me, May I Ask", "qing3wen4"],
-      ["欢迎", "huānyíng", "Selamat Datang", "Welcome", "huan1ying2"],
+      ["请问", "qǐngwèn", "Permisi, Mau Tanya", "Excuse Me, May I Ask", "qing3wen4"]
+    ] },
+    { "id": "zhanswers", "group": "chinese", "name": {"id": "Jawaban Singkat", "en": "Short Answers"}, "letters": [
       ["是", "shì", "Ya, Adalah", "Yes, To Be", "shi4"],
       ["不是", "bù shì", "Bukan", "Is Not", "bu4 shi4"],
+      ["对", "duì", "Benar", "Correct", "dui4"],
+      ["不对", "bùduì", "Tidak Benar", "Incorrect", "bu4dui4"],
       ["好", "hǎo", "Baik", "Good", "hao3"],
       ["很好", "hěn hǎo", "Sangat Baik", "Very Good", "hen3 hao3"],
       ["不", "bù", "Tidak", "No, Not", "bu4"],
+      ["不要", "bùyào", "Tidak Mau", "Don't Want", "bu4yao4"],
+      ["有", "yǒu", "Ada, Punya", "To Have", "you3"],
       ["没有", "méiyǒu", "Tidak Ada", "There Isn't", "mei2you3"],
-      ["生日快乐", "shēngrì kuàilè", "Selamat Ulang Tahun", "Happy Birthday", "sheng1ri4 kuai4le4"]
+      ["可以", "kěyǐ", "Boleh", "May, Can", "ke3yi3"],
+      ["知道", "zhīdào", "Tahu", "To Know", "zhi1dao4"]
     ] },
-    { "id": "zhnumbers", "group": "chinese", "name": { "id": "Angka", "en": "Numbers" }, "letters": [
+    { "id": "zhquestions", "group": "chinese", "name": {"id": "Kata Tanya", "en": "Question Words"}, "letters": [
+      ["什么", "shénme", "Apa", "What", "shen2me5"],
+      ["谁", "shéi", "Siapa", "Who", "shei2"],
+      ["哪里", "nǎlǐ", "Di Mana", "Where", "na3li3"],
+      ["怎么", "zěnme", "Bagaimana Caranya", "How", "zen3me5"],
+      ["为什么", "wèishénme", "Mengapa", "Why", "wei4shen2me5"],
+      ["怎么样", "zěnmeyàng", "Bagaimana Menurutmu", "How About It", "zen3me5yang4"],
+      ["几", "jǐ", "Berapa (Sedikit)", "How Many (Few)", "ji3"],
+      ["多少", "duōshao", "Berapa Banyak", "How Much", "duo1shao5"],
+      ["吗", "ma", "Apakah (Kata Tanya)", "(Question Word)", "ma5"]
+    ] },
+    { "id": "zhnumbers", "group": "chinese", "name": {"id": "Angka", "en": "Numbers"}, "letters": [
       ["零", "líng", "Nol", "Zero", "ling2"],
       ["一", "yī", "Satu", "One", "yi1"],
       ["二", "èr", "Dua", "Two", "er4"],
@@ -53,26 +115,42 @@
       ["五", "wǔ", "Lima", "Five", "wu3"],
       ["六", "liù", "Enam", "Six", "liu4"],
       ["七", "qī", "Tujuh", "Seven", "qi1"],
+      ["八", "bā", "Delapan", "Eight", "ba1"],
       ["九", "jiǔ", "Sembilan", "Nine", "jiu3"],
       ["十", "shí", "Sepuluh", "Ten", "shi2"],
       ["百", "bǎi", "Ratus", "Hundred", "bai3"],
       ["千", "qiān", "Ribu", "Thousand", "qian1"],
       ["万", "wàn", "Sepuluh Ribu", "Ten Thousand", "wan4"],
+      ["亿", "yì", "Seratus Juta", "Hundred Million", "yi4"],
       ["两", "liǎng", "Dua (untuk Jumlah)", "Two (of Something)", "liang3"],
       ["半", "bàn", "Setengah", "Half", "ban4"],
-      ["几", "jǐ", "Berapa (Sedikit)", "How Many (Few)", "ji3"],
-      ["多少", "duōshao", "Berapa Banyak", "How Much", "duo1shao5"],
-      ["块", "kuài", "Yuan (Sehari-hari), Potong", "Yuan (Spoken), Piece", "kuai4"],
-      ["钱", "qián", "Uang", "Money", "qian2"],
       ["第一", "dìyī", "Pertama", "First", "di4yi1"]
     ] },
-    { "id": "zhpeople", "group": "chinese", "name": { "id": "Orang dan Keluarga", "en": "People and Family" }, "letters": [
+    { "id": "zhmoney", "group": "chinese", "name": {"id": "Uang dan Belanja", "en": "Money and Shopping"}, "letters": [
+      ["钱", "qián", "Uang", "Money", "qian2"],
+      ["块", "kuài", "Yuan (Sehari-hari), Potong", "Yuan (Spoken), Piece", "kuai4"],
+      ["元", "yuán", "Yuan (Tertulis)", "Yuan (Written)", "yuan2"],
+      ["买", "mǎi", "Membeli", "To Buy", "mai3"],
+      ["卖", "mài", "Menjual", "To Sell", "mai4"],
+      ["贵", "guì", "Mahal", "Expensive", "gui4"],
+      ["便宜", "piányi", "Murah", "Cheap", "pian2yi5"],
+      ["价格", "jiàgé", "Harga", "Price", "jia4ge2"],
+      ["现金", "xiànjīn", "Uang Tunai", "Cash", "xian4jin1"],
+      ["一共", "yīgòng", "Semuanya", "In Total", "yi1gong4"]
+    ] },
+    { "id": "zhpeople", "group": "chinese", "name": {"id": "Kata Ganti Orang", "en": "I, You and They"}, "part": {"id": "Orang", "en": "People"}, "letters": [
       ["我", "wǒ", "Saya", "I, Me", "wo3"],
       ["你", "nǐ", "Kamu", "You", "ni3"],
+      ["您", "nín", "Anda", "You (Polite)", "nin2"],
       ["他", "tā", "Dia (Laki-Laki)", "He", "ta1"],
       ["她", "tā", "Dia (Perempuan)", "She", "ta1"],
       ["我们", "wǒmen", "Kami, Kita", "We", "wo3men5"],
-      ["人", "rén", "Orang", "Person", "ren2"],
+      ["你们", "nǐmen", "Kalian", "You (Plural)", "ni3men5"],
+      ["他们", "tāmen", "Mereka", "They", "ta1men5"],
+      ["大家", "dàjiā", "Semua Orang", "Everyone", "da4jia1"],
+      ["自己", "zìjǐ", "Diri Sendiri", "Oneself", "zi4ji3"]
+    ] },
+    { "id": "zhfamily", "group": "chinese", "name": {"id": "Keluarga", "en": "Family"}, "letters": [
       ["爸爸", "bàba", "Ayah", "Father", "ba4ba5"],
       ["妈妈", "māma", "Ibu", "Mother", "ma1ma5"],
       ["哥哥", "gēge", "Kakak Laki-Laki", "Older Brother", "ge1ge5"],
@@ -82,57 +160,137 @@
       ["儿子", "érzi", "Anak Laki-Laki", "Son", "er2zi5"],
       ["女儿", "nǚ'ér", "Anak Perempuan", "Daughter", "nv3er2"],
       ["孩子", "háizi", "Anak", "Child", "hai2zi5"],
+      ["爷爷", "yéye", "Kakek", "Grandfather", "ye2ye5"],
+      ["奶奶", "nǎinai", "Nenek", "Grandmother", "nai3nai5"],
+      ["丈夫", "zhàngfu", "Suami", "Husband", "zhang4fu5"],
+      ["妻子", "qīzi", "Istri", "Wife", "qi1zi5"]
+    ] },
+    { "id": "zhjobs", "group": "chinese", "name": {"id": "Orang dan Pekerjaan", "en": "People and Jobs"}, "letters": [
+      ["人", "rén", "Orang", "Person", "ren2"],
       ["朋友", "péngyou", "Teman", "Friend", "peng2you5"],
+      ["同学", "tóngxué", "Teman Sekelas", "Classmate", "tong2xue2"],
+      ["先生", "xiānsheng", "Tuan, Bapak", "Mr, Sir", "xian1sheng5"],
+      ["小姐", "xiǎojiě", "Nona", "Miss", "xiao3jie3"],
       ["老师", "lǎoshī", "Guru", "Teacher", "lao3shi1"],
       ["学生", "xuésheng", "Pelajar", "Student", "xue2sheng5"],
       ["医生", "yīshēng", "Dokter", "Doctor", "yi1sheng1"],
-      ["先生", "xiānsheng", "Tuan, Bapak", "Mr, Sir", "xian1sheng5"]
+      ["护士", "hùshi", "Perawat", "Nurse", "hu4shi5"],
+      ["警察", "jǐngchá", "Polisi", "Police Officer", "jing3cha2"],
+      ["司机", "sījī", "Sopir", "Driver", "si1ji1"],
+      ["服务员", "fúwùyuán", "Pelayan", "Waiter", "fu2wu4yuan2"],
+      ["律师", "lǜshī", "Pengacara", "Lawyer", "lv4shi1"]
     ] },
-    { "id": "zhfood", "group": "chinese", "name": { "id": "Makanan dan Minuman", "en": "Food and Drink" }, "letters": [
+    { "id": "zhbody", "group": "chinese", "name": {"id": "Tubuh", "en": "Body"}, "letters": [
+      ["头", "tóu", "Kepala", "Head", "tou2"],
+      ["脸", "liǎn", "Wajah", "Face", "lian3"],
+      ["眼睛", "yǎnjing", "Mata", "Eyes", "yan3jing5"],
+      ["耳朵", "ěrduo", "Telinga", "Ears", "er3duo5"],
+      ["鼻子", "bízi", "Hidung", "Nose", "bi2zi5"],
+      ["嘴", "zuǐ", "Mulut", "Mouth", "zui3"],
+      ["手", "shǒu", "Tangan", "Hand", "shou3"],
+      ["脚", "jiǎo", "Kaki", "Foot", "jiao3"]
+    ] },
+    { "id": "zhfeelings", "group": "chinese", "name": {"id": "Perasaan", "en": "Feelings"}, "letters": [
+      ["喜欢", "xǐhuan", "Suka", "To Like", "xi3huan5"],
+      ["爱", "ài", "Cinta", "To Love", "ai4"],
+      ["想", "xiǎng", "Ingin, Berpikir", "To Want, To Think", "xiang3"],
+      ["高兴", "gāoxìng", "Senang", "Happy", "gao1xing4"],
+      ["生气", "shēngqì", "Marah", "Angry", "sheng1qi4"],
+      ["难过", "nánguò", "Sedih", "Sad", "nan2guo4"],
+      ["害怕", "hàipà", "Takut", "Afraid", "hai4pa4"],
+      ["忙", "máng", "Sibuk", "Busy", "mang2"],
+      ["累", "lèi", "Lelah", "Tired", "lei4"]
+    ] },
+    { "id": "zhfood", "group": "chinese", "name": {"id": "Makanan", "en": "Food"}, "part": {"id": "Makan dan Minum", "en": "Food and Drink"}, "letters": [
+      ["米饭", "mǐfàn", "Nasi", "Cooked Rice", "mi3fan4"],
+      ["面条", "miàntiáo", "Mi", "Noodles", "mian4tiao2"],
+      ["面包", "miànbāo", "Roti", "Bread", "mian4bao1"],
+      ["饺子", "jiǎozi", "Pangsit", "Dumplings", "jiao3zi5"],
+      ["鸡蛋", "jīdàn", "Telur Ayam", "Egg", "ji1dan4"],
+      ["牛肉", "niúròu", "Daging Sapi", "Beef", "niu2rou4"],
+      ["鱼", "yú", "Ikan", "Fish", "yu2"],
+      ["菜", "cài", "Sayur, Masakan", "Vegetable, Dish", "cai4"],
+      ["汤", "tāng", "Sup", "Soup", "tang1"],
+      ["糖", "táng", "Gula, Permen", "Sugar, Candy", "tang2"],
+      ["盐", "yán", "Garam", "Salt", "yan2"],
+      ["蛋糕", "dàngāo", "Kue", "Cake", "dan4gao1"]
+    ] },
+    { "id": "zhfruit", "group": "chinese", "name": {"id": "Buah", "en": "Fruit"}, "letters": [
+      ["水果", "shuǐguǒ", "Buah", "Fruit", "shui3guo3"],
+      ["苹果", "píngguǒ", "Apel", "Apple", "ping2guo3"],
+      ["香蕉", "xiāngjiāo", "Pisang", "Banana", "xiang1jiao1"],
+      ["西瓜", "xīguā", "Semangka", "Watermelon", "xi1gua1"],
+      ["葡萄", "pútao", "Anggur", "Grapes", "pu2tao5"]
+    ] },
+    { "id": "zhdrinks", "group": "chinese", "name": {"id": "Minuman", "en": "Drinks"}, "letters": [
       ["水", "shuǐ", "Air", "Water", "shui3"],
       ["茶", "chá", "Teh", "Tea", "cha2"],
       ["咖啡", "kāfēi", "Kopi", "Coffee", "ka1fei1"],
       ["牛奶", "niúnǎi", "Susu Sapi", "Milk", "niu2nai3"],
       ["啤酒", "píjiǔ", "Bir", "Beer", "pi2jiu3"],
-      ["米饭", "mǐfàn", "Nasi", "Cooked Rice", "mi3fan4"],
-      ["面条", "miàntiáo", "Mi", "Noodles", "mian4tiao2"],
-      ["面包", "miànbāo", "Roti", "Bread", "mian4bao1"],
-      ["鸡蛋", "jīdàn", "Telur Ayam", "Egg", "ji1dan4"],
-      ["牛肉", "niúròu", "Daging Sapi", "Beef", "niu2rou4"],
-      ["菜", "cài", "Sayur, Masakan", "Vegetable, Dish", "cai4"],
-      ["水果", "shuǐguǒ", "Buah", "Fruit", "shui3guo3"],
-      ["苹果", "píngguǒ", "Apel", "Apple", "ping2guo3"],
-      ["香蕉", "xiāngjiāo", "Pisang", "Banana", "xiang1jiao1"],
-      ["西瓜", "xīguā", "Semangka", "Watermelon", "xi1gua1"],
-      ["盐", "yán", "Garam", "Salt", "yan2"],
+      ["饮料", "yǐnliào", "Minuman", "Drinks", "yin3liao4"]
+    ] },
+    { "id": "zhtable", "group": "chinese", "name": {"id": "Di Restoran", "en": "At the Restaurant"}, "letters": [
+      ["饭馆", "fànguǎn", "Rumah Makan", "Restaurant", "fan4guan3"],
+      ["菜单", "càidān", "Menu", "Menu", "cai4dan1"],
       ["杯子", "bēizi", "Gelas, Cangkir", "Cup", "bei1zi5"],
       ["筷子", "kuàizi", "Sumpit", "Chopsticks", "kuai4zi5"],
-      ["饭馆", "fànguǎn", "Rumah Makan", "Restaurant", "fan4guan3"],
+      ["碗", "wǎn", "Mangkuk", "Bowl", "wan3"],
+      ["盘子", "pánzi", "Piring", "Plate", "pan2zi5"],
+      ["勺子", "sháozi", "Sendok", "Spoon", "shao2zi5"],
       ["好吃", "hǎochī", "Enak", "Delicious", "hao3chi1"]
     ] },
-    { "id": "zhtime", "group": "chinese", "name": { "id": "Waktu", "en": "Time" }, "letters": [
-      ["今天", "jīntiān", "Hari Ini", "Today", "jin1tian1"],
-      ["明天", "míngtiān", "Besok", "Tomorrow", "ming2tian1"],
-      ["昨天", "zuótiān", "Kemarin", "Yesterday", "zuo2tian1"],
-      ["现在", "xiànzài", "Sekarang", "Now", "xian4zai4"],
+    { "id": "zhtime", "group": "chinese", "name": {"id": "Waktu dalam Sehari", "en": "Time of Day"}, "part": {"id": "Waktu dan Cuaca", "en": "Time and Weather"}, "letters": [
       ["早上", "zǎoshang", "Pagi", "Morning", "zao3shang5"],
+      ["上午", "shàngwǔ", "Pagi Menjelang Siang", "Late Morning", "shang4wu3"],
       ["中午", "zhōngwǔ", "Siang, Tengah Hari", "Noon", "zhong1wu3"],
       ["下午", "xiàwǔ", "Sore", "Afternoon", "xia4wu3"],
       ["晚上", "wǎnshang", "Malam", "Evening", "wan3shang5"],
+      ["现在", "xiànzài", "Sekarang", "Now", "xian4zai4"],
       ["点", "diǎn", "Jam (Pukul)", "O'Clock", "dian3"],
       ["分钟", "fēnzhōng", "Menit", "Minute", "fen1zhong1"],
       ["小时", "xiǎoshí", "Jam (Lamanya)", "Hour", "xiao3shi2"],
+      ["以前", "yǐqián", "Sebelumnya, Dahulu", "Before", "yi3qian2"],
+      ["以后", "yǐhòu", "Setelah Itu, Nanti", "After, Later", "yi3hou4"]
+    ] },
+    { "id": "zhdays", "group": "chinese", "name": {"id": "Hari dan Tanggal", "en": "Days and Dates"}, "letters": [
+      ["今天", "jīntiān", "Hari Ini", "Today", "jin1tian1"],
+      ["明天", "míngtiān", "Besok", "Tomorrow", "ming2tian1"],
+      ["昨天", "zuótiān", "Kemarin", "Yesterday", "zuo2tian1"],
       ["星期", "xīngqī", "Minggu", "Week", "xing1qi1"],
+      ["周末", "zhōumò", "Akhir Pekan", "Weekend", "zhou1mo4"],
       ["月", "yuè", "Bulan", "Month", "yue4"],
       ["年", "nián", "Tahun", "Year", "nian2"],
+      ["去年", "qùnián", "Tahun Lalu", "Last Year", "qu4nian2"],
+      ["明年", "míngnián", "Tahun Depan", "Next Year", "ming2nian2"],
+      ["生日", "shēngrì", "Ulang Tahun", "Birthday", "sheng1ri4"]
+    ] },
+    { "id": "zhweather", "group": "chinese", "name": {"id": "Musim dan Cuaca", "en": "Seasons and Weather"}, "letters": [
       ["春天", "chūntiān", "Musim Semi", "Spring", "chun1tian1"],
       ["夏天", "xiàtiān", "Musim Panas", "Summer", "xia4tian1"],
       ["秋天", "qiūtiān", "Musim Gugur", "Autumn", "qiu1tian1"],
       ["冬天", "dōngtiān", "Musim Dingin", "Winter", "dong1tian1"],
-      ["以前", "yǐqián", "Sebelumnya, Dahulu", "Before", "yi3qian2"],
-      ["以后", "yǐhòu", "Setelah Itu, Nanti", "After, Later", "yi3hou4"]
+      ["天气", "tiānqì", "Cuaca", "Weather", "tian1qi4"],
+      ["热", "rè", "Panas", "Hot", "re4"],
+      ["冷", "lěng", "Dingin", "Cold", "leng3"],
+      ["雨", "yǔ", "Hujan", "Rain", "yu3"],
+      ["雪", "xuě", "Salju", "Snow", "xue3"],
+      ["风", "fēng", "Angin", "Wind", "feng1"],
+      ["太阳", "tàiyang", "Matahari", "Sun", "tai4yang5"]
     ] },
-    { "id": "zhplaces", "group": "chinese", "name": { "id": "Tempat dan Arah", "en": "Places and Directions" }, "letters": [
+    { "id": "zhplaces", "group": "chinese", "name": {"id": "Tempat", "en": "Places"}, "part": {"id": "Tempat dan Alam", "en": "Places and Nature"}, "letters": [
+      ["家", "jiā", "Rumah, Keluarga", "Home, Family", "jia1"],
+      ["学校", "xuéxiào", "Sekolah", "School", "xue2xiao4"],
+      ["医院", "yīyuàn", "Rumah Sakit", "Hospital", "yi1yuan4"],
+      ["商店", "shāngdiàn", "Toko", "Shop", "shang1dian4"],
+      ["公园", "gōngyuán", "Taman", "Park", "gong1yuan2"],
+      ["银行", "yínháng", "Bank", "Bank", "yin2hang2"],
+      ["饭店", "fàndiàn", "Hotel, Restoran Besar", "Hotel, Large Restaurant", "fan4dian4"],
+      ["图书馆", "túshūguǎn", "Perpustakaan", "Library", "tu2shu1guan3"],
+      ["公司", "gōngsī", "Perusahaan", "Company", "gong1si1"],
+      ["厕所", "cèsuǒ", "Toilet", "Toilet", "ce4suo3"]
+    ] },
+    { "id": "zhdirections", "group": "chinese", "name": {"id": "Arah dan Posisi", "en": "Directions and Positions"}, "letters": [
       ["上", "shàng", "Atas", "Up, On", "shang4"],
       ["下", "xià", "Bawah", "Down, Under", "xia4"],
       ["里", "lǐ", "Dalam", "Inside", "li3"],
@@ -141,62 +299,110 @@
       ["后面", "hòumian", "Belakang", "Behind", "hou4mian5"],
       ["左边", "zuǒbian", "Kiri", "Left", "zuo3bian5"],
       ["右边", "yòubian", "Kanan", "Right", "you4bian5"],
-      ["家", "jiā", "Rumah, Keluarga", "Home, Family", "jia1"],
-      ["学校", "xuéxiào", "Sekolah", "School", "xue2xiao4"],
-      ["医院", "yīyuàn", "Rumah Sakit", "Hospital", "yi1yuan4"],
-      ["商店", "shāngdiàn", "Toko", "Shop", "shang1dian4"],
-      ["火车站", "huǒchēzhàn", "Stasiun Kereta", "Train Station", "huo3che1zhan4"],
-      ["飞机", "fēijī", "Pesawat", "Aeroplane", "fei1ji1"],
+      ["中间", "zhōngjiān", "Tengah", "Middle", "zhong1jian1"],
+      ["旁边", "pángbiān", "Samping", "Beside", "pang2bian1"],
+      ["对面", "duìmiàn", "Seberang", "Across From", "dui4mian4"]
+    ] },
+    { "id": "zhtransport", "group": "chinese", "name": {"id": "Transportasi", "en": "Transport"}, "letters": [
       ["汽车", "qìchē", "Mobil", "Car", "qi4che1"],
+      ["火车", "huǒchē", "Kereta", "Train", "huo3che1"],
+      ["飞机", "fēijī", "Pesawat", "Aeroplane", "fei1ji1"],
+      ["地铁", "dìtiě", "Kereta Bawah Tanah", "Subway", "di4tie3"],
+      ["公共汽车", "gōnggòng qìchē", "Bus", "Bus", "gong1gong4 qi4che1"],
+      ["自行车", "zìxíngchē", "Sepeda", "Bicycle", "zi4xing2che1"],
+      ["船", "chuán", "Kapal", "Boat", "chuan2"],
       ["路", "lù", "Jalan", "Road", "lu4"],
+      ["机场", "jīchǎng", "Bandara", "Airport", "ji1chang3"]
+    ] },
+    { "id": "zhworld", "group": "chinese", "name": {"id": "Negara dan Kota", "en": "Countries and Cities"}, "letters": [
       ["中国", "zhōngguó", "Tiongkok", "China", "zhong1guo2"],
       ["北京", "běijīng", "Beijing", "Beijing", "bei3jing1"],
-      ["山", "shān", "Gunung", "Mountain", "shan1"],
-      ["海", "hǎi", "Laut", "Sea", "hai3"]
+      ["国家", "guójiā", "Negara", "Country", "guo2jia1"],
+      ["城市", "chéngshì", "Kota", "City", "cheng2shi4"],
+      ["首都", "shǒudū", "Ibu Kota", "Capital City", "shou3du1"],
+      ["世界", "shìjiè", "Dunia", "World", "shi4jie4"]
     ] },
-    { "id": "zhactions", "group": "chinese", "name": { "id": "Kata Kerja", "en": "Verbs" }, "letters": [
+    { "id": "zhnature", "group": "chinese", "name": {"id": "Alam", "en": "Nature"}, "letters": [
+      ["山", "shān", "Gunung", "Mountain", "shan1"],
+      ["海", "hǎi", "Laut", "Sea", "hai3"],
+      ["河", "hé", "Sungai", "River", "he2"],
+      ["树", "shù", "Pohon", "Tree", "shu4"],
+      ["花", "huā", "Bunga", "Flower", "hua1"],
+      ["草", "cǎo", "Rumput", "Grass", "cao3"],
+      ["月亮", "yuèliang", "Bulan (Langit)", "Moon", "yue4liang5"]
+    ] },
+    { "id": "zhanimals", "group": "chinese", "name": {"id": "Hewan", "en": "Animals"}, "letters": [
+      ["动物", "dòngwù", "Hewan", "Animal", "dong4wu4"],
+      ["猫", "māo", "Kucing", "Cat", "mao1"],
+      ["狗", "gǒu", "Anjing", "Dog", "gou3"],
+      ["鸟", "niǎo", "Burung", "Bird", "niao3"],
+      ["马", "mǎ", "Kuda", "Horse", "ma3"],
+      ["牛", "niú", "Sapi", "Cow", "niu2"],
+      ["羊", "yáng", "Domba, Kambing", "Sheep, Goat", "yang2"],
+      ["猪", "zhū", "Babi", "Pig", "zhu1"],
+      ["熊猫", "xióngmāo", "Panda", "Panda", "xiong2mao1"],
+      ["老虎", "lǎohǔ", "Harimau", "Tiger", "lao3hu3"]
+    ] },
+    { "id": "zhactions", "group": "chinese", "name": {"id": "Kegiatan Sehari-Hari", "en": "Daily Activities"}, "part": {"id": "Kegiatan dan Sifat", "en": "Actions and Descriptions"}, "letters": [
       ["吃", "chī", "Makan", "To Eat", "chi1"],
       ["喝", "hē", "Minum", "To Drink", "he1"],
+      ["睡觉", "shuìjiào", "Tidur", "To Sleep", "shui4jiao4"],
+      ["起床", "qǐchuáng", "Bangun Tidur", "To Get Up", "qi3chuang2"],
+      ["洗澡", "xǐzǎo", "Mandi", "To Take a Bath", "xi3zao3"],
+      ["工作", "gōngzuò", "Bekerja", "To Work", "gong1zuo4"],
+      ["做", "zuò", "Melakukan, Membuat", "To Do, To Make", "zuo4"],
+      ["休息", "xiūxi", "Istirahat", "To Rest", "xiu1xi5"],
+      ["开", "kāi", "Membuka", "To Open", "kai1"]
+    ] },
+    { "id": "zhstudy", "group": "chinese", "name": {"id": "Belajar dan Bahasa", "en": "Study and Language"}, "letters": [
+      ["学习", "xuéxí", "Belajar", "To Study", "xue2xi2"],
       ["看", "kàn", "Melihat", "To Look", "kan4"],
       ["听", "tīng", "Mendengar", "To Listen", "ting1"],
       ["说", "shuō", "Berkata, Berbicara", "To Speak", "shuo1"],
       ["读", "dú", "Membaca", "To Read", "du2"],
       ["写", "xiě", "Menulis", "To Write", "xie3"],
+      ["问", "wèn", "Bertanya", "To Ask", "wen4"],
+      ["回答", "huídá", "Menjawab", "To Answer", "hui2da2"],
+      ["懂", "dǒng", "Mengerti", "To Understand", "dong3"],
+      ["考试", "kǎoshì", "Ujian", "Exam", "kao3shi4"]
+    ] },
+    { "id": "zhmovement", "group": "chinese", "name": {"id": "Gerakan", "en": "Movement"}, "letters": [
       ["去", "qù", "Pergi", "To Go", "qu4"],
       ["来", "lái", "Datang", "To Come", "lai2"],
-      ["买", "mǎi", "Membeli", "To Buy", "mai3"],
-      ["卖", "mài", "Menjual", "To Sell", "mai4"],
       ["坐", "zuò", "Duduk", "To Sit", "zuo4"],
-      ["睡觉", "shuìjiào", "Tidur", "To Sleep", "shui4jiao4"],
-      ["工作", "gōngzuò", "Bekerja", "To Work", "gong1zuo4"],
-      ["学习", "xuéxí", "Belajar", "To Study", "xue2xi2"],
-      ["喜欢", "xǐhuan", "Suka", "To Like", "xi3huan5"],
-      ["爱", "ài", "Cinta", "To Love", "ai4"],
-      ["想", "xiǎng", "Ingin, Berpikir", "To Want, To Think", "xiang3"],
-      ["做", "zuò", "Melakukan, Membuat", "To Do, To Make", "zuo4"],
-      ["开", "kāi", "Membuka", "To Open", "kai1"]
+      ["走", "zǒu", "Berjalan", "To Walk", "zou3"],
+      ["跑", "pǎo", "Berlari", "To Run", "pao3"],
+      ["站", "zhàn", "Berdiri, Stasiun", "To Stand, Station", "zhan4"],
+      ["游泳", "yóuyǒng", "Berenang", "To Swim", "you2yong3"],
+      ["跳舞", "tiàowǔ", "Menari", "To Dance", "tiao4wu3"]
     ] },
-    { "id": "zhdescribe", "group": "chinese", "name": { "id": "Kata Sifat", "en": "Describing Words" }, "letters": [
+    { "id": "zhdescribe", "group": "chinese", "name": {"id": "Ukuran dan Jumlah", "en": "Size and Amount"}, "letters": [
       ["大", "dà", "Besar", "Big", "da4"],
       ["小", "xiǎo", "Kecil", "Small", "xiao3"],
       ["多", "duō", "Banyak", "Many", "duo1"],
       ["少", "shǎo", "Sedikit", "Few", "shao3"],
       ["高", "gāo", "Tinggi", "Tall", "gao1"],
+      ["矮", "ǎi", "Pendek (Badan)", "Short (Person)", "ai3"],
+      ["长", "cháng", "Panjang", "Long", "chang2"],
+      ["短", "duǎn", "Pendek (Benda)", "Short (Thing)", "duan3"]
+    ] },
+    { "id": "zhqualities", "group": "chinese", "name": {"id": "Sifat", "en": "Describing Words"}, "letters": [
       ["新", "xīn", "Baru", "New", "xin1"],
       ["旧", "jiù", "Lama, Usang", "Old (Used)", "jiu4"],
-      ["贵", "guì", "Mahal", "Expensive", "gui4"],
-      ["便宜", "piányi", "Murah", "Cheap", "pian2yi5"],
-      ["热", "rè", "Panas", "Hot", "re4"],
-      ["冷", "lěng", "Dingin", "Cold", "leng3"],
       ["快", "kuài", "Cepat", "Fast", "kuai4"],
       ["慢", "màn", "Lambat", "Slow", "man4"],
       ["漂亮", "piàoliang", "Cantik", "Pretty", "piao4liang5"],
-      ["高兴", "gāoxìng", "Senang", "Happy", "gao1xing4"],
-      ["忙", "máng", "Sibuk", "Busy", "mang2"],
-      ["累", "lèi", "Lelah", "Tired", "lei4"],
-      ["红色", "hóngsè", "Merah", "Red", "hong2se4"],
-      ["白色", "báisè", "Putih", "White", "bai2se4"],
-      ["黑色", "hēisè", "Hitam", "Black", "hei1se4"]
+      ["近", "jìn", "Dekat", "Near", "jin4"],
+      ["远", "yuǎn", "Jauh", "Far", "yuan3"]
+    ] },
+    { "id": "zhcolors", "group": "chinese", "name": {"id": "Warna", "en": "Colors"}, "letters": [
+      ["颜色", "yánsè", "Warna", "Color", "yan2se4"],
+      ["红", "hóng", "Merah", "Red", "hong2"],
+      ["黄色", "huángsè", "Kuning", "Yellow", "huang2se4"],
+      ["蓝", "lán", "Biru", "Blue", "lan2"],
+      ["绿", "lǜ", "Hijau", "Green", "lv4"],
+      ["白", "bái", "Putih", "White", "bai2"],
+      ["黑", "hēi", "Hitam", "Black", "hei1"]
     ] }
   ]
 }
