@@ -88,10 +88,7 @@ export function card(letter) {
   const written = el('b', kana, reading && 'kanji');
   written.lang = langOf(letter);
   const parts = [written, el('span', reading && !isChinese(letter) ? `${reading} (${romaji})` : romaji)]; // a kanji's reading is in hiragana too
-  if (isChinese(letter)) {
-    parts[1].append(toneLines(tonesOf(letter)));
-    if (spokenOf(letter).join() !== syllablesOf(letter).join()) parts[1].append(el('small', t('spokenAs', withTones(letter, tonesOf(letter)))));
-  }
+  if (isChinese(letter) && spokenOf(letter).join() !== syllablesOf(letter).join()) parts[1].append(el('small', t('spokenAs', withTones(letter, tonesOf(letter)))));
   if (indonesian) {
     const meanings = [['id', indonesian], ['en', english]].sort(([a]) => (a === language ? -1 : 1));
     parts.push(...meanings.map(([lang, text], i) => {

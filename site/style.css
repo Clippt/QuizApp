@@ -404,7 +404,7 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
 }
 .part{grid-column:1/-1;margin-top:10px}
 /* Chinese tones */
-.tones{display:inline-flex;gap:3px;margin-left:8px;vertical-align:-.15em}
+.tones{display:inline-flex}
 .tones svg{width:1.15em;height:1.15em;fill:none;stroke:currentcolor;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
 .tones path{stroke-width:1.5;opacity:.35}
 .tones circle{fill:currentcolor;stroke:none}
@@ -418,7 +418,6 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
 .toneGuide div{flex:1;display:grid}
 .toneGuide .listen{flex:none;margin:0;padding:10px;border-color:#fff}
 .toneGuide .listen:hover{background:#3b2760}
-#choices>button .tones{margin-left:auto;font-size:26px}
 #choices>button small{display:block;font-size:14px;font-weight:450}
 
 /* The checklist of quiz categories */

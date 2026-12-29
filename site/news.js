@@ -5,6 +5,9 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['7.1.1', '2026-12-29', [
+    ['Garis nada tidak lagi tampil di samping kata dan pilihan jawaban Mandarin. Garisnya hanya ada di penjelasan empat nada.', 'The tone line no longer shows beside Chinese words and answer choices. It is only in the explanation of the four tones.'],
+  ]],
   ['7.1.0', '2026-12-28', [
     ['Bahasa Mandarin sekarang dimulai dengan bagian Nada, sebelum Kosakata: empat nada, dua nada berurutan, dan nada yang berubah.', 'Chinese now starts with a Tones section, before Vocabulary: the four tones, two tones together, and tones that change.'],
     ['Setiap nada punya penjelasan dan garis yang menunjukkan naik turunnya suara. Latihannya: dengar dan pilih nadanya, ketik yang kamu dengar, dan ucapkan sendiri.', 'Each tone has an explanation and a line that shows how the voice moves. You practice by picking the tone you hear, typing what you hear, and saying it yourself.'],

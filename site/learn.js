@@ -409,7 +409,7 @@ function drawPick() {
     if (type === 'tone') {
       const text = el('span', withTones(letter, option));
       if (option.length === 1) text.append(el('small', t(`tone-${option[0]}`)));
-      pick.append(el('b', i + 1), text, toneLines(option));
+      pick.append(el('b', i + 1), text);
     } else pick.append(el('b', i + 1), type === 'read' ? el('span', answerOf(option)) : written('span', option));
     return pick;
   }));
