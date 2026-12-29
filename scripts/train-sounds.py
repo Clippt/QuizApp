@@ -3,23 +3,25 @@
 It learns from letters, made-up words and the app's own phrases, spoken by all nine VOICEVOX Nemo voices, and from letters
 and made-up words in the Indonesian of eSpeak NG: Indonesians round their lips for u, which someone who only knows Japanese
 hears as o. Voices made from recordings of people who do the same (SVOX Pico, Festival, MBROLA) keep that from being tied to eSpeak's
-mechanical sound. All are changed at random to sound like other people, rooms and microphones. The recordings of real people from recordings.py are not
+mechanical sound. Real people say sentences in Indonesian and Japanese (FLEURS, CC BY 4.0), cut into short parts. All are changed at random to sound like other people, rooms and microphones. The recordings of real people from recordings.py are not
 used for learning, so they show how well it works for a voice that it doesn't know.
 
 Run from the main folder. Making the sounds needs the same as make-audio.py; learning needs: pip install jax optax scipy
   python3 scripts/train-sounds.py speak <folder> <minutes> <libvoicevox_onnxruntime.so> <n0.vvm>
   python3 scripts/train-sounds.py indonesian <folder> <minutes>   (needs espeak-ng)
   python3 scripts/train-sounds.py people <folder> 0              (needs pico2wave, and festival and mbrola with their voices)
+  python3 scripts/train-sounds.py sentences <folder> 0 <id_id> <ja_jp>  (unpacked from storage.googleapis.com/xtreme_translations/FLEURS102; needs scipy, pyopenjtalk; set OMP_NUM_THREADS=1)
   python3 scripts/train-sounds.py learn <folder> <minutes> [more]  (more: go on from the site/sounds.bin that is there)
 """
 import json
 import random
+import re
 import struct
 import subprocess
 import sys
 import time
 from collections import deque
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -78,10 +80,10 @@ def speak(folder, minutes, runtime, model):
     keep(folder, waves, spoken)
 
 
-def keep(folder, waves, spoken):
-    name = Path(folder) / f'{int(time.time())}'
+def keep(folder, waves, spoken, name=None, rate=MADE_AT):
+    name = Path(folder) / (name or f'{int(time.time())}')
     name.parent.mkdir(exist_ok=True, parents=True)
-    np.savez(name.with_suffix('.npz'), x=np.concatenate(waves), n=[len(wave) for wave in waves])
+    np.savez(name.with_suffix('.npz'), x=np.concatenate(waves), n=[len(wave) for wave in waves], rate=rate)
     name.with_suffix('.json').write_text(json.dumps(spoken))
     print(len(waves), 'sounds')
 
@@ -203,6 +205,141 @@ def people(folder):
     print('not made:', missing)
 
 
+INDONESIAN = {'ng': 'N', 'ny': 'ny', 'sy': 'sh', 'kh': 'h', 'c': 'ch', 'v': 'f', 'q': 'k', 'x': 'k s', 'l': 'r'}
+
+
+def sounds_of_word(word):
+    """An Indonesian word, which is written almost as it is said, in the sounds of Japanese."""
+    found = [part for letter in re.findall('ng|ny|sy|kh|[a-z]', word) for part in INDONESIAN.get(letter, letter).split()]
+    return [sound for i, sound in enumerate(found) if i == 0 or sound != found[i - 1]]
+
+
+def texts(folder):
+    """Every sentence in FLEURS (https://huggingface.co/datasets/google/fleurs, CC BY 4.0) that can be read: (file, words)."""
+    for line in (Path(folder) / 'train.tsv').read_text('utf8').splitlines():
+        _, file, raw, plain, *_ = line.split('\t')
+        if re.search('[0-9]', raw):
+            continue
+        if 'id' in Path(folder).name:
+            words = [sounds_of_word(word) for word in plain.split()]
+        else:
+            import pyopenjtalk
+            words = [part.split() for part in pyopenjtalk.g2p(raw).split('pau')]
+        yield Path(folder) / 'audio/train' / file, [word for word in words if word]
+
+
+def hear_plainly(net, seen):
+    """The network of site/pronounce.js, in numpy."""
+    normal = lambda x: (x - x.mean(-1, keepdims=True)) / np.sqrt(x.var(-1, keepdims=True) + 1e-5)
+    rows = len(seen) // 2
+    wide = np.pad(seen, ((2, 4), (0, 0)))
+    state = np.maximum(0, sum(wide[k:k + rows * 2:2] @ net['in'][k] for k in range(5)) + net['inb'])
+    for i, dilation in enumerate(DILATIONS):
+        wide = np.pad(state, ((4 * dilation, 4 * dilation), (0, 0)))
+        around = sum(wide[k * dilation:k * dilation + rows] * net[f'd{i}'][k] for k in range(9))
+        state = state + np.maximum(0, normal(around) * net[f'g{i}'] + net[f'b{i}']) @ net[f'p{i}']
+    out = np.maximum(0, normal(state)) @ net['out'] + net['outb']
+    return out - np.log(np.exp(out - out.max(1, keepdims=True)).sum(1, keepdims=True)) - out.max(1, keepdims=True)
+
+
+def align(heard, wanted):
+    """The row (20 ms) in which each sound begins and ends, and how well it fits."""
+    path = np.array([0] + [one for sound in wanted for one in (sound, 0)])
+    fits = heard[:, path]
+    best = np.full(len(path), -np.inf)
+    best[:2] = fits[0, :2]
+    steps = np.zeros(fits.shape, np.int8)
+    skip = np.zeros(len(path), bool)
+    skip[3::2] = path[3::2] != path[1:-2:2]
+    for row in range(1, len(fits)):
+        ways = np.stack([best, np.r_[-np.inf, best[:-1]], np.where(skip, np.r_[-np.inf, -np.inf, best[:-2]], -np.inf)])
+        steps[row] = ways.argmax(0)
+        best = ways.max(0) + fits[row]
+    at = len(path) - 1 if best[-1] > best[-2] else len(path) - 2
+    places = [[None, None, 0] for _ in wanted]
+    for row in range(len(fits) - 1, -1, -1):
+        if at % 2:
+            place = places[at // 2]
+            place[0] = row
+            place[1] = row if place[1] is None else place[1]
+            place[2] = min(place[2], fits[row, at])
+        at -= int(steps[row, at])
+    return places
+
+
+def pieces(job):
+    """Cuts the recording of a sentence where the speaker pauses: whole parts, and the first syllable after a pause, said slower."""
+    from scipy.io import wavfile
+
+    file, words = job
+    numbers = {sound: i + 1 for i, sound in enumerate(SOUNDS)}
+    words = [[sound.lower() if sound in 'AIUEO' else sound for sound in word] for word in words]
+    if any(sound not in numbers for word in words for sound in word):
+        return []
+    wave = wavfile.read(file)[1].astype(np.float32)
+    wave /= np.abs(wave).max() + 1e-9
+    net = pieces.net = getattr(pieces, 'net', None) or known()
+    flat = [sound for word in words for sound in word]
+    heard = hear_plainly(net, picture(wave))
+    if len(heard) < 2 * len(flat):
+        return []
+    places = align(heard, [numbers[sound] for sound in flat])
+    if any(place[0] is None for place in places):
+        return []
+    levels = np.sqrt((wave[:len(wave) // 320 * 320].reshape(-1, 320) ** 2).mean(1))
+    still = levels < np.percentile(levels, 90) * 10 ** (-22 / 20)
+    cuts, at = [(0, 0)], 0  # (sound, row)
+    for word in words[:-1]:
+        at += len(word)
+        rows = np.arange(places[at - 1][1] + 1, places[at][0] + 1)
+        rows = rows[(rows < len(still))]
+        if still[rows].sum() >= 3:
+            quiet = rows[still[rows]]
+            cuts.append((at, int(quiet[len(quiet) // 2])))
+    cuts.append((len(flat), len(levels)))
+    made = []
+    for (first, start), (last, end) in zip(cuts, cuts[1:]):
+        fits = [max(place[2], -12) for place in places[first:last]]
+        if np.mean(fits) < -6 or last - first < 2:
+            continue
+        if end - start <= 230:
+            made.append((flat[first:last], wave[start * 320:end * 320]))
+        size = 1 if flat[first] in 'aiueo' else 2
+        if flat[first + size - 1] in 'aiueo' and min(fits[:size]) > -3 and last > first + size and flat[first + size] not in 'aiueoN':
+            stop = places[first + size][0] - 1  # just before the next consonant
+            if stop - places[first + size - 1][0] >= 2:
+                part = wave[start * 320:stop * 320 + 160].copy()
+                part[-480:] *= np.linspace(1, 0, 480)
+                slower = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af', f'atempo={random.uniform(0.5, 0.85):.2f}',
+                                         '-f', 'f32le', '-'], input=part.tobytes(), capture_output=True).stdout
+                made.append((flat[first:first + size], np.frombuffer(slower, np.float32)))
+    return [(sounds, (np.clip(one, -1, 1) * 32767).astype(np.int16)) for sounds, one in made if len(one) > RATE / 10]
+
+
+def known():
+    data = (ROOT / 'site/sounds.bin').read_bytes()
+    shapes = {name: (-1, WIDTH) for name in 'dp'} | {'i': (5, BANDS, WIDTH), 'o': (WIDTH, len(SOUNDS) + 1)}
+    length = struct.unpack('<I', data[:4])[0]
+    numbers, at, net = np.frombuffer(data[4 + length:], np.int8), 0, {}
+    for one in json.loads(data[4:4 + length])['tensors']:
+        rows = numbers[at:at + one['size']].reshape(-1, len(one['rows'])).astype(np.float32) * np.array(one['rows'], np.float32)
+        at += one['size']
+        name = one['name']
+        net[name] = rows.reshape(shapes['i']) if name == 'in' else rows[0] if name.endswith('b') or name[0] in 'bg' else rows
+    return net
+
+
+def sentences(folder, minutes, *sources):
+    """Real people: sentences from FLEURS in Indonesian and Japanese, cut into parts."""
+    for source in sources:
+        jobs = list(texts(source))
+        with ProcessPoolExecutor(4) as workers:
+            found = [one for some in workers.map(pieces, jobs, chunksize=20) for one in some]
+        random.shuffle(found)
+        keep(folder, [wave for _, wave in found], [('sentences', sounds) for sounds, _ in found], Path(source).name, RATE)
+        print(source, 'syllables', sum(len(sounds) < 3 for sounds, _ in found), 'minutes', sum(len(wave) for _, wave in found) / RATE / 60)
+
+
 def load(folder):
     """(person, sounds as numbers, samples) for everything that was made."""
     numbers = {sound: i + 1 for i, sound in enumerate(SOUNDS)}
@@ -210,14 +347,16 @@ def load(folder):
     for file in sorted(Path(folder).glob('*.npz')):
         made = np.load(file)
         samples, start = made['x'], 0
+        rate = int(made['rate']) if 'rate' in made else MADE_AT
         for length, (person, sounds) in zip(made['n'], json.loads(file.with_suffix('.json').read_text())):
             wave = samples[start:start + length].astype(np.float32) / 32768
             start += length
             sounds = [sound.lower() if sound in 'AIUEO' else sound for sound in sounds if sound != 'pau']  # a capital is a whispered vowel
             if any(sound not in numbers for sound in sounds):
                 continue
-            smooth = np.convolve(wave, np.ones(2) / 2, 'same')
-            wave = np.interp(np.arange(0, len(wave) - 1, MADE_AT / RATE), np.arange(len(wave)), smooth)
+            if rate != RATE:
+                smooth = np.convolve(wave, np.ones(2) / 2, 'same')
+                wave = np.interp(np.arange(0, len(wave) - 1, rate / RATE), np.arange(len(wave)), smooth).astype(np.float32)
             loud = np.flatnonzero(np.abs(wave) > np.abs(wave).max() * 0.01)
             found.append((person, [numbers[sound] for sound in sounds], wave[max(0, loud[0] - 400):loud[-1] + 800]))
     return found
@@ -253,6 +392,16 @@ def speech(wave):
     return wave[max(0, loud[0] - 12) * STEP:(loud[-1] + 13) * STEP]
 
 
+def clicked(wave, chance):
+    """With the click of a mouse, or a few, somewhere around the voice."""
+    for _ in range(chance.integers(1, 4)):
+        length = int(chance.uniform(0.003, 0.02) * RATE)
+        at = chance.integers(0, max(1, len(wave) - length))
+        ring = np.sin(2 * np.pi * chance.uniform(500, 5000) * np.arange(length) / RATE) + chance.standard_normal(length)
+        wave[at:at + length] += (np.abs(wave).max() * chance.uniform(0.05, 0.8) * ring * np.exp(-4 * np.arange(length) / length))[:len(wave) - at]
+    return wave
+
+
 def another(wave, chance):
     """The same sound from another person, room and microphone."""
     from scipy.fft import irfft, next_fast_len, rfft
@@ -275,6 +424,8 @@ def another(wave, chance):
     wave = irfft(parts * 10 ** (decibels / 20), size)
     hiss = irfft(rfft(noise(size)) * np.maximum(np.arange(len(parts)), 20.0) ** -chance.uniform(0, 0.8), size)
     wave = wave + hiss * np.sqrt((wave ** 2).mean() / (hiss ** 2).mean()) * 10 ** (-chance.uniform(8, 45) / 20)
+    if chance.random() < 0.1:
+        wave = clicked(wave, chance)
     kind = chance.random()  # the app leaves the silence out, but a click of the mouse can keep it in
     if kind < 0.7:
         wave = speech(wave)
@@ -330,7 +481,10 @@ def learn(folder, minutes, more=None):
     made = load(folder)
     foreign = [one for one in made if one[0] == 'indonesian']
     real = [one for one in made if one[0] == 'people']
-    made = [one for one in made if one[0] not in ('indonesian', 'people')]
+    sentence = [one for one in made if one[0] == 'sentences']
+    parts = [one for one in sentence if 1.1 * RATE <= len(one[2]) < 3.6 * RATE]
+    syllables = [one for one in sentence if len(one[2]) < 1.5 * RATE and len(one[1]) <= 8]
+    made = [one for one in made if one[0] not in ('indonesian', 'people', 'sentences')]
     short = [one for one in made if len(one[2]) < 1.5 * RATE]
     long = [one for one in made if 1.1 * RATE <= len(one[2]) < 3.6 * RATE]
 
@@ -340,7 +494,7 @@ def learn(folder, minutes, more=None):
         seen, wanted = np.zeros((count, frames, BANDS), np.float32), np.zeros((count, most), np.int32)
         lengths, amounts = [], []
         while len(lengths) < count:
-            some = pool if pool is long else [pool, foreign, real][chance.choice(3, p=[0.5, 0.12, 0.38])]
+            some = [long, parts][chance.integers(2)] if pool is long else [pool, foreign, real, syllables][chance.choice(4, p=[0.35, 0.1, 0.25, 0.3])]
             _, sounds, wave = some[chance.integers(len(some))]
             one = another(wave, chance)
             if len(one) > frames or len(sounds) > most:
@@ -395,4 +549,4 @@ def save(net):
 
 if __name__ == '__main__':
     task, folder, minutes, *rest = sys.argv[1:]
-    {'speak': speak, 'indonesian': indonesian, 'people': lambda folder, _: people(folder), 'learn': learn}[task](folder, float(minutes), *rest)
+    {'speak': speak, 'indonesian': indonesian, 'people': lambda folder, _: people(folder), 'sentences': sentences, 'learn': learn}[task](folder, float(minutes), *rest)

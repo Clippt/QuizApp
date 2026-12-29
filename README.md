@@ -26,7 +26,8 @@ The host has to keep the page open during the game.
 - `site/kana.js`: turns typed romaji into hiragana or katakana, and checks typed answers
 - `site/record.js`: records a voice to play it back. Nothing is sent anywhere
 - `site/pronounce.js` and `site/sounds.bin`: check on the device what someone said, with a small neural network
-  that learned from VOICEVOX Nemo, eSpeak NG, SVOX Pico, Festival and MBROLA voices. The MBROLA voices may only be used in
+  that learned from VOICEVOX Nemo, eSpeak NG, SVOX Pico, Festival and MBROLA voices, and from real people
+  in Indonesian and Japanese ([FLEURS](https://huggingface.co/datasets/google/fleurs), Google, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The MBROLA voices may only be used in
   things that aren't sold, so train it again without them before selling the app
 - `site/mandarin.js` and the folder `site/mandarin`: the same for Chinese, tones included, also on the device. The network is
   [sherpa-onnx-kws-zipformer-wenetspeech-3.3M](https://github.com/k2-fsa/sherpa-onnx/releases/tag/kws-models) (Apache 2.0), which learned from

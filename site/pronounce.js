@@ -11,6 +11,8 @@ const STEP = 160;
 const WINDOW = 400;
 const BANDS = 40;
 const AROUND = 12;    // steps that are kept before and after the voice
+const CLICK = 4;      // steps that a click lasts at most
+const PAUSE = 6;      // steps
 const SOFTEST = 10 ** (-25 / 20); // of the loudest step: what is softer is silence
 const TOO_QUIET = 0.004;
 
@@ -52,12 +54,28 @@ export function transform(real, imaginary) {
   }
 }
 
-// Leaves out the silence before and after the voice. With it, the network doesn't hear the first consonant.
+// Leaves out what isn't the voice: silence, which hides the first consonant from the network, and the click of the mouse that
+// started or stopped the recording.
 export function speech(sound) {
   const levels = Array.from({ length: Math.floor(sound.length / STEP) }, (_, i) => Math.sqrt(sound.subarray(i * STEP, (i + 1) * STEP).reduce((sum, value) => sum + value * value, 0) / STEP));
-  const softest = Math.max(...levels) * SOFTEST;
-  const isLoud = level => level > softest;
-  return sound.slice(Math.max(0, levels.findIndex(isLoud) - AROUND) * STEP, (levels.findLastIndex(isLoud) + 1 + AROUND) * STEP);
+  // A voice stays loud for a while, a click doesn't: the softest of each few steps in a row leaves clicks out.
+  const lasting = levels.map((_, i) => Math.min(...levels.slice(i, i + CLICK + 1)));
+  const softest = Math.max(...lasting) * SOFTEST;
+  const parts = []; // [first, last] of what is loud, together when the pause between is as short as in a consonant
+  levels.forEach((level, i) => {
+    if (level <= softest) return;
+    if (parts.length && i - parts.at(-1)[1] <= PAUSE) parts.at(-1)[1] = i;
+    else parts.push([i, i]);
+  });
+  const loudest = lasting.indexOf(Math.max(...lasting));
+  const isVoice = ([first, last]) => (first <= loudest && loudest <= last) || lasting.slice(first, last + 1).some(level => level > softest);
+  const voice = parts.map(isVoice);
+  const [first, last] = [voice.indexOf(true), voice.lastIndexOf(true)];
+  if (first < 0) return sound;
+  // Not so far around it that a click comes back in.
+  const from = Math.max(0, parts[first][0] - AROUND, (parts[first - 1]?.[1] ?? -2) + 2);
+  const to = Math.min(parts[last][1] + 1 + AROUND, (parts[last + 1]?.[0] ?? Infinity) - 1);
+  return sound.slice(from * STEP, to * STEP);
 }
 
 export function picture(sound) {
@@ -252,6 +270,7 @@ export function likelihood(heard, total, wanted) {
 // between letters with the same vowel it takes more to say that it was wrong.
 const LETTER_MARGIN = 2;
 const SAME_VOWEL_MARGIN = 4;
+const ONLY_VOWEL_MARGIN = 6; // when only the vowel was heard, as noise in a room can hide the consonant
 const WORST = -3.5;         // for a word or phrase: the least it may fit, per sound
 
 // What was said, compared with the letter that was asked: { isRight, heardAs }, where heardAs is another letter it sounded
@@ -272,7 +291,7 @@ export function judge(ear, sound, letter, others) {
     if (fit > best) { best = fit; closest = other; }
   }
   const isSame = closest === letter || soundsOf(closest[1]).join() === soundsOf(letter[1]).join();
-  const margin = closest[1].at(-1) === letter[1].at(-1) ? SAME_VOWEL_MARGIN : LETTER_MARGIN;
+  const margin = closest[1].at(-1) !== letter[1].at(-1) ? LETTER_MARGIN : /^[aiueo]$/.test(soundsOf(closest[1]).join('')) ? ONLY_VOWEL_MARGIN : SAME_VOWEL_MARGIN;
   if (letter.length < 3) return { isRight: isSame || own >= best - margin, heardAs: isSame ? undefined : closest };
   let free = 0;
   for (let start = 0; start < heard.length; start += total) free += Math.max(...heard.subarray(start, start + total));
