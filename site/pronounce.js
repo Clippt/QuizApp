@@ -250,9 +250,9 @@ export function likelihood(heard, total, wanted) {
 
 // How much less likely a single letter may be than the one it sounds most like. Consonants are short and hard to hear, so
 // between letters with the same vowel it takes more to say that it was wrong.
-const LETTER_MARGIN = 1.5;
-const SAME_VOWEL_MARGIN = 3;
-const WORST = -2.5;         // for a word or phrase: the least it may fit, per sound
+const LETTER_MARGIN = 2;
+const SAME_VOWEL_MARGIN = 4;
+const WORST = -3.5;         // for a word or phrase: the least it may fit, per sound
 
 // What was said, compared with the letter that was asked: { isRight, heardAs }, where heardAs is another letter it sounded
 // like, or { isQuiet: true }. others are the letters, words or phrases it could be confused with.
