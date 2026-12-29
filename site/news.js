@@ -5,6 +5,9 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['7.1.2', '2026-12-29', [
+    ['Tes bicara bahasa Jepang lebih tepat: jeda sebelum kamu berbicara tidak lagi membuat huruf pertama salah terdengar, misalnya “no” menjadi “do” atau “ni” menjadi “hi”.', 'The Japanese speaking test hears better: the pause before you speak no longer makes it mishear the first sound, such as “no” as “do” or “ni” as “hi”.'],
+  ]],
   ['7.1.1', '2026-12-29', [
     ['Garis nada tidak lagi tampil di samping kata dan pilihan jawaban Mandarin. Garisnya hanya ada di penjelasan empat nada.', 'The tone line no longer shows beside Chinese words and answer choices. It is only in the explanation of the four tones.'],
   ]],

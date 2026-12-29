@@ -246,6 +246,13 @@ def picture(wave):
     return ((logs - means / 2 - means.mean() / 2) / 3).astype(np.float32)
 
 
+def speech(wave):
+    """Leaves out the silence before and after. The same as speech() in site/pronounce.js."""
+    levels = np.sqrt((wave[:len(wave) // STEP * STEP].reshape(-1, STEP) ** 2).mean(1))
+    loud = np.flatnonzero(levels > levels.max() * 10 ** (-25 / 20))
+    return wave[max(0, loud[0] - 12) * STEP:(loud[-1] + 13) * STEP]
+
+
 def another(wave, chance):
     """The same sound from another person, room and microphone."""
     from scipy.fft import irfft, next_fast_len, rfft
@@ -259,7 +266,7 @@ def another(wave, chance):
         echo *= chance.uniform(0.02, 0.25) / np.sqrt((echo ** 2).sum())
         echo[0] = 1
         wave = oaconvolve(wave, echo)
-    wave = np.pad(wave, [int(chance.uniform(0, 0.5) * RATE) for _ in range(2)])
+    wave = np.pad(wave, [int(chance.uniform(0, 0.8 if len(wave) < RATE else 0.4) * RATE) for _ in range(2)])
     size = next_fast_len(len(wave), True)
     parts = rfft(np.pad(wave, (0, size - len(wave))))
     place = np.linspace(0, 1, len(parts))
@@ -268,6 +275,11 @@ def another(wave, chance):
     wave = irfft(parts * 10 ** (decibels / 20), size)
     hiss = irfft(rfft(noise(size)) * np.maximum(np.arange(len(parts)), 20.0) ** -chance.uniform(0, 0.8), size)
     wave = wave + hiss * np.sqrt((wave ** 2).mean() / (hiss ** 2).mean()) * 10 ** (-chance.uniform(8, 45) / 20)
+    kind = chance.random()  # the app leaves the silence out, but a click of the mouse can keep it in
+    if kind < 0.7:
+        wave = speech(wave)
+    elif kind < 0.85:
+        wave = np.pad(wave, [int(chance.uniform(0, 0.3) * RATE) for _ in range(2)])
     seen = picture(wave)
     for _ in range(chance.integers(0, 3)):  # so that it doesn't rely on one band
         band = chance.integers(0, BANDS - 4)

@@ -10,7 +10,8 @@ const SIZE = 512;  // samples per Fourier transform
 const STEP = 160;
 const WINDOW = 400;
 const BANDS = 40;
-const QUIET = 0.2 * RATE; // silence added on both sides
+const AROUND = 12;    // steps that are kept before and after the voice
+const SOFTEST = 10 ** (-25 / 20); // of the loudest step: what is softer is silence
 const TOO_QUIET = 0.004;
 
 /* The recording as a picture of its sound: how loud each band is, every 10 ms */
@@ -49,6 +50,14 @@ export function transform(real, imaginary) {
       }
     }
   }
+}
+
+// Leaves out the silence before and after the voice. With it, the network doesn't hear the first consonant.
+export function speech(sound) {
+  const levels = Array.from({ length: Math.floor(sound.length / STEP) }, (_, i) => Math.sqrt(sound.subarray(i * STEP, (i + 1) * STEP).reduce((sum, value) => sum + value * value, 0) / STEP));
+  const softest = Math.max(...levels) * SOFTEST;
+  const isLoud = level => level > softest;
+  return sound.slice(Math.max(0, levels.findIndex(isLoud) - AROUND) * STEP, (levels.findLastIndex(isLoud) + 1 + AROUND) * STEP);
 }
 
 export function picture(sound) {
@@ -251,10 +260,8 @@ export function judge(ear, sound, letter, others) {
   let peak = 0;
   for (const value of sound) peak = Math.max(peak, Math.abs(value));
   if (peak < TOO_QUIET || sound.length < RATE / 10) return { isQuiet: true };
-  const padded = new Float32Array(sound.length + 2 * QUIET);
-  padded.set(sound, QUIET);
   const total = ear.sounds.length + 1;
-  const heard = hear(ear, picture(padded));
+  const heard = hear(ear, picture(speech(sound)));
   const wantedOf = ([, romaji]) => soundsOf(romaji).map(name => ear.sounds.indexOf(name) + 1);
   const fits = one => likelihood(heard, total, wantedOf(one));
   const own = fits(letter);
