@@ -19,8 +19,7 @@ from loudness import finish
 
 ROOT = Path(__file__).parent.parent
 FOLDER = ROOT / 'site/audio/zh'
-RECORDINGS = 'https://raw.githubusercontent.com/hugolpz/audio-cmn/master/64k/'
-PACE = 0.88  # of the speed it was recorded at
+RECORDINGS = 'https://raw.githubusercontent.com/hugolpz/audio-cmn/master/'
 RATE = 32000
 # Words without a recording, put together from others. :1 and :2 are the first and second syllable of a word, and / leaves out
 # the end of a third tone, which only rises again when nothing follows. Letters are syllables on their own.
@@ -28,17 +27,16 @@ RATE = 32000
 JOINED = {
     '你好': '泥 好', '您好': '您 好', '早上': 'zao3/ shang4', '早上好': 'zao3/ shang4 hao3', '晚上好': '晚上 好', '晚安': '晚饭:1 安',
     '不客气': '不但:1 客气', '很好': 'hen2 hao3', '生日快乐': '生日 快乐', '第一': '第 一', '面条': 'mian4 tiao2', '牛肉': '牛 肉',
-    '中国': '中间:1 外国:2', '北京': 'bei3 jing1',
+    '爸': '爸爸:1', '中国': '中间:1 外国:2', '北京': 'bei3 jing1',
 }
-# These were clearer at the speed they were recorded at, and these clearer as a syllable of the other speaker.
-FULL_PACE = {'耳朵', '面包', '银行', '西瓜', '葡萄', '菜单', '公共汽车', '城市', '请', '短'}
-SYLLABLES = set('百冷下做六点坐长远脸九家')
-JOINED_PACE = 1.15  # single syllables are said slowly
+# These were clearer as a syllable of the other speaker.
+SYLLABLES = set('百冷下六点长远脸九')
+JOINED_PACE = 1.15  # single syllables are said slowly. rubberband keeps a voice natural, atempo makes it sound like a robot
 
 
 @cache
 def recording(name):
-    folder = 'syllabs' if name.isascii() else 'hsk'
+    folder = '64k/syllabs' if name.isascii() else '96k/hsk'  # there are no syllables in 96k
     try:
         return urllib.request.urlopen(f'{RECORDINGS}{folder}/cmn-{urllib.parse.quote(name)}.mp3', timeout=30).read()
     except urllib.error.HTTPError as error:
@@ -59,7 +57,7 @@ def samples(sound, filters):
 def piece(part):
     """One syllable or word of a joined one, equally loud, without a click at its ends."""
     name, _, which = part.rstrip('/').partition(':')
-    voice = samples(recording(name), f'atempo={1 if which else JOINED_PACE}')
+    voice = samples(recording(name), 'anull' if which else f'rubberband=tempo={JOINED_PACE}:formant=preserved:pitchq=quality')
     if which:  # cuts where the voice is weakest
         step = RATE // 100
         levels = np.array([np.abs(np.fft.rfft(voice[i:i + 2 * step]))[2:40].sum() for i in range(0, len(voice) - 2 * step, step)])
@@ -84,7 +82,7 @@ def make(word, numbered):
     sound = recording(word) or recording(numbered)
     if not sound:
         sys.exit(f'{word} has no recording: add it to JOINED')
-    return finish(sound, f'atempo={1 if word in FULL_PACE else PACE}')
+    return finish(sound)
 
 
 def file_name(numbered):

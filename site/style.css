@@ -14,7 +14,10 @@ h2:focus{outline:0}
 #prompt{display:grid;place-items:center;min-width:min(280px,100%);padding:4px 28px 12px;border-radius:16px;background:var(--ink);color:#fff;font-size:clamp(84px,17vw,132px);line-height:1.2}
 #options:lang(ja) button>span{font-size:34px;font-weight:700;line-height:1.2}
 #counts{grid-template-columns:repeat(4,minmax(0,1fr))}
-#counts span{text-align:center}
+#times,#pauses{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+:is(#counts,#times,#pauses) span{padding-inline:8px;text-align:center}
+#setup #tickRow{margin-top:14px}
+#setup #tickRow h3{flex-basis:0}
 .phrase #prompt{padding:18px 28px 20px;font-size:clamp(28px,6vw,50px);font-stretch:100%;line-height:1.35;text-align:center}
 .phrase #options button>span{font-size:18px}
 .phrase #options:lang(ja) button>span{font-size:20px}
@@ -225,12 +228,12 @@ button:hover{background:#ffd45c}
 .lead{margin:14px 0 26px;font-size:20px;max-width:26em}
 fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 legend{padding:0;margin-bottom:10px;font-weight:650}
-fieldset label{position:relative;display:block}
-fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-fieldset span{display:block;height:100%;padding:10px 16px;border:2px solid var(--ink);border-radius:10px;font-weight:650}
-fieldset input:hover+span{background:#ffd45c}
-fieldset input:checked+span{background:var(--ink);color:#fff}
-fieldset input:focus-visible+span{outline:4px solid var(--ink);outline-offset:3px}
+:is(fieldset,.ticks) label{position:relative;display:block}
+:is(fieldset,.ticks) input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+:is(fieldset,.ticks) span{display:block;height:100%;padding:10px 16px;border:2px solid var(--ink);border-radius:10px;font-weight:650}
+:is(fieldset,.ticks) input:hover+span{background:#ffd45c}
+:is(fieldset,.ticks) input:checked+span{background:var(--ink);color:#fff}
+:is(fieldset,.ticks) input:focus-visible+span{outline:4px solid var(--ink);outline-offset:3px}
 fieldset small{display:block;font-size:15px;font-weight:450}
 #who{display:flex;align-items:center;gap:16px;font-weight:650}
 #menu{display:flex;flex-wrap:wrap;gap:0 18px;flex-basis:100%}
@@ -424,12 +427,25 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
 #tickRow{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 #tickRow h3{flex:1 1 240px;margin:0}
 #chosen{font-weight:650}
-#languageSets{display:grid;gap:16px}
-.ticks{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+#setGroups{display:grid;gap:10px}
+#setGroups details{border:2px solid var(--ink);border-radius:14px}
+#setGroups summary{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2px 12px;padding:14px 16px;border-radius:12px;cursor:pointer;list-style:none}
+#setGroups summary::-webkit-details-marker{display:none}
+#setGroups summary::after{content:"";width:9px;height:9px;margin:0 4px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-2px,-2px)}
+#setGroups [open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+#setGroups summary:hover{background:#ffd45c}
+#setGroups summary:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+#setGroups em{padding:1px 10px;border:2px solid var(--ink);border-radius:20px;font-style:normal;font-weight:650;font-size:15px}
+#setGroups .some em{background:var(--ink);color:#fff}
+#setGroups summary small{order:1;grid-column:1/-1;font-size:15px}
+#setGroups summary small:empty,#setGroups [open]>summary small{display:none}
+.tickGroup{margin:0 16px 12px}
+#setGroups .ticks{padding:0 16px 16px}
+.ticks{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .ticks span{position:relative;display:flex;align-items:center;min-height:52px;padding-left:48px}
 .ticks span::before{content:"";position:absolute;left:14px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:2px solid currentcolor;border-radius:5px;font-size:17px;line-height:18px;text-align:center}
 .ticks input:checked+span::before{content:"✓"}
-#summary div:first-child{flex-basis:100%}
+#summary .wide{flex-basis:100%}
 .trivia #prompt{padding:18px 26px 20px;border-radius:16px;font-size:clamp(21px,3.6vw,32px);font-stretch:100%;line-height:1.3;text-align:center;text-wrap:balance}
 #scripts{grid-template-columns:repeat(3,minmax(0,1fr))}
 #scripts[hidden]{display:none}

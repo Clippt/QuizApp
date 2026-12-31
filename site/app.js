@@ -281,10 +281,48 @@ function receive(message) {
   })[message.type]?.(message);
 }
 
-// The checklist of categories.
+/* The checklist of categories, in groups that open and close: general knowledge, and each script of the languages */
+
+const setGroups = () => [
+  { id: 'general', name: t('general'), sets: data.trivia.map(({ id, name }) => ({ id, name: name[language] })) },
+  ...scripts.map(script => ({
+    id: script,
+    name: script === 'chinese' ? t('chineseLong') : t('japaneseIn', scriptNames[script]),
+    sets: inLearningOrder(data).filter(set => scriptOfSet(set) === script).map(({ id, name, part }) => ({ id, name: name[language], part: part?.[language] })),
+  })),
+];
+
+function drawSetGroups() {
+  $('setGroups').replaceChildren(...setGroups().map(({ id, name, sets }) => {
+    const group = el('details');
+    group.id = `group-${id}`;
+    group.open = id === 'general';
+    const title = el('summary');
+    title.append(el('strong', name), el('em'), el('small'));
+    const all = el('button', undefined, 'tickGroup');
+    all.type = 'button';
+    const ticks = el('div', undefined, 'ticks');
+    ticks.append(...choices('set', sets));
+    for (const box of ticks.querySelectorAll('input')) box.type = 'checkbox';
+    all.addEventListener('click', () => {
+      const boxes = [...ticks.querySelectorAll('input')];
+      const isAll = boxes.every(box => box.checked);
+      for (const box of boxes) box.checked = !isAll;
+      $('setup').dispatchEvent(new Event('change'));
+    });
+    group.append(title, all, ticks);
+    return group;
+  }));
+}
+
 function tickTopics(sets) {
   for (const box of topicBoxes()) box.checked = sets.includes(box.value);
 }
+
+// What is chosen in each group, in short: every name, or that it's all of them.
+const inGroups = chosenSets => setGroups()
+  .map(({ id, name, sets }) => ({ id, name, total: sets.length, names: sets.filter(set => chosenSets.includes(set.id)).map(set => set.name) }))
+  .map(group => ({ ...group, text: group.names.length === group.total ? t('allOfThem', group.total) : group.names.join(', ') }));
 
 function drawChosen({ sets, direction, count }) {
   const best = store.get(bestKey({ sets, direction, count }));
@@ -292,19 +330,26 @@ function drawChosen({ sets, direction, count }) {
     : t(sets.length === 1 ? 'chosenOne' : 'chosenMany', sets.length, count) + (best === null ? '' : t('best', points(Number(best))));
   $('chosen').classList.toggle('problem', !sets.length);
   $('directions').hidden = !sets.some(isLanguage);
+  for (const { id, total, names, text } of inGroups(sets)) {
+    const group = $(`group-${id}`);
+    group.classList.toggle('some', names.length > 0);
+    group.querySelector('em').textContent = `${names.length}/${total}`;
+    group.querySelector('small').textContent = text;
+    group.querySelector('.tickGroup').textContent = t(names.length === total ? 'tickNone' : 'tickAll');
+  }
 }
 
 function showLobby({ players, sets, direction, count, seconds, pause }) {
   for (const node of document.querySelectorAll('.hostOnly')) node.hidden = !hosting();
   $('guestSetup').hidden = hosting();
   $('summary').replaceChildren(...[
-    [t('category'), [...data.trivia, ...data.sets].filter(({ id }) => sets.includes(id)).map(({ name }) => name[language]).join(', ') || '–'],
+    ...(sets.length ? inGroups(sets).filter(({ names }) => names.length).map(({ name, text }) => [name, text, 'wide']) : [[t('category'), '–', 'wide']]),
     ...(sets.some(isLanguage) ? [[t('direction'), nameOf(directions, direction)]] : []),
     [t('questions'), count],
     [t('time'), seconds ? t('seconds', seconds) : t('noTimer')],
     [t('pause'), pause ? t('seconds', pause) : t('untilHost')],
-  ].map(([term, value]) => {
-    const item = el('div');
+  ].map(([term, value, className]) => {
+    const item = el('div', undefined, className);
     item.append(el('dt', term), el('dd', value));
     return item;
   }));
@@ -540,18 +585,7 @@ async function boot() {
   } catch { /* no storage: start empty */ }
 
   $('directions').append(...choices('direction', directions, directions[0].id));
-  const ticks = list => {
-    const boxes = choices('set', list);
-    for (const box of boxes) box.firstElementChild.type = 'checkbox';
-    return boxes;
-  };
-  $('generalSets').append(...ticks(data.trivia.map(({ id, name }) => ({ id, name: name[language] }))));
-  $('languageSets').append(...scripts.map(script => {
-    const group = el('fieldset', undefined, 'ticks');
-    group.append(el('legend', script === 'chinese' ? t('chineseLong') : t('japaneseIn', scriptNames[script])),
-      ...ticks(inLearningOrder(data).filter(set => scriptOfSet(set) === script).map(({ id, name }) => ({ id, name: name[language] }))));
-    return group;
-  }));
+  drawSetGroups();
   const general = data.trivia.map(({ id }) => id);
   const kept = (store.get('sets') ?? '').split(' ').filter(id => general.includes(id) || isLanguage(id));
   tickTopics(kept.length ? kept : general);
@@ -607,7 +641,6 @@ async function boot() {
     game.setup(setup);
   };
   on('setup', 'change', setUp);
-  on('tickAll', 'click', () => { tickTopics([...general, ...chosenSetup().sets]); setUp(); });
   on('tickNone', 'click', () => { tickTopics([]); setUp(); });
   on('start', 'click', () => game.start());
   on('next', 'click', () => (game.phase === 'question' ? game.reveal() : game.next()));

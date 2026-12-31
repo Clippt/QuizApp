@@ -5,6 +5,11 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['7.2.0', '2026-12-31', [
+    ['Saat membuat kuis, pengaturan permainan (jumlah soal, waktu per soal, dan jeda) sekarang ada di atas.', 'When you set up a quiz, the game settings (number of questions, time per question and pause) now come first.'],
+    ['Kategori kuis dirapikan dalam kelompok yang bisa dibuka dan ditutup, dengan jumlah dan nama kategori yang dipilih.', 'Quiz categories are tidied into groups that open and close, and show how many and which ones are chosen.'],
+    ['Suara Mandarin dibuat ulang dengan kecepatan aslinya, supaya tidak terdengar seperti robot, misalnya 爸.', 'The Chinese sounds are made again at their natural speed, so they no longer sound like a robot, such as 爸.'],
+  ]],
   ['7.1.4', '2026-12-29', [
     ['Tes bicara bahasa Jepang sekarang juga belajar dari rekaman 4 jam suara orang Indonesia dan Jepang asli, jadi lebih mengenali suaramu.', 'The Japanese speaking test has now also learned from 4 hours of real Indonesian and Japanese speakers, so it should understand your voice better.'],
     ['Bunyi klik mouse dan suara ruangan lebih jarang mengganggu tes bicara.', 'Mouse clicks and noise in the room disturb the speaking test less.'],
