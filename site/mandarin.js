@@ -69,11 +69,11 @@ export async function openEar(ort, read) {
   return { ort, encoder, decoder, joiner, names, numbers: new Map(names.map((name, i) => [name, i])), written: new Map(), prior: new Map() };
 }
 
-async function encode({ ort, encoder }, { count, values }) {
+async function encode({ ort, encoder }, { count, values }, most = Infinity) {
   let memory = { processed_lens: new ort.Tensor('int64', new BigInt64Array(1), [1]) };
   for (const [name, size] of Object.entries(MEMORY)) memory[name] = new ort.Tensor('float32', new Float32Array(size.reduce((a, b) => a * b)), size);
   const found = [];
-  for (let start = 0; start + CHUNK <= count; start += ADVANCE) {
+  for (let start = 0; start + CHUNK <= count && found.length < most; start += ADVANCE) {
     const x = new ort.Tensor('float32', values.slice(start * BANDS, (start + CHUNK) * BANDS), [1, CHUNK, BANDS]);
     const out = await encoder.run({ x, ...memory });
     memory = Object.fromEntries(Object.keys(memory).map(name => [name, out[`new_${name}`]]));
@@ -83,6 +83,16 @@ async function encode({ ort, encoder }, { count, values }) {
   let at = 0;
   for (const part of found) { all.set(part, at); at += part.length; }
   return all;
+}
+
+// What the encoder alone notices in a recording, for pronounce.js, as it knows many real voices: WIDTH numbers for every 40 ms.
+export const openEncoder = async (ort, read) => ({ ort, encoder: await ort.InferenceSession.create(new Uint8Array(await read('encoder.onnx'))) });
+export async function notice(ear, sound, transform) {
+  const [lead, rows] = [8, Math.ceil(sound.length / STEP / 4)]; // rows
+  const padded = new Float32Array(lead * 4 * STEP + sound.length + RATE);
+  padded.set(sound, lead * 4 * STEP);
+  const found = await encode(ear, picture(padded, transform), Math.ceil((rows + lead) / 8));
+  return found.subarray(lead * WIDTH, (lead + rows) * WIDTH);
 }
 
 function average(rows) {

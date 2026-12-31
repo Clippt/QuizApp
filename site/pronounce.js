@@ -1,15 +1,16 @@
 // Checks what someone said, on their own device: a small neural network (sounds.bin, made by scripts/train-sounds.py) hears
-// which Japanese sounds are in a recording, and those are compared with the letter or word that was asked. Nothing is sent anywhere.
-// For Chinese, mandarin.js does that.
+// which Japanese sounds are in a recording, helped by the encoder of mandarin.js, which has learned from many more people. Those
+// sounds are compared with the letter or word that was asked. Nothing is sent anywhere. For Chinese, mandarin.js does it all.
 
 import { isChinese } from './pinyin.js';
-import { openEar, judge as judgeMandarin } from './mandarin.js';
+import { openEar, openEncoder, notice, judge as judgeMandarin } from './mandarin.js';
 
 const RATE = 16000;
 const SIZE = 512;  // samples per Fourier transform
 const STEP = 160;
 const WINDOW = 400;
 const BANDS = 40;
+const NOTICED = 320; // numbers from the encoder of mandarin.js for every 40 ms
 const AROUND = 12;    // steps that are kept before and after the voice
 const CLICK = 4;      // steps that a click lasts at most
 const PAUSE = 6;      // steps
@@ -120,7 +121,8 @@ async function network() {
   loading ??= (async () => {
     const response = await fetch(`sounds.bin${new URL(import.meta.url).search}`);
     if (!response.ok) throw new Error(`sounds.bin returned ${response.status}`);
-    return readNetwork(await response.arrayBuffer());
+    const [bytes, encoder] = await Promise.all([response.arrayBuffer(), runtime().then(ort => openEncoder(ort, file))]);
+    return { ...readNetwork(bytes), ...encoder };
   })();
   try { return await loading; } catch (error) { loading = undefined; throw error; }
 }
@@ -140,22 +142,25 @@ export function readNetwork(buffer) {
   return { net, sounds, dilations };
 }
 
+// ONNX Runtime and the files in the folder mandarin are big, so they are fetched when someone is about to speak.
+const folder = new URL('mandarin/', import.meta.url);
+async function runtime() {
+  const ort = await import(new URL('ort.wasm.min.mjs', folder));
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.wasmPaths = folder.href;
+  ort.env.logLevel = 'error';
+  return ort;
+}
+async function file(name) {
+  const response = await fetch(new URL(name, folder));
+  if (!response.ok) throw new Error(`${name} returned ${response.status}`);
+  return response.arrayBuffer();
+}
+
 let openingEar;
 
-// ONNX Runtime and the network for Chinese are big, so they are fetched when someone is about to speak Chinese.
 async function mandarinEar() {
-  openingEar ??= (async () => {
-    const folder = new URL('mandarin/', import.meta.url);
-    const ort = await import(new URL('ort.wasm.min.mjs', folder));
-    ort.env.wasm.numThreads = 1;
-    ort.env.wasm.wasmPaths = folder.href;
-    ort.env.logLevel = 'error';
-    return openEar(ort, async name => {
-      const response = await fetch(new URL(name, folder));
-      if (!response.ok) throw new Error(`${name} returned ${response.status}`);
-      return response.arrayBuffer();
-    });
-  })();
+  openingEar ??= runtime().then(ort => openEar(ort, file));
   try { return await openingEar; } catch (error) { openingEar = undefined; throw error; }
 }
 
@@ -189,7 +194,7 @@ function mix(values, from, weights, to, bias) {
 }
 
 // The chance of each sound (0 is none) every 20 ms, as logarithms: rows of sounds.length + 1.
-export function hear({ net, sounds, dilations }, { count, values }) {
+export function hear({ net, sounds, dilations }, { count, values }, noticed) {
   const width = net.inb.length;
   const rows = Math.floor(count / 2);
   let state = new Float32Array(rows * width);
@@ -203,6 +208,10 @@ export function hear({ net, sounds, dilations }, { count, values }) {
       }
     }
     for (let j = 0; j < width; j++) state[row * width + j] = Math.max(0, state[row * width + j] + net.inb[j]);
+    for (let i = 0; i < NOTICED; i++) {
+      const value = noticed[(row >> 1) * NOTICED + i];
+      for (let j = 0; j < width; j++) state[row * width + j] += value * net.no[i * width + j];
+    }
   }
   dilations.forEach((dilation, layer) => {
     const around = new Float32Array(rows * width);
@@ -271,16 +280,17 @@ export function likelihood(heard, total, wanted) {
 const LETTER_MARGIN = 2;
 const SAME_VOWEL_MARGIN = 4;
 const ONLY_VOWEL_MARGIN = 6; // when only the vowel was heard, as noise in a room can hide the consonant
-const WORST = -3.5;         // for a word or phrase: the least it may fit, per sound
+const WORST = -4.5;         // for a word or phrase: the least it may fit, per sound
 
 // What was said, compared with the letter that was asked: { isRight, heardAs }, where heardAs is another letter it sounded
 // like, or { isQuiet: true }. others are the letters, words or phrases it could be confused with.
-export function judge(ear, sound, letter, others) {
+export async function judge(ear, sound, letter, others) {
   let peak = 0;
   for (const value of sound) peak = Math.max(peak, Math.abs(value));
   if (peak < TOO_QUIET || sound.length < RATE / 10) return { isQuiet: true };
   const total = ear.sounds.length + 1;
-  const heard = hear(ear, picture(speech(sound)));
+  const voice = speech(sound);
+  const heard = hear(ear, picture(voice), await notice(ear, voice, transform));
   const wantedOf = ([, romaji]) => soundsOf(romaji).map(name => ear.sounds.indexOf(name) + 1);
   const fits = one => likelihood(heard, total, wantedOf(one));
   const own = fits(letter);
@@ -291,7 +301,8 @@ export function judge(ear, sound, letter, others) {
     if (fit > best) { best = fit; closest = other; }
   }
   const isSame = closest === letter || soundsOf(closest[1]).join() === soundsOf(letter[1]).join();
-  const margin = closest[1].at(-1) !== letter[1].at(-1) ? LETTER_MARGIN : /^[aiueo]$/.test(soundsOf(closest[1]).join('')) ? ONLY_VOWEL_MARGIN : SAME_VOWEL_MARGIN;
+  const isAlmost = letter[1].at(-1) === 'u' && closest[1].at(-1) === 'o'; // the u of Indonesians is easily heard as o
+  const margin = isAlmost ? SAME_VOWEL_MARGIN : closest[1].at(-1) !== letter[1].at(-1) ? LETTER_MARGIN : /^[aiueo]$/.test(soundsOf(closest[1]).join('')) ? ONLY_VOWEL_MARGIN : SAME_VOWEL_MARGIN;
   if (letter.length < 3) return { isRight: isSame || own >= best - margin, heardAs: isSame ? undefined : closest };
   let free = 0;
   for (let start = 0; start < heard.length; start += total) free += Math.max(...heard.subarray(start, start + total));

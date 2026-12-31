@@ -11,7 +11,8 @@ Run from the main folder. Making the sounds needs the same as make-audio.py; lea
   python3 scripts/train-sounds.py indonesian <folder> <minutes>   (needs espeak-ng)
   python3 scripts/train-sounds.py people <folder> 0              (needs pico2wave, and festival and mbrola with their voices)
   python3 scripts/train-sounds.py sentences <folder> 0 <id_id> <ja_jp>  (unpacked from storage.googleapis.com/xtreme_translations/FLEURS102; needs scipy, pyopenjtalk; set OMP_NUM_THREADS=1)
-  python3 scripts/train-sounds.py learn <folder> <minutes> [more]  (more: go on from the site/sounds.bin that is there)
+  python3 scripts/train-sounds.py examples <folder> <how many> <examples>  (needs onnxruntime; set OMP_NUM_THREADS=1)
+  python3 scripts/train-sounds.py learn <examples> <minutes> [more]  (more: go on from the site/sounds.bin that is there)
 """
 import json
 import random
@@ -214,26 +215,26 @@ def sounds_of_word(word):
     return [sound for i, sound in enumerate(found) if i == 0 or sound != found[i - 1]]
 
 
-def texts(folder):
+def texts(folder, part='train'):
     """Every sentence in FLEURS (https://huggingface.co/datasets/google/fleurs, CC BY 4.0) that can be read: (file, words)."""
-    for line in (Path(folder) / 'train.tsv').read_text('utf8').splitlines():
+    for line in (Path(folder) / f'{part}.tsv').read_text('utf8').splitlines():
         _, file, raw, plain, *_ = line.split('\t')
         if re.search('[0-9]', raw):
             continue
-        if 'id' in Path(folder).name:
+        if 'ja' not in Path(folder).name:
             words = [sounds_of_word(word) for word in plain.split()]
         else:
             import pyopenjtalk
             words = [part.split() for part in pyopenjtalk.g2p(raw).split('pau')]
-        yield Path(folder) / 'audio/train' / file, [word for word in words if word]
+        yield Path(folder) / 'audio' / part / file, [word for word in words if word]
 
 
-def hear_plainly(net, seen):
+def hear_plainly(net, seen, noticed):
     """The network of site/pronounce.js, in numpy."""
     normal = lambda x: (x - x.mean(-1, keepdims=True)) / np.sqrt(x.var(-1, keepdims=True) + 1e-5)
     rows = len(seen) // 2
     wide = np.pad(seen, ((2, 4), (0, 0)))
-    state = np.maximum(0, sum(wide[k:k + rows * 2:2] @ net['in'][k] for k in range(5)) + net['inb'])
+    state = np.maximum(0, sum(wide[k:k + rows * 2:2] @ net['in'][k] for k in range(5)) + net['inb']) + noticed.repeat(2, 0)[:rows] @ net['no']
     for i, dilation in enumerate(DILATIONS):
         wide = np.pad(state, ((4 * dilation, 4 * dilation), (0, 0)))
         around = sum(wide[k * dilation:k * dilation + rows] * net[f'd{i}'][k] for k in range(9))
@@ -267,6 +268,31 @@ def align(heard, wanted):
     return places
 
 
+def slower(part):
+    """As slow as someone says a single syllable, fading out at its end."""
+    part = part.copy()
+    part[-480:] *= np.linspace(1, 0, len(part[-480:]))
+    made = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af', f'atempo={random.uniform(0.5, 0.85):.2f}',
+                           '-f', 'f32le', '-'], input=part.tobytes(), capture_output=True).stdout
+    return np.frombuffer(made, np.float32)
+
+
+def syllables_in(flat, places, wave):
+    """Some syllables from the middle of a sentence. Those with u and o are rarer and harder, so they go first."""
+    found = []
+    for i in range(1, len(flat) - 2):
+        consonant, vowel, after = flat[i:i + 3]
+        if consonant in 'aiueoN' or consonant == 'cl' or vowel not in 'aiueo' or after in 'aiueo':
+            continue
+        if min(places[i][2], places[i + 1][2]) < -5:  # u may have been heard as o
+            continue
+        start = max(places[i - 1][1] + 1, places[i][0] - 5)
+        stop = places[i + 2][0] - 1
+        if 5 <= stop - start <= 30:
+            found.append((vowel not in 'uo', random.random(), flat[i:i + 2], start, stop))
+    return [(sounds, slower(wave[start * 320:stop * 320])) for *_, sounds, start, stop in sorted(found)[:7]]
+
+
 def pieces(job):
     """Cuts the recording of a sentence where the speaker pauses: whole parts, and the first syllable after a pause, said slower."""
     from scipy.io import wavfile
@@ -280,7 +306,7 @@ def pieces(job):
     wave /= np.abs(wave).max() + 1e-9
     net = pieces.net = getattr(pieces, 'net', None) or known()
     flat = [sound for word in words for sound in word]
-    heard = hear_plainly(net, picture(wave))
+    heard = hear_plainly(net, picture(wave), notice(wave))
     if len(heard) < 2 * len(flat):
         return []
     places = align(heard, [numbers[sound] for sound in flat])
@@ -304,15 +330,13 @@ def pieces(job):
             continue
         if end - start <= 230:
             made.append((flat[first:last], wave[start * 320:end * 320]))
+        if first == cuts[0][0]:
+            made += syllables_in(flat, places, wave)
         size = 1 if flat[first] in 'aiueo' else 2
         if flat[first + size - 1] in 'aiueo' and min(fits[:size]) > -3 and last > first + size and flat[first + size] not in 'aiueoN':
             stop = places[first + size][0] - 1  # just before the next consonant
             if stop - places[first + size - 1][0] >= 2:
-                part = wave[start * 320:stop * 320 + 160].copy()
-                part[-480:] *= np.linspace(1, 0, 480)
-                slower = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-af', f'atempo={random.uniform(0.5, 0.85):.2f}',
-                                         '-f', 'f32le', '-'], input=part.tobytes(), capture_output=True).stdout
-                made.append((flat[first:first + size], np.frombuffer(slower, np.float32)))
+                made.append((flat[first:first + size], slower(wave[start * 320:stop * 320 + 160])))
     return [(sounds, (np.clip(one, -1, 1) * 32767).astype(np.int16)) for sounds, one in made if len(one) > RATE / 10]
 
 
@@ -392,6 +416,56 @@ def speech(wave):
     return wave[max(0, loud[0] - 12) * STEP:(loud[-1] + 13) * STEP]
 
 
+# The encoder of the Chinese network in site/mandarin learned from many real people, so what it notices helps with Japanese as well.
+NOTICED = 320  # numbers for every 40 ms
+
+
+def fine_picture():
+    """The bands for the encoder: the same as picture() in site/mandarin.js."""
+    mel = lambda hertz: 1127 * np.log(1 + hertz / 700)
+    width = (mel(7600) - mel(20)) / 81
+    place = (mel(np.arange(SIZE // 2) * RATE / SIZE) - mel(20))[:, None] / width - np.arange(80)
+    return np.maximum(0, np.minimum(place, 2 - place))
+
+
+FINE = fine_picture()
+FINE_SHAPE = (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(WINDOW) / (WINDOW - 1))) ** 0.85
+
+
+def notice(wave):
+    """What the encoder notices: a row for every 40 ms. The same as notice() in site/mandarin.js."""
+    ear = notice.ear = getattr(notice, 'ear', None) or open_encoder()
+    session, empty = ear
+    rows = -(-len(wave) // (4 * STEP))
+    padded = np.concatenate([np.zeros(8 * 4 * STEP), wave, np.zeros(RATE)])
+    count = (len(padded) + STEP // 2) // STEP
+    padded = np.pad(padded, (WINDOW // 2 - STEP // 2, WINDOW))
+    frames = padded[np.arange(count)[:, None] * STEP + np.arange(WINDOW)]
+    frames = frames - frames.mean(1, keepdims=True)
+    frames = (frames - 0.97 * np.concatenate([frames[:, :1], frames[:, :-1]], 1)) * FINE_SHAPE
+    seen = np.log(np.maximum(np.abs(np.fft.rfft(frames, SIZE))[:, :SIZE // 2] ** 2 @ FINE, 1.1920929e-7)).astype(np.float32)
+    memory, found = empty, []
+    names = list(empty)
+    for start in range(0, count - 45 + 1, 32):
+        out = session.run(['encoder_out'] + [f'new_{name}' for name in names], {'x': seen[None, start:start + 45], **memory})
+        found.append(out[0].reshape(-1, NOTICED))
+        memory = dict(zip(names, out[1:]))
+        if len(found) * 8 >= rows + 8:
+            break
+    return np.concatenate(found)[8:8 + rows]
+
+
+def open_encoder():
+    import onnxruntime
+
+    options = onnxruntime.SessionOptions()
+    options.intra_op_num_threads = options.inter_op_num_threads = 1
+    session = onnxruntime.InferenceSession(str(ROOT / 'site/mandarin/encoder.onnx'), options)
+    shapes = {one.name: [size if isinstance(size, int) else 1 for size in one.shape] for one in session.get_inputs()}
+    kinds = {one.name: np.int64 if 'int64' in one.type else np.float32 for one in session.get_inputs()}
+    return session, {name: np.zeros(shape, kinds[name]) for name, shape in shapes.items() if name != 'x'}
+
+
 def clicked(wave, chance):
     """With the click of a mouse, or a few, somewhere around the voice."""
     for _ in range(chance.integers(1, 4)):
@@ -431,14 +505,45 @@ def another(wave, chance):
         wave = speech(wave)
     elif kind < 0.85:
         wave = np.pad(wave, [int(chance.uniform(0, 0.3) * RATE) for _ in range(2)])
-    seen = picture(wave)
-    for _ in range(chance.integers(0, 3)):  # so that it doesn't rely on one band
-        band = chance.integers(0, BANDS - 4)
-        seen[:, band:band + chance.integers(1, 5)] = 0
-    return seen
+    return wave.astype(np.float32)
+
+
+POOLS = {'short': 0.24, 'indonesian': 0.06, 'people': 0.16, 'syllables': 0.34, 'long': 0.08, 'parts': 0.12}
+
+
+def example(job):
+    wave, seed = job
+    wave = another(wave, np.random.default_rng(seed))
+    return picture(wave).astype(np.float16), notice(wave).astype(np.float16)
+
+
+def examples(folder, count, out):
+    """Changes sounds at random and keeps what is seen and noticed in them, as noticing takes too long while learning."""
+    chance = np.random.default_rng(int(time.time()))
+    made = load(folder)
+    of = lambda *names: [one for one in made if one[0] in names]
+    voices = [one for one in made if one[0] not in ('indonesian', 'people', 'sentences')]
+    pools = {
+        'short': [one for one in voices if len(one[2]) < 1.5 * RATE], 'long': [one for one in voices if 1.1 * RATE <= len(one[2]) < 3.6 * RATE],
+        'indonesian': of('indonesian'), 'people': of('people'),
+        'syllables': [one for one in of('sentences') if len(one[2]) < 1.5 * RATE and len(one[1]) <= 8],
+        'parts': [one for one in of('sentences') if 1.1 * RATE <= len(one[2]) < 3.6 * RATE],
+    }
+    print({name: len(pool) for name, pool in pools.items()}, flush=True)
+    picked = []
+    for name, share in POOLS.items():
+        picked += [pools[name][i] for i in chance.integers(0, len(pools[name]), int(count * share))]
+    chance.shuffle(picked := np.array(picked, object))
+    with ProcessPoolExecutor(4) as workers:
+        found = list(workers.map(example, [(wave, int(seed)) for (_, _, wave), seed in zip(picked, chance.integers(0, 2 ** 60, len(picked)))], chunksize=50))
+    Path(out).mkdir(exist_ok=True, parents=True)
+    np.savez(Path(out) / f'{int(time.time())}.npz', seen=np.concatenate([seen for seen, _ in found]), noticed=np.concatenate([noticed for _, noticed in found]),
+             n=[(len(seen), len(noticed), len(sounds)) for (seen, noticed), (_, sounds, _) in zip(found, picked)], sounds=np.concatenate([sounds for _, sounds, _ in picked]))
+    print(len(found), 'examples', flush=True)
 
 
 def learn(folder, minutes, more=None):
+    """folder is where examples() put them."""
     import jax
     import jax.numpy as jnp
     import optax
@@ -446,17 +551,17 @@ def learn(folder, minutes, more=None):
     def first(key):
         keys = iter(jax.random.split(key, 60))
         some = lambda shape, inputs: jax.random.normal(next(keys), shape) * np.sqrt(2 / inputs)
-        net = {'in': some((5, BANDS, WIDTH), 5 * BANDS), 'inb': jnp.zeros(WIDTH)}
+        net = {'in': some((5, BANDS, WIDTH), 5 * BANDS), 'inb': jnp.zeros(WIDTH), 'no': some((NOTICED, WIDTH), NOTICED) * 0.3}
         for i in range(len(DILATIONS)):
             net |= {f'd{i}': some((9, WIDTH), 9), f'p{i}': some((WIDTH, WIDTH), WIDTH), f'b{i}': jnp.zeros(WIDTH), f'g{i}': jnp.ones(WIDTH)}
         return net | {'out': some((WIDTH, len(SOUNDS) + 1), WIDTH * 4), 'outb': jnp.zeros(len(SOUNDS) + 1)}
 
     normal = lambda x: (x - x.mean(-1, keepdims=True)) / jnp.sqrt(x.var(-1, keepdims=True) + 1e-5)
 
-    def hear(net, seen, key):
+    def hear(net, seen, noticed, key):
         state = jax.lax.conv_general_dilated(seen, net['in'], (2,), [(2, 2)], dimension_numbers=('NWC', 'WIO', 'NWC'))
-        state = jax.nn.relu(state + net['inb'])
         rows = state.shape[1]
+        state = jax.nn.relu(state + net['inb']) + jnp.repeat(noticed, 2, 1)[:, :rows] @ net['no']
         for i, dilation in enumerate(DILATIONS):
             wide = jnp.pad(state, ((0, 0), (4 * dilation, 4 * dilation), (0, 0)))
             around = sum(wide[:, k * dilation:k * dilation + rows] * net[f'd{i}'][k] for k in range(9))
@@ -464,8 +569,8 @@ def learn(folder, minutes, more=None):
             state += change * jax.random.bernoulli(jax.random.fold_in(key, i), 0.9, change.shape) / 0.9
         return jax.nn.relu(normal(state)) @ net['out'] + net['outb']
 
-    def loss(net, seen, lengths, wanted, amounts, key):
-        heard = hear(net, seen, key)
+    def loss(net, seen, noticed, lengths, wanted, amounts, key):
+        heard = hear(net, seen, noticed, key)
         beyond = lambda count, ends: (jnp.arange(count) >= ends[:, None]).astype(jnp.float32)
         return (optax.ctc_loss(heard, beyond(heard.shape[1], lengths), wanted, beyond(wanted.shape[1], amounts)) / amounts).mean()
 
@@ -478,34 +583,32 @@ def learn(folder, minutes, more=None):
         change, state = optimizer.update(change, state, net)
         return optax.apply_updates(net, change), state, value
 
-    made = load(folder)
-    foreign = [one for one in made if one[0] == 'indonesian']
-    real = [one for one in made if one[0] == 'people']
-    sentence = [one for one in made if one[0] == 'sentences']
-    parts = [one for one in sentence if 1.1 * RATE <= len(one[2]) < 3.6 * RATE]
-    syllables = [one for one in sentence if len(one[2]) < 1.5 * RATE and len(one[1]) <= 8]
-    made = [one for one in made if one[0] not in ('indonesian', 'people', 'sentences')]
-    short = [one for one in made if len(one[2]) < 1.5 * RATE]
-    long = [one for one in made if 1.1 * RATE <= len(one[2]) < 3.6 * RATE]
+    files = [np.load(file) for file in sorted(Path(folder).glob('*.npz'))]
+    seen_all, noticed_all, sounds_all = (np.concatenate([file[name] for file in files]) for name in ('seen', 'noticed', 'sounds'))
+    sizes = np.concatenate([file['n'] for file in files])
+    ends = np.cumsum(sizes, 0)
+    starts = ends - sizes
+    pools = []
+    for low, high, most, count in ((0, 120, 12, 64), (120, 220, 16, 48), (220, 520, 48, 16)):
+        fits = np.flatnonzero((sizes[:, 0] > low) & (sizes[:, 0] <= high) & (sizes[:, 2] <= most) & (sizes[:, 0] // 2 > 2 * sizes[:, 2]))
+        pools.append((fits, high, most, count))
+    shares = np.array([len(fits) / count for fits, _, _, count in pools])
+    print('examples', [len(fits) for fits, *_ in pools], flush=True)
 
     def batch(seed):
         chance = np.random.default_rng(seed)
-        pool, count, frames, most = (long, 16, 520, 48) if chance.random() < 0.4 else (short, 48, 260, 12)
-        seen, wanted = np.zeros((count, frames, BANDS), np.float32), np.zeros((count, most), np.int32)
-        lengths, amounts = [], []
-        while len(lengths) < count:
-            some = [long, parts][chance.integers(2)] if pool is long else [pool, foreign, real, syllables][chance.choice(4, p=[0.35, 0.1, 0.25, 0.3])]
-            _, sounds, wave = some[chance.integers(len(some))]
-            one = another(wave, chance)
-            if len(one) > frames or len(sounds) > most:
-                continue
-            seen[len(lengths), :len(one)] = one
-            wanted[len(lengths), :len(sounds)] = sounds
-            lengths.append(len(one) // 2)
-            amounts.append(len(sounds))
-        return seen, np.array(lengths), wanted, np.array(amounts)
+        fits, frames, most, count = pools[chance.choice(3, p=shares / shares.sum())]
+        seen, noticed = np.zeros((count, frames, BANDS), np.float32), np.zeros((count, frames // 4 + 1, NOTICED), np.float32)
+        wanted, chosen = np.zeros((count, most), np.int32), chance.choice(fits, count)
+        for row, i in enumerate(chosen):
+            (a, b, c), (d, e, f) = starts[i], ends[i]
+            seen[row, :d - a], noticed[row, :min(e - b, frames // 4 + 1)], wanted[row, :f - c] = seen_all[a:d], noticed_all[b:e][:frames // 4 + 1], sounds_all[c:f]
+            for _ in range(chance.integers(0, 3)):  # so that it doesn't rely on one band
+                band = chance.integers(0, BANDS - 4)
+                seen[row, :, band:band + chance.integers(1, 5)] = 0
+        return seen, noticed, sizes[chosen, 0] // 2, wanted, sizes[chosen, 2]
 
-    net = saved(first(jax.random.PRNGKey(0))) if more else first(jax.random.PRNGKey(0))
+    net = first(jax.random.PRNGKey(0)) | saved(first(jax.random.PRNGKey(0))) if more else first(jax.random.PRNGKey(0))
     state = optimizer.init(net)
     start, count, recent = time.time(), 0, deque(maxlen=100)
     with ThreadPoolExecutor(3) as workers:
@@ -549,4 +652,4 @@ def save(net):
 
 if __name__ == '__main__':
     task, folder, minutes, *rest = sys.argv[1:]
-    {'speak': speak, 'indonesian': indonesian, 'people': lambda folder, _: people(folder), 'sentences': sentences, 'learn': learn}[task](folder, float(minutes), *rest)
+    {'speak': speak, 'indonesian': indonesian, 'people': lambda folder, _: people(folder), 'sentences': sentences, 'examples': examples, 'learn': learn}[task](folder, float(minutes), *rest)
