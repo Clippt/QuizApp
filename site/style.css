@@ -509,7 +509,15 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
 #talkLog b{font-size:19px;line-height:1.35}
 #talkLog :is(span,em),#replies :is(span,em){font-size:15px;line-height:1.35;font-style:normal}
 #talkLog .listen,#replies .listen{flex:none;min-width:44px;min-height:44px;margin:0;padding:8px;display:grid;place-items:center;border-color:transparent}
-.noHints #talkLog :is(span:not(.sr),em){display:none}
+.noMeaning #talkLog em{display:none}
+#meaningToggle{display:flex;align-items:center;gap:10px;padding:6px 4px;border:0}
+#meaningToggle:hover{background:none}
+#meaningToggle i{flex:none;position:relative;width:48px;height:28px;border:2px solid var(--ink);border-radius:14px}
+#meaningToggle i::after{content:"";position:absolute;inset:3px auto 3px 3px;width:18px;border-radius:50%;background:var(--ink);transition:transform .15s}
+#meaningToggle[aria-checked=true] i{background:var(--ink)}
+#meaningToggle[aria-checked=true] i::after{background:var(--ground);transform:translateX(20px)}
+#examples>p{margin-bottom:8px;font-size:15px}
+#help{flex:none;padding-inline:14px}
 #replies{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
 #replies li{display:flex;align-items:center;border-radius:12px;background:var(--paper)}
 #replies .pick{flex:1;display:grid;justify-items:start;padding:8px 16px;border:0;border-radius:12px;text-align:left;font-weight:400}

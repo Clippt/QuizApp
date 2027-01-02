@@ -5,6 +5,11 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['8.1.0', '2027-01-02', [
+    ['Di Bicara, pilihan jawaban tidak lagi ditampilkan. Jawab dengan kalimatmu sendiri: lawan bicaramu sekarang memahami jauh lebih banyak jawaban. Jika bingung, tekan Butuh Bantuan untuk melihat contoh.', 'In Talk, the answers are no longer shown. Answer in your own words: the other person now understands many more answers. If you are stuck, press Need Help to see some examples.'],
+    ['Arti dari ucapan lawan bicara sekarang tersembunyi. Nyalakan Tampilkan Arti untuk melihatnya.', 'The meaning of what the other person says is now hidden. Turn on Show Meaning to see it.'],
+    ['Jika tidak mengerti, minta diulang, misalnya "mou ichido onegai shimasu" atau "qǐng zài shuō yí biàn".', 'If you don\'t understand, ask them to say it again, such as "mou ichido onegai shimasu" or "qǐng zài shuō yí biàn".'],
+  ]],
   ['8.0.0', '2027-01-02', [
     ['Menu baru: Bicara. Mengobrol dengan seseorang dalam bahasa Jepang atau Mandarin: mereka berbicara, kamu menjawab dengan suaramu, dan jawabanmu menentukan kelanjutannya.', 'New menu: Talk. Have a conversation with someone in Japanese or Chinese: they talk, you answer with your voice, and what you say decides how it goes on.'],
     ['Ada 6 situasi untuk setiap bahasa: teman baru, di restoran, belanja, bertanya jalan, di hotel, dan menelepon teman.', 'There are 6 situations in each language: a new friend, at the restaurant, shopping, asking the way, at the hotel, and a phone call.'],

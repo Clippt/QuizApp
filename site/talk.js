@@ -1,9 +1,10 @@
 // A conversation with someone, in Japanese or Chinese: they talk, you answer with your voice, and what you say decides how it goes on.
-// talks.json has what they say and the answers that they understand. pronounce.js tells on this device which answer was said.
+// talks.json has what they say and the many answers that they understand. pronounce.js tells on this device which one was said.
+// The answers aren't shown unless someone asks for help.
 import { $, el, store, show, langOf, playSound, stopSound, listenIcon } from './page.js';
 import { personOf } from './people.js';
 import { load, saveTalk } from './progress.js';
-import { checkReply, warmUpCheck } from './pronounce.js';
+import { checkWays, warmUpCheck } from './pronounce.js';
 import { canRecord, startRecording, stopRecording, dropRecording } from './record.js';
 import { t, language } from './text.js';
 
@@ -24,7 +25,8 @@ const meaningOf = say => say[language === 'id' ? 2 : 3];
 const withName = text => text.replace('{name}', nickname());
 const hasName = say => say[0].includes('{name}'); // any voice will do, as nobody can know how a name sounds
 const soundOf = name => `audio/talk/${name}.mp3`;
-const hints = () => store.get('talkHints') !== 'no';
+const isMandarin = () => langOf(talk.again) !== 'ja';
+const withMeaning = () => store.get('talkMeaning') === 'yes';
 const wait = time => new Promise(done => { setTimeout(done, time); });
 
 export const talksIn = lang => talks[lang].map(({ id, name, who }) => ({ id, name: name[language], note: `${who[1]}${load().talks[id] === undefined ? '' : ' ✓'}` }));
@@ -44,7 +46,7 @@ export function openTalk(id) {
   $('personName').textContent = talk.who[0] === talk.who[1] ? talk.who[0] : `${talk.who[0]} (${talk.who[1]})`;
   $('personName').lang = langOf(talk.again);
   $('talkLog').lang = langOf(talk.again);
-  $('talkVoice').textContent = t(langOf(talk.again) === 'ja' ? 'talkVoiceJapanese' : 'talkVoiceChinese');
+  $('talkVoice').textContent = t(isMandarin() ? 'talkVoiceChinese' : 'talkVoiceJapanese');
   show('talk', () => { turn = undefined; dropRecording(); });
   begin();
 }
@@ -55,7 +57,7 @@ function begin() {
   $('talkEnd').hidden = true;
   $('talkTurn').hidden = false;
   if (canRecord()) warmUpCheck(talk.again);
-  drawHints();
+  drawMeaning();
   goTo('a');
 }
 
@@ -63,7 +65,7 @@ async function goTo(key) {
   line = { ...talk.lines[key], key };
   tries = 0;
   const mine = turn = {};
-  drawReplies();
+  drawExamples();
   for (const next of new Set(line.answers.map(answer => answer.next))) if (talk.lines[next]?.say) fetch(soundOf(`${talk.id}-${next}`)).catch(() => {}); // ready when it's needed
   if (line.say) await theySay(line.say, `${talk.id}-${key}`);
   else await playSound(soundOf(`${talk.id}-again`), true);
@@ -104,22 +106,32 @@ function listenButton(name, say) {
   return node;
 }
 
-function drawReplies() {
-  $('replies').replaceChildren(...line.answers.map(({ say }, i) => {
+// Some answers, for someone who doesn't know what to say, or can't talk.
+function drawExamples() {
+  showExamples(false);
+  $('replies').replaceChildren(...line.answers.flatMap(({ say }, i) => {
+    if (say[0].includes('…')) return [];
     const item = el('li');
     const pick = button(undefined, 'pick', () => answerWith(i, false));
-    if (hints()) pick.append(Object.assign(el('b', withName(say[0])), { lang: langOf(talk.again) }), el('span', withName(say[1])));
-    pick.append(el(hints() ? 'em' : 'strong', withName(meaningOf(say))));
+    pick.append(Object.assign(el('b', withName(say[0])), { lang: langOf(talk.again) }), el('span', withName(say[1])), el('em', withName(meaningOf(say))));
     item.append(pick);
     if (!hasName(say)) item.append(listenButton(`${talk.id}-${line.key}-${i}`, say));
-    return item;
+    return [item];
   }));
 }
 
-function drawHints() {
-  $('hints').ariaPressed = String(hints());
-  $('hints').textContent = t(hints() ? 'hintsOn' : 'hintsOff');
-  $('talk').classList.toggle('noHints', !hints());
+function showExamples(isOpen) {
+  $('examples').hidden = !isOpen;
+  $('help').ariaExpanded = String(isOpen);
+  $('help').textContent = t(isOpen ? 'hideHelp' : 'needHelp');
+  $('talkLog').scrollTop = $('talkLog').scrollHeight;
+}
+
+// What they say is only translated for those who want that.
+function drawMeaning() {
+  $('meaningToggle').ariaChecked = String(withMeaning());
+  $('talk').classList.toggle('noMeaning', !withMeaning());
+  $('talkLog').scrollTop = $('talkLog').scrollHeight;
 }
 
 const states = { talking: 'theyTalk', example: 'playing', listening: 'yourTurn', thinking: 'theyThink', nothing: 'heardNothing', unclear: 'heardUnclear', blocked: 'noMicrophoneTalk', failed: 'checkFailedTalk' };
@@ -130,6 +142,7 @@ function setState(state) {
   $('mic').ariaLabel = t(state === 'listening' ? 'micStop' : 'micStart');
   $('mic').style.setProperty('--level', 0);
   allowReplies();
+  if (state === 'blocked') showExamples(true); // the only way to answer
 }
 
 // Not while the other one is talking or listening.
@@ -155,18 +168,30 @@ async function check(blob) {
   if (!blob) { setState('nothing'); return; }
   const mine = turn = {};
   setState('thinking');
-  const known = line.answers.filter(({ say }) => !hasName(say));
+  // Where each way to answer leads: to the next line, or to the same one again when someone didn't understand it.
+  const ways = [...line.answers.flatMap(({ say, also = [], next }, i) => [...(say[4] ? [say[isMandarin() ? 4 : 1]] : []), ...also].map(text => ({ text, to: next ?? 'end', answer: i }))),
+    ...talk.repeat.map(text => ({ text, to: 'repeat' }))];
   const free = line.answers.findIndex(({ say }) => hasName(say));
   let result;
-  try { result = await checkReply(blob, known.length ? known.map(({ say }) => say) : [talk.again]); } catch (error) { console.error(error); }
+  try { result = await checkWays(blob, ways, isMandarin()); } catch (error) { console.error(error); }
   if (turn !== mine) return;
   if (!result) { setState('failed'); return; }
   if (result.isQuiet) { setState('nothing'); return; }
-  const said = known.length && result.index !== undefined ? line.answers.indexOf(known[result.index]) : free;
+  const way = ways[result.index];
+  if (way?.to === 'repeat') { askAgain(); return; }
+  const said = way?.answer ?? free;
   if (said >= 0) { answerWith(said, true); return; }
   tries++;
   if (tries > MOST_TRIES) { setState('unclear'); return; }
   await theySay(talk.again, `${talk.id}-again`);
+  if (turn === mine) listen();
+}
+
+// You didn't understand them, so they say it once more.
+async function askAgain() {
+  const mine = turn;
+  addBubble(talk.again, 'me');
+  if (line.say) await theySay(line.say, `${talk.id}-${line.key}`);
   if (turn === mine) listen();
 }
 
@@ -178,9 +203,9 @@ async function answerWith(i, isSpoken) {
   score.asked++;
   if (isSpoken) score.spoken++;
   if (isSpoken && !tries) score.right++;
-  addBubble(say, 'me', hasName(say) ? undefined : `${talk.id}-${line.key}-${i}`);
+  addBubble(say, 'me', !say[4] ? undefined : `${talk.id}-${line.key}-${i}`);
   setState('thinking');
-  $('replies').replaceChildren();
+  showExamples(false);
   if (!isSpoken && !hasName(say)) await playSound(soundOf(`${talk.id}-${line.key}-${i}`));
   await wait(BREATH);
   if (turn !== mine) return;
@@ -211,12 +236,6 @@ export function setUpTalking(all, { onBack, myName }) {
     stopSound();
     listen();
   });
-  on('hints', 'click', () => {
-    store.set('talkHints', hints() ? 'no' : 'yes');
-    drawHints();
-    if (!$('talkTurn').hidden && $('replies').children.length) {
-      drawReplies();
-      allowReplies();
-    }
-  });
+  on('help', 'click', () => showExamples($('examples').hidden));
+  on('meaningToggle', 'click', () => { store.set('talkMeaning', withMeaning() ? 'no' : 'yes'); drawMeaning(); });
 }

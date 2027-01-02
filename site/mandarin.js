@@ -160,15 +160,18 @@ async function listen(ear, sound, transform) {
     return ear.prior.get(key);
   };
 
+  const along = new Float64Array(rows + 1); // how likely the best guess is, up to each row
   return {
-    async fit(wanted) {
+    along,
+    // With open.start or open.end, anything may come before or after it. heard() has to be called before.
+    async fit(wanted, open = {}) {
       const all = [-1, NOTHING, ...wanted];
-      let ways = new Float64Array(rows + 1).fill(-Infinity);
+      let ways = open.start ? along.slice() : new Float64Array(rows + 1).fill(-Infinity);
       ways[0] = 0;
       for (let i = 0; ; i++) {
         const chances = await after([all[i], all[i + 1]]);
         for (let row = 1; row <= rows; row++) ways[row] = add(ways[row], ways[row - 1] + chances[(row - 1) * total]);
-        if (i === wanted.length) return ways[rows];
+        if (i === wanted.length) return open.end ? ways.reduce((most, way, row) => Math.max(most, way + along[rows] - along[row]), -Infinity) : ways[rows];
         ways = ways.map((way, row) => (row < rows ? way + chances[row * total + wanted[i]] : -Infinity));
       }
     },
@@ -183,7 +186,10 @@ async function listen(ear, sound, transform) {
       for (let row = 0; row < rows; row++) {
         const chances = (await after([-1, NOTHING, ...found].slice(-2))).subarray(row * total, (row + 1) * total);
         const best = chances.indexOf(chances.reduce((a, b) => Math.max(a, b)));
-        if (best !== NOTHING && best !== UNKNOWN) found.push(best);
+        along[row + 1] = along[row] + chances[best];
+        if (best === NOTHING || best === UNKNOWN) continue;
+        found.push(best);
+        along[row + 1] += (await after([NOTHING, ...found].slice(-2)))[row * total];
       }
       return found;
     },
@@ -207,38 +213,46 @@ function soundsLike(syllable) {
     .filter(other => SYLLABLES.has(other)).map(other => other + syllable.at(-1));
 }
 
-// missing: for each answer, how much less likely it is than what was heard, for each sound. An answer that is clearly closer
-// than the others is taken even if it was said badly, because people who are learning do that.
-const CLOSE = 3.5;
-const CLEARLY = 2;
-export function closestReply(missing, atMost) {
-  const [least, next = Infinity] = [...missing].sort((a, b) => a - b);
-  return least <= CLOSE || (least <= atMost && next - least >= CLEARLY) ? { index: missing.indexOf(least), missing } : { missing };
+// What may be said at some point of a conversation is a list of ways: { text, to }, where to says what it leads to. In a text, … is
+// anything at all. missing: for each way, how much less likely it is than what was heard, for each sound. A way that is clearly closer
+// (by clearly) than those that lead elsewhere is taken even if it was said badly, because people who are learning do that.
+const OPEN = 1; // a way with … fits more easily, so one without it goes first
+export function closestWay(ways, missing, { close, atMost, clearly }) {
+  const all = missing.map((value, i) => value + (ways[i].text.includes('…') ? OPEN : 0));
+  const least = Math.min(...all);
+  const index = all.indexOf(least);
+  const elsewhere = Math.min(...all.filter((_, i) => ways[i].to !== ways[index].to));
+  return least <= close || (least <= atMost && elsewhere - least >= clearly) ? { index, missing: all } : { missing: all };
 }
 
-// Which of these answers in a conversation was said: { index }, { isQuiet: true }, or {} for none of them.
+// Which of these ways was said: { index }, { isQuiet: true }, or {} for none of them.
 // A wrong tone alone is fine here, as the other words make clear what is meant.
-export async function pickReply(ear, sound, replies, transform) {
+const LOOK_AGAIN = 6; // at this many, for the syllables that can be said in more than one way
+export async function pickWay(ear, sound, ways, transform) {
   if (isTooQuiet(sound)) return { isQuiet: true };
   const recording = await listen(ear, trim(sound), transform);
-  const heard = await recording.fit(await recording.heard());
+  const found = await recording.heard();
+  const whole = Math.max(await recording.fit(found), recording.along.at(-1));
   // A light syllable may have any tone, and the r of 点儿 may be left out.
-  const waysOf = syllable => (syllable === 'r5' ? [[], ['r'], ['er'], ['ér']] : syllable.endsWith('5') ? ['5', '1', '2', '3', '4'].map(tone => namesOf(syllable.slice(0, -1) + tone)) : [namesOf(syllable)])
+  const soundsOf = syllable => (syllable === 'r5' ? [[], ['r'], ['er'], ['ér']] : syllable.endsWith('5') ? ['5', '1', '2', '3', '4'].map(tone => namesOf(syllable.slice(0, -1) + tone)) : [namesOf(syllable)])
     .map(names => names.map(name => ear.numbers.get(name))).filter(numbers => !numbers.includes(undefined));
-  const missing = [];
-  for (const reply of replies) {
-    const ways = spokenOf(reply).map(waysOf);
-    const said = ways.map(([first]) => first);
-    let fit = await recording.fit(said.flat());
-    for (const [i, others] of ways.entries()) {
+  const tried = [];
+  for (const { text } of ways) {
+    const open = { start: text.startsWith('…'), end: text.endsWith('…') };
+    const syllables = spokenAs(text.match(/[a-z]+[1-5]/g), '').map(soundsOf);
+    const said = syllables.map(([first]) => first);
+    tried.push({ open, syllables, said, fit: await recording.fit(said.flat(), open) });
+  }
+  const missing = ({ fit, syllables }) => (whole - fit) / syllables.length;
+  for (const way of [...tried].sort((a, b) => missing(a) - missing(b)).slice(0, LOOK_AGAIN)) {
+    for (const [i, others] of way.syllables.entries()) {
       for (const other of others.slice(1)) {
-        const now = await recording.fit(said.flatMap((one, at) => (at === i ? other : one)));
-        if (now > fit) { fit = now; said[i] = other; }
+        const now = await recording.fit(way.said.flatMap((one, at) => (at === i ? other : one)), way.open);
+        if (now > way.fit) { way.fit = now; way.said[i] = other; }
       }
     }
-    missing.push((heard - fit) / ways.length);
   }
-  return closestReply(missing, 7);
+  return closestWay(ways, tried.map(missing), { close: 5.5, atMost: 7, clearly: 1 });
 }
 
 const isTooQuiet = sound => sound.length < RATE / 10 || !sound.some(value => Math.abs(value) >= TOO_QUIET);

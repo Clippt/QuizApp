@@ -196,7 +196,7 @@
   </section>
 
   <section id="talk" hidden>
-    <header><button id="talkBack" class="plain" data-text="back"></button><button id="hints" type="button"></button></header>
+    <header><button id="talkBack" class="plain" data-text="back"></button><button id="meaningToggle" type="button" role="switch"><span data-text="showMeaning"></span><i></i></button></header>
     <div id="stage">
       <div id="person"></div>
       <div id="sceneText">
@@ -208,10 +208,11 @@
     <div id="chat">
       <ol id="talkLog" aria-live="polite" tabindex="0" data-label="talkLog"></ol>
       <div id="talkTurn">
-        <ul id="replies"></ul>
+        <div id="examples" hidden><p data-text="exampleAnswers"></p><ul id="replies"></ul></div>
         <div id="micRow">
           <button id="mic" type="button"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
           <p id="talkState" role="status"></p>
+          <button id="help" type="button" aria-controls="examples"></button>
         </div>
       </div>
       <div id="talkEnd" class="panel" hidden>

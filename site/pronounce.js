@@ -3,7 +3,7 @@
 // sounds are compared with the letter or word that was asked. Nothing is sent anywhere. For Chinese, mandarin.js does it all.
 
 import { isChinese } from './pinyin.js';
-import { openEar, openEncoder, notice, judge as judgeMandarin, pickReply as pickMandarin, closestReply } from './mandarin.js';
+import { openEar, openEncoder, notice, judge as judgeMandarin, pickWay as pickMandarin, closestWay } from './mandarin.js';
 
 const RATE = 16000;
 const SIZE = 512;  // samples per Fourier transform
@@ -262,17 +262,21 @@ export function soundsOf(romaji) {
 const add = (a, b) => { const most = Math.max(a, b); return most === -Infinity ? most : most + Math.log1p(Math.exp(Math.min(a, b) - most)); };
 
 // How likely it is that exactly these sounds were said, in this order (connectionist temporal classification).
-export function likelihood(heard, total, wanted) {
+// With start or end, anything may come before or after them; those are how likely the best guess is, up to each row.
+export function likelihood(heard, total, wanted, { start, end } = {}) {
   const path = [0, ...wanted.flatMap(sound => [sound, 0])];
   let before = path.map((sound, i) => (i < 2 ? heard[sound] : -Infinity));
-  for (let start = total; start < heard.length; start += total) {
+  let best = -Infinity; // when it has ended already
+  for (let at = total, row = 1; at < heard.length; at += total, row++) {
+    if (end) best = Math.max(best, add(before.at(-1), before.at(-2)) + end.at(-1) - end[row]);
+    if (start) before[0] = Math.max(before[0], start[row]);
     before = path.map((sound, i) => {
       let sum = add(before[i], before[i - 1] ?? -Infinity);
       if (sound && i > 2 && path[i - 2] !== sound) sum = add(sum, before[i - 2]);
-      return sum + heard[start + sound];
+      return sum + heard[at + sound];
     });
   }
-  return add(before.at(-1), before.at(-2));
+  return Math.max(best, add(before.at(-1), before.at(-2)));
 }
 
 // How much less likely a single letter may be than the one it sounds most like. Consonants are short and hard to hear, so
@@ -288,19 +292,19 @@ function isTooQuiet(sound) {
   return peak < TOO_QUIET || sound.length < RATE / 10;
 }
 
-// Which of these answers in a conversation was said: { index }, { isQuiet: true }, or {} for none of them.
-export async function pickReply(ear, sound, replies) {
+// Which of these ways to say something was it: { index }, { isQuiet: true }, or {} for none of them. See closestWay in mandarin.js.
+export async function pickWay(ear, sound, ways) {
   if (isTooQuiet(sound)) return { isQuiet: true };
   const total = ear.sounds.length + 1;
   const voice = speech(sound);
   const heard = hear(ear, picture(voice), await notice(ear, voice, transform));
-  let free = 0;
-  for (let start = 0; start < heard.length; start += total) free += Math.max(...heard.subarray(start, start + total));
-  const missing = replies.map(([, romaji]) => {
-    const wanted = soundsOf(romaji).map(name => ear.sounds.indexOf(name) + 1);
-    return (free - likelihood(heard, total, wanted)) / wanted.length;
+  const along = [0]; // how likely the best guess is, up to each row
+  for (let start = 0; start < heard.length; start += total) along.push(along.at(-1) + Math.max(...heard.subarray(start, start + total)));
+  const missing = ways.map(({ text }) => {
+    const wanted = soundsOf(text.replace('…', '')).map(name => ear.sounds.indexOf(name) + 1);
+    return (along.at(-1) - likelihood(heard, total, wanted, { start: text.startsWith('…') && along, end: text.endsWith('…') && along })) / wanted.length;
   });
-  return closestReply(missing, 6);
+  return closestWay(ways, missing, { close: 3.5, atMost: 6, clearly: 2 });
 }
 
 // What was said, compared with the letter that was asked: { isRight, heardAs }, where heardAs is another letter it sounded
@@ -345,7 +349,8 @@ export async function checkRecording(blob, letter, others) {
   return isChinese(letter) ? judgeMandarin(ear, sound, letter, others, transform) : judge(ear, sound, letter, others);
 }
 
-export async function checkReply(blob, replies) {
-  const [ear, sound] = await Promise.all([earFor(replies[0]), samplesOf(blob)]);
-  return isChinese(replies[0]) ? pickMandarin(ear, sound, replies, transform) : pickReply(ear, sound, replies);
+// Chinese is asked in pinyin with numbers, and Japanese in romaji.
+export async function checkWays(blob, ways, isMandarin) {
+  const [ear, sound] = await Promise.all([isMandarin ? mandarinEar() : network(), samplesOf(blob)]);
+  return isMandarin ? pickMandarin(ear, sound, ways, transform) : pickWay(ear, sound, ways);
 }

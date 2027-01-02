@@ -1,508 +1,554 @@
 {
  "japanese": [
-  {"id": "ja-meet", "name": {"id": "Teman Baru", "en": "A New Friend"}, "about": {"id": "Haruka menyapamu di taman.", "en": "Haruka says hello to you in the park."}, "who": ["はるか", "Haruka"], "voice": "10005", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "lines": {
+  {"id": "ja-meet", "name": {"id": "Teman Baru", "en": "A New Friend"}, "about": {"id": "Haruka menyapamu di taman.", "en": "Haruka says hello to you in the park."}, "who": ["はるか", "Haruka"], "voice": "10005", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "repeat": ["mou ichido onegai shimasu", "mou ichido", "mou ichido itte kudasai", "sumimasen mou ichido onegai shimasu", "wakarimasen", "sumimasen wakarimasen", "yukkuri onegai shimasu", "yukkuri hanashite kudasai"], "lines": {
    "a": {"say": ["こんにちは！ はじめまして。 はるかです。", "konnichiwa! hajimemashite. haruka desu.", "Halo! Salam kenal. Saya Haruka.", "Hello! Nice to meet you. I'm Haruka.", "こんにちは！はじめまして。ハルカです。"], "answers": [
     {"say": ["はじめまして。 {name}です。", "hajimemashite. {name} desu.", "Salam kenal. Saya {name}.", "Nice to meet you. I'm {name}."], "next": "b"},
-    {"say": ["こんにちは！", "konnichiwa!", "Halo!", "Hello!", "こんにちは！"], "next": "a2"}
+    {"say": ["こんにちは！", "konnichiwa!", "Halo!", "Hello!", "こんにちは！"], "also": ["konnichiwa haruka san", "doumo", "hajimemashite", "hai konnichiwa"], "next": "a2"}
    ]},
    "a2": {"say": ["おなまえは なんですか。", "onamae wa nan desu ka.", "Siapa namamu?", "What is your name?", "お名前はなんですか？"], "answers": [
     {"say": ["{name}です。", "{name} desu.", "Saya {name}.", "I'm {name}."], "next": "b"}
    ]},
    "b": {"say": ["よろしく おねがいします。 どこから きましたか。", "yoroshiku onegai shimasu. doko kara kimashita ka.", "Senang berkenalan. Kamu dari mana?", "Pleased to meet you. Where are you from?", "よろしくお願いします。どこから来ましたか？"], "answers": [
-    {"say": ["インドネシアから きました。", "indoneshia kara kimashita.", "Saya dari Indonesia.", "I'm from Indonesia.", "インドネシアから来ました。"], "next": "c"},
-    {"say": ["マレーシアから きました。", "mareeshia kara kimashita.", "Saya dari Malaysia.", "I'm from Malaysia.", "マレーシアから来ました。"], "next": "c"}
+    {"say": ["インドネシアから きました。", "indoneshia kara kimashita.", "Saya dari Indonesia.", "I'm from Indonesia.", "インドネシアから来ました。"], "also": ["indoneshia desu", "indoneshia", "indoneshia kara desu", "watashi wa indoneshia jin desu", "indoneshia jin desu", "jakaruta kara kimashita", "jakaruta desu", "bari kara kimashita"], "next": "c"},
+    {"say": ["マレーシアから きました。", "mareeshia kara kimashita.", "Saya dari Malaysia.", "I'm from Malaysia.", "マレーシアから来ました。"], "also": ["mareeshia desu", "mareeshia", "mareeshia kara desu", "mareeshia jin desu"], "next": "c"},
+    {"say": ["…から きました。", "… kara kimashita.", "Saya dari ….", "I'm from …."], "also": ["… kara kimashita", "… desu"], "next": "c"}
    ]},
    "c": {"say": ["いいですね！ にほんごは むずかしいですか。", "ii desu ne! nihongo wa muzukashii desu ka.", "Wah, bagus! Apakah bahasa Jepang sulit?", "How nice! Is Japanese difficult?", "いいですね！日本語は難しいですか？"], "answers": [
-    {"say": ["はい、 すこし むずかしいです。", "hai, sukoshi muzukashii desu.", "Ya, sedikit sulit.", "Yes, it's a little difficult.", "はい、少し難しいです。"], "next": "d1"},
-    {"say": ["いいえ、 たのしいです。", "iie, tanoshii desu.", "Tidak, menyenangkan.", "No, it's fun.", "いいえ、楽しいです。"], "next": "d2"}
+    {"say": ["はい、 すこし むずかしいです。", "hai, sukoshi muzukashii desu.", "Ya, sedikit sulit.", "Yes, it's a little difficult.", "はい、少し難しいです。"], "also": ["hai", "hai muzukashii desu", "muzukashii desu", "muzukashii", "sukoshi muzukashii desu", "totemo muzukashii desu", "hai totemo muzukashii desu", "sou desu ne", "hai sou desu", "chotto muzukashii desu"], "next": "d1"},
+    {"say": ["いいえ、 たのしいです。", "iie, tanoshii desu.", "Tidak, menyenangkan.", "No, it's fun.", "いいえ、楽しいです。"], "also": ["iie", "tanoshii desu", "tanoshii", "totemo tanoshii desu", "iie muzukashikunai desu", "muzukashikunai desu", "kantan desu", "iie kantan desu", "omoshiroi desu", "iie omoshiroi desu", "daijoubu desu"], "next": "d2"}
    ]},
    "d1": {"say": ["だいじょうぶ！ とても じょうずですよ。 なにが すきですか。", "daijoubu! totemo jouzu desu yo. nani ga suki desu ka.", "Tidak apa-apa! Kamu pandai sekali. Kamu suka apa?", "Don't worry! You're very good. What do you like?", "大丈夫！とても上手ですよ。何が好きですか？"], "answers": [
-    {"say": ["にほんの たべものが すきです。", "nihon no tabemono ga suki desu.", "Saya suka makanan Jepang.", "I like Japanese food.", "日本の食べ物が好きです。"], "next": "e1"},
-    {"say": ["アニメが すきです。", "anime ga suki desu.", "Saya suka anime.", "I like anime.", "アニメが好きです。"], "next": "e2"},
-    {"say": ["おんがくが すきです。", "ongaku ga suki desu.", "Saya suka musik.", "I like music.", "音楽が好きです。"], "next": "e3"}
+    {"say": ["にほんの たべものが すきです。", "nihon no tabemono ga suki desu.", "Saya suka makanan Jepang.", "I like Japanese food.", "日本の食べ物が好きです。"], "also": ["tabemono ga suki desu", "nihon ryouri ga suki desu", "sushi ga suki desu", "raamen ga suki desu", "tabemono desu", "sushi desu", "raamen desu", "tabemono", "taberu no ga suki desu", "gohan ga suki desu"], "next": "e1"},
+    {"say": ["アニメが すきです。", "anime ga suki desu.", "Saya suka anime.", "I like anime.", "アニメが好きです。"], "also": ["anime desu", "anime", "nihon no anime ga suki desu", "manga ga suki desu", "manga desu", "eiga ga suki desu", "eiga desu", "geemu ga suki desu", "geemu desu"], "next": "e2"},
+    {"say": ["おんがくが すきです。", "ongaku ga suki desu.", "Saya suka musik.", "I like music.", "音楽が好きです。"], "also": ["ongaku desu", "ongaku", "uta ga suki desu", "uta desu", "karaoke ga suki desu", "nihon no ongaku ga suki desu"], "next": "e3"},
+    {"say": ["…が すきです。", "… ga suki desu.", "Saya suka ….", "I like …."], "also": ["… ga suki desu", "… suki desu", "… ga suki"], "next": "e0"}
    ]},
    "d2": {"say": ["それは よかった！ なにが すきですか。", "sore wa yokatta! nani ga suki desu ka.", "Syukurlah! Kamu suka apa?", "I'm glad! What do you like?", "それはよかった！何が好きですか？"], "answers": [
-    {"say": ["にほんの たべものが すきです。", "nihon no tabemono ga suki desu.", "Saya suka makanan Jepang.", "I like Japanese food.", "日本の食べ物が好きです。"], "next": "e1"},
-    {"say": ["アニメが すきです。", "anime ga suki desu.", "Saya suka anime.", "I like anime.", "アニメが好きです。"], "next": "e2"},
-    {"say": ["おんがくが すきです。", "ongaku ga suki desu.", "Saya suka musik.", "I like music.", "音楽が好きです。"], "next": "e3"}
+    {"say": ["にほんの たべものが すきです。", "nihon no tabemono ga suki desu.", "Saya suka makanan Jepang.", "I like Japanese food.", "日本の食べ物が好きです。"], "also": ["tabemono ga suki desu", "nihon ryouri ga suki desu", "sushi ga suki desu", "raamen ga suki desu", "tabemono desu", "sushi desu", "raamen desu", "tabemono", "taberu no ga suki desu", "gohan ga suki desu"], "next": "e1"},
+    {"say": ["アニメが すきです。", "anime ga suki desu.", "Saya suka anime.", "I like anime.", "アニメが好きです。"], "also": ["anime desu", "anime", "nihon no anime ga suki desu", "manga ga suki desu", "manga desu", "eiga ga suki desu", "eiga desu", "geemu ga suki desu", "geemu desu"], "next": "e2"},
+    {"say": ["おんがくが すきです。", "ongaku ga suki desu.", "Saya suka musik.", "I like music.", "音楽が好きです。"], "also": ["ongaku desu", "ongaku", "uta ga suki desu", "uta desu", "karaoke ga suki desu", "nihon no ongaku ga suki desu"], "next": "e3"},
+    {"say": ["…が すきです。", "… ga suki desu.", "Saya suka ….", "I like …."], "also": ["… ga suki desu", "… suki desu", "… ga suki"], "next": "e0"}
    ]},
    "e1": {"say": ["わたしも！ こんど いっしょに たべましょう。", "watashi mo! kondo issho ni tabemashou.", "Saya juga! Lain kali kita makan bersama, ya.", "Me too! Let's eat together some time.", "私も！今度一緒に食べましょう。"], "answers": [
-    {"say": ["はい、 ぜひ！", "hai, zehi!", "Ya, tentu!", "Yes, I'd love to!", "はい、ぜひ！"], "next": "f"},
-    {"say": ["ありがとうございます。 たのしみです。", "arigatou gozaimasu. tanoshimi desu.", "Terima kasih. Saya menantikannya.", "Thank you. I look forward to it.", "ありがとうございます。楽しみです。"], "next": "f"}
+    {"say": ["はい、 ぜひ！", "hai, zehi!", "Ya, tentu!", "Yes, I'd love to!", "はい、ぜひ！"], "also": ["hai", "zehi", "ii desu ne", "hai ii desu ne", "ii desu yo", "hai ii desu yo", "hai tabemashou", "hai mimashou", "hai ikimashou", "tabemashou", "mimashou", "ikimashou", "hai onegai shimasu", "un ii yo", "ii yo", "sou shimashou"], "next": "f"},
+    {"say": ["ありがとうございます。 たのしみです。", "arigatou gozaimasu. tanoshimi desu.", "Terima kasih. Saya menantikannya.", "Thank you. I look forward to it.", "ありがとうございます。楽しみです。"], "also": ["tanoshimi desu", "arigatou gozaimasu", "arigatou", "tanoshimi ni shite imasu", "ureshii desu", "hai arigatou gozaimasu"], "next": "f"}
    ]},
    "e2": {"say": ["わたしも だいすきです！ こんど いっしょに みましょう。", "watashi mo daisuki desu! kondo issho ni mimashou.", "Saya juga suka sekali! Lain kali kita nonton bersama, ya.", "I love it too! Let's watch together some time.", "私も大好きです！今度一緒に見ましょう。"], "answers": [
-    {"say": ["はい、 ぜひ！", "hai, zehi!", "Ya, tentu!", "Yes, I'd love to!", "はい、ぜひ！"], "next": "f"},
-    {"say": ["ありがとうございます。 たのしみです。", "arigatou gozaimasu. tanoshimi desu.", "Terima kasih. Saya menantikannya.", "Thank you. I look forward to it.", "ありがとうございます。楽しみです。"], "next": "f"}
+    {"say": ["はい、 ぜひ！", "hai, zehi!", "Ya, tentu!", "Yes, I'd love to!", "はい、ぜひ！"], "also": ["hai", "zehi", "ii desu ne", "hai ii desu ne", "ii desu yo", "hai ii desu yo", "hai tabemashou", "hai mimashou", "hai ikimashou", "tabemashou", "mimashou", "ikimashou", "hai onegai shimasu", "un ii yo", "ii yo", "sou shimashou"], "next": "f"},
+    {"say": ["ありがとうございます。 たのしみです。", "arigatou gozaimasu. tanoshimi desu.", "Terima kasih. Saya menantikannya.", "Thank you. I look forward to it.", "ありがとうございます。楽しみです。"], "also": ["tanoshimi desu", "arigatou gozaimasu", "arigatou", "tanoshimi ni shite imasu", "ureshii desu", "hai arigatou gozaimasu"], "next": "f"}
+   ]},
+   "e0": {"say": ["そうですか！ いいですね。 こんど いっしょに あそびましょう。", "sou desu ka! ii desu ne. kondo issho ni asobimashou.", "Oh ya! Bagus, ya. Lain kali kita main bersama, ya.", "Really! That's nice. Let's hang out together some time.", "そうですか！いいですね。今度一緒に遊びましょう。"], "answers": [
+    {"say": ["はい、 ぜひ！", "hai, zehi!", "Ya, tentu!", "Yes, I'd love to!", "はい、ぜひ！"], "also": ["hai", "zehi", "ii desu ne", "hai ii desu ne", "ii desu yo", "hai ii desu yo", "hai tabemashou", "hai mimashou", "hai ikimashou", "tabemashou", "mimashou", "ikimashou", "hai onegai shimasu", "un ii yo", "ii yo", "sou shimashou"], "next": "f"},
+    {"say": ["ありがとうございます。 たのしみです。", "arigatou gozaimasu. tanoshimi desu.", "Terima kasih. Saya menantikannya.", "Thank you. I look forward to it.", "ありがとうございます。楽しみです。"], "also": ["tanoshimi desu", "arigatou gozaimasu", "arigatou", "tanoshimi ni shite imasu", "ureshii desu", "hai arigatou gozaimasu"], "next": "f"}
    ]},
    "e3": {"say": ["いいですね！ こんど いっしょに カラオケに いきましょう。", "ii desu ne! kondo issho ni karaoke ni ikimashou.", "Bagus! Lain kali kita pergi karaoke bersama, ya.", "Great! Let's go to karaoke together some time.", "いいですね！今度一緒にカラオケに行きましょう。"], "answers": [
-    {"say": ["はい、 ぜひ！", "hai, zehi!", "Ya, tentu!", "Yes, I'd love to!", "はい、ぜひ！"], "next": "f"},
-    {"say": ["ありがとうございます。 たのしみです。", "arigatou gozaimasu. tanoshimi desu.", "Terima kasih. Saya menantikannya.", "Thank you. I look forward to it.", "ありがとうございます。楽しみです。"], "next": "f"}
+    {"say": ["はい、 ぜひ！", "hai, zehi!", "Ya, tentu!", "Yes, I'd love to!", "はい、ぜひ！"], "also": ["hai", "zehi", "ii desu ne", "hai ii desu ne", "ii desu yo", "hai ii desu yo", "hai tabemashou", "hai mimashou", "hai ikimashou", "tabemashou", "mimashou", "ikimashou", "hai onegai shimasu", "un ii yo", "ii yo", "sou shimashou"], "next": "f"},
+    {"say": ["ありがとうございます。 たのしみです。", "arigatou gozaimasu. tanoshimi desu.", "Terima kasih. Saya menantikannya.", "Thank you. I look forward to it.", "ありがとうございます。楽しみです。"], "also": ["tanoshimi desu", "arigatou gozaimasu", "arigatou", "tanoshimi ni shite imasu", "ureshii desu", "hai arigatou gozaimasu"], "next": "f"}
    ]},
    "f": {"say": ["じゃあ、 また あした！", "jaa, mata ashita!", "Kalau begitu, sampai besok!", "Well then, see you tomorrow!", "じゃあ、また明日！"], "answers": [
-    {"say": ["また あした！", "mata ashita!", "Sampai besok!", "See you tomorrow!", "また明日！"]},
-    {"say": ["さようなら。", "sayounara.", "Selamat tinggal.", "Goodbye.", "さようなら。"]}
+    {"say": ["また あした！", "mata ashita!", "Sampai besok!", "See you tomorrow!", "また明日！"], "also": ["hai mata ashita", "jaa mata ashita", "mata ne", "jaa mata", "jaa ne", "hai mata ne", "ashita ne"]},
+    {"say": ["さようなら。", "sayounara.", "Selamat tinggal.", "Goodbye.", "さようなら。"], "also": ["sayonara", "baibai", "jaa ne", "mata ne", "arigatou gozaimashita", "arigatou gozaimasu", "jaa mata", "hai sayounara", "doumo"]}
    ]}
   }},
-  {"id": "ja-food", "name": {"id": "Di Restoran", "en": "At the Restaurant"}, "about": {"id": "Kamu lapar dan masuk ke sebuah restoran.", "en": "You are hungry and walk into a restaurant."}, "who": ["そら", "Sora"], "voice": "10001", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "lines": {
+  {"id": "ja-food", "name": {"id": "Di Restoran", "en": "At the Restaurant"}, "about": {"id": "Kamu lapar dan masuk ke sebuah restoran.", "en": "You are hungry and walk into a restaurant."}, "who": ["そら", "Sora"], "voice": "10001", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "repeat": ["mou ichido onegai shimasu", "mou ichido", "mou ichido itte kudasai", "sumimasen mou ichido onegai shimasu", "wakarimasen", "sumimasen wakarimasen", "yukkuri onegai shimasu", "yukkuri hanashite kudasai"], "lines": {
    "a": {"say": ["いらっしゃいませ！ なんめいさまですか。", "irasshaimase! nanmeisama desu ka.", "Selamat datang! Untuk berapa orang?", "Welcome! How many people?", "いらっしゃいませ！何名様ですか？"], "answers": [
-    {"say": ["ひとりです。", "hitori desu.", "Satu orang.", "One person.", "一人です。"], "next": "b"},
-    {"say": ["ふたりです。", "futari desu.", "Dua orang.", "Two people.", "二人です。"], "next": "b"}
+    {"say": ["ひとりです。", "hitori desu.", "Satu orang.", "One person.", "一人です。"], "also": ["hitori", "hai hitori desu", "watashi hitori desu", "hitori dake desu"], "next": "b"},
+    {"say": ["ふたりです。", "futari desu.", "Dua orang.", "Two people.", "二人です。"], "also": ["futari", "hai futari desu", "san nin desu", "san nin", "yo nin desu", "yo nin", "go nin desu", "futari onegai shimasu"], "next": "b"}
    ]},
    "b": {"say": ["こちらへ どうぞ。 ごちゅうもんは なんですか。", "kochira e douzo. gochuumon wa nan desu ka.", "Silakan ke sini. Mau pesan apa?", "This way, please. What would you like to order?", "こちらへどうぞ。ご注文はなんですか？"], "answers": [
-    {"say": ["ラーメンを ください。", "raamen o kudasai.", "Minta ramen.", "Ramen, please.", "ラーメンをください。"], "next": "c"},
-    {"say": ["すしを おねがいします。", "sushi o onegai shimasu.", "Tolong sushi.", "Sushi, please.", "寿司をお願いします。"], "next": "c"},
-    {"say": ["おすすめは なんですか。", "osusume wa nan desu ka.", "Apa yang direkomendasikan?", "What do you recommend?", "おすすめはなんですか？"], "next": "b2"}
+    {"say": ["ラーメンを ください。", "raamen o kudasai.", "Minta ramen.", "Ramen, please.", "ラーメンをください。"], "also": ["raamen", "raamen kudasai", "raamen o onegai shimasu", "raamen desu", "raamen o hitotsu kudasai", "raamen ga tabetai desu", "raamen ga hoshii desu"], "next": "c"},
+    {"say": ["すしを おねがいします。", "sushi o onegai shimasu.", "Tolong sushi.", "Sushi, please.", "寿司をお願いします。"], "also": ["sushi", "sushi o kudasai", "sushi kudasai", "sushi desu", "sushi ga tabetai desu"], "next": "c"},
+    {"say": ["おすすめは なんですか。", "osusume wa nan desu ka.", "Apa yang direkomendasikan?", "What do you recommend?", "おすすめはなんですか？"], "also": ["osusume wa", "osusume", "nani ga oishii desu ka", "nani ga arimasu ka", "menyuu o kudasai", "menyuu o misete kudasai"], "next": "b2"},
+    {"say": ["…を ください。", "… o kudasai.", "Minta ….", "…, please."], "also": ["… o kudasai", "… kudasai", "… o onegai shimasu", "… ga tabetai desu"], "next": "c"}
    ]},
    "b2": {"say": ["おすすめは てんぷらです。 とても おいしいですよ。", "osusume wa tenpura desu. totemo oishii desu yo.", "Saya sarankan tempura. Enak sekali, lho.", "I recommend the tempura. It's very tasty.", "おすすめは天ぷらです。とても美味しいですよ。"], "answers": [
-    {"say": ["じゃあ、 てんぷらを ください。", "jaa, tenpura o kudasai.", "Kalau begitu, minta tempura.", "Then the tempura, please.", "じゃあ、天ぷらをください。"], "next": "c"},
-    {"say": ["すみません、 ラーメンを おねがいします。", "sumimasen, raamen o onegai shimasu.", "Maaf, saya pesan ramen saja.", "Sorry, I'd like ramen.", "すみません、ラーメンをお願いします。"], "next": "c"}
+    {"say": ["じゃあ、 てんぷらを ください。", "jaa, tenpura o kudasai.", "Kalau begitu, minta tempura.", "Then the tempura, please.", "じゃあ、天ぷらをください。"], "also": ["tenpura o kudasai", "tenpura", "tenpura kudasai", "jaa tenpura", "tenpura o onegai shimasu", "jaa sore o kudasai", "sore o kudasai", "jaa sore", "hai onegai shimasu", "jaa onegai shimasu", "hai sore o onegai shimasu"], "next": "c"},
+    {"say": ["すみません、 ラーメンを おねがいします。", "sumimasen, raamen o onegai shimasu.", "Maaf, saya pesan ramen saja.", "Sorry, I'd like ramen.", "すみません、ラーメンをお願いします。"], "also": ["raamen o onegai shimasu", "raamen o kudasai", "raamen", "raamen kudasai", "sushi o kudasai", "sushi o onegai shimasu", "sushi"], "next": "c"}
    ]},
    "c": {"say": ["かしこまりました。 おのみものは いかがですか。", "kashikomarimashita. onomimono wa ikaga desu ka.", "Baik. Bagaimana dengan minumannya?", "Certainly. Would you like something to drink?", "かしこまりました。お飲み物はいかがですか？"], "answers": [
-    {"say": ["みずを ください。", "mizu o kudasai.", "Minta air putih.", "Water, please.", "水をください。"], "next": "d"},
-    {"say": ["おちゃを おねがいします。", "ocha o onegai shimasu.", "Tolong teh.", "Tea, please.", "お茶をお願いします。"], "next": "d"},
-    {"say": ["いいえ、 だいじょうぶです。", "iie, daijoubu desu.", "Tidak, terima kasih.", "No, I'm fine.", "いいえ、大丈夫です。"], "next": "d"}
+    {"say": ["みずを ください。", "mizu o kudasai.", "Minta air putih.", "Water, please.", "水をください。"], "also": ["mizu", "mizu kudasai", "omizu o kudasai", "omizu", "mizu o onegai shimasu", "omizu o onegai shimasu", "hai mizu o kudasai"], "next": "d"},
+    {"say": ["おちゃを おねがいします。", "ocha o onegai shimasu.", "Tolong teh.", "Tea, please.", "お茶をお願いします。"], "also": ["ocha", "ocha o kudasai", "ocha kudasai", "hai ocha o kudasai", "koohii o kudasai", "koohii", "koohii o onegai shimasu", "juusu o kudasai", "juusu", "biiru o kudasai", "biiru", "koora o kudasai", "koora"], "next": "d"},
+    {"say": ["いいえ、 だいじょうぶです。", "iie, daijoubu desu.", "Tidak, terima kasih.", "No, I'm fine.", "いいえ、大丈夫です。"], "also": ["iie", "daijoubu desu", "kekkou desu", "iie kekkou desu", "irimasen", "iie irimasen", "iranai desu"], "next": "d"},
+    {"say": ["…を ください。", "… o kudasai.", "Minta ….", "…, please."], "also": ["… o kudasai", "… kudasai", "… o onegai shimasu", "… ga nomitai desu"], "next": "d"}
    ]},
    "d": {"say": ["おまたせしました！ はい、 どうぞ。", "omatase shimashita! hai, douzo.", "Maaf menunggu! Ini, silakan.", "Sorry to keep you waiting! Here you are.", "お待たせしました！はい、どうぞ。"], "answers": [
-    {"say": ["いただきます！", "itadakimasu!", "Selamat makan!", "Thank you for the meal!", "いただきます！"], "next": "e"},
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "next": "e"}
+    {"say": ["いただきます！", "itadakimasu!", "Selamat makan!", "Thank you for the meal!", "いただきます！"], "also": ["oishisou", "oishisou desu", "waa oishisou", "hai itadakimasu"], "next": "e"},
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"], "next": "e"}
    ]},
    "e": {"say": ["おあじは いかがですか。", "oaji wa ikaga desu ka.", "Bagaimana rasanya?", "How does it taste?", "お味はいかがですか？"], "answers": [
-    {"say": ["とても おいしいです！", "totemo oishii desu!", "Enak sekali!", "It's very tasty!", "とても美味しいです！"], "next": "f"},
-    {"say": ["すこし からいです。", "sukoshi karai desu.", "Agak pedas.", "It's a little spicy.", "少しからいです。"], "next": "f2"}
+    {"say": ["とても おいしいです！", "totemo oishii desu!", "Enak sekali!", "It's very tasty!", "とても美味しいです！"], "also": ["oishii desu", "oishii", "hai oishii desu", "hai totemo oishii desu", "sugoku oishii desu", "umai", "ii desu", "hai ii desu"], "next": "f"},
+    {"say": ["すこし からいです。", "sukoshi karai desu.", "Agak pedas.", "It's a little spicy.", "少しからいです。"], "also": ["karai desu", "karai", "chotto karai desu", "totemo karai desu", "oishikunai desu", "amari oishikunai desu"], "next": "f2"}
    ]},
    "f2": {"say": ["すみません。 おみずを どうぞ。", "sumimasen. omizu o douzo.", "Maaf. Ini air putihnya.", "I'm sorry. Here is some water.", "すみません。お水をどうぞ。"], "answers": [
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "next": "f"},
-    {"say": ["だいじょうぶです。 おかいけいを おねがいします。", "daijoubu desu. okaikei o onegai shimasu.", "Tidak apa-apa. Tolong bonnya.", "It's all right. The bill, please.", "大丈夫です。お会計をお願いします。"], "next": "g"}
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"], "next": "f"},
+    {"say": ["だいじょうぶです。 おかいけいを おねがいします。", "daijoubu desu. okaikei o onegai shimasu.", "Tidak apa-apa. Tolong bonnya.", "It's all right. The bill, please.", "大丈夫です。お会計をお願いします。"], "also": ["okaikei o onegai shimasu", "okaikei", "okaikei onegai shimasu", "daijoubu desu"], "next": "g"}
    ]},
    "f": {"say": ["ありがとうございます！ デザートは いかがですか。", "arigatou gozaimasu! dezaato wa ikaga desu ka.", "Terima kasih! Mau pencuci mulut?", "Thank you! Would you like a dessert?", "ありがとうございます！デザートはいかがですか？"], "answers": [
-    {"say": ["はい、 アイスクリームを ください。", "hai, aisukuriimu o kudasai.", "Ya, minta es krim.", "Yes, ice cream, please.", "はい、アイスクリームをください。"], "next": "f3"},
-    {"say": ["いいえ、 おかいけいを おねがいします。", "iie, okaikei o onegai shimasu.", "Tidak, tolong bonnya.", "No, the bill, please.", "いいえ、お会計をお願いします。"], "next": "g"}
+    {"say": ["はい、 アイスクリームを ください。", "hai, aisukuriimu o kudasai.", "Ya, minta es krim.", "Yes, ice cream, please.", "はい、アイスクリームをください。"], "also": ["aisukuriimu o kudasai", "aisukuriimu", "hai", "hai onegai shimasu", "hai kudasai", "aisu o kudasai", "aisu", "hai aisukuriimu o onegai shimasu", "keeki o kudasai", "onegai shimasu"], "next": "f3"},
+    {"say": ["いいえ、 おかいけいを おねがいします。", "iie, okaikei o onegai shimasu.", "Tidak, tolong bonnya.", "No, the bill, please.", "いいえ、お会計をお願いします。"], "also": ["iie", "okaikei o onegai shimasu", "okaikei", "iie daijoubu desu", "iie kekkou desu", "daijoubu desu", "kekkou desu", "onaka ga ippai desu", "iie irimasen"], "next": "g"}
    ]},
    "f3": {"say": ["はい、 アイスクリームです。 どうぞ！", "hai, aisukuriimu desu. douzo!", "Ini es krimnya. Silakan!", "Here is your ice cream!", "はい、アイスクリームです。どうぞ！"], "answers": [
-    {"say": ["おいしい！ おかいけいを おねがいします。", "oishii! okaikei o onegai shimasu.", "Enak! Tolong bonnya.", "Yummy! The bill, please.", "美味しい！お会計をお願いします。"], "next": "g"},
-    {"say": ["ありがとう。 いくらですか。", "arigatou. ikura desu ka.", "Terima kasih. Berapa harganya?", "Thanks. How much is it?", "ありがとう。いくらですか？"], "next": "g"}
+    {"say": ["おいしい！ おかいけいを おねがいします。", "oishii! okaikei o onegai shimasu.", "Enak! Tolong bonnya.", "Yummy! The bill, please.", "美味しい！お会計をお願いします。"], "also": ["okaikei o onegai shimasu", "okaikei", "oishii", "oishii desu", "totemo oishii desu", "itadakimasu", "arigatou gozaimasu"], "next": "g"},
+    {"say": ["ありがとう。 いくらですか。", "arigatou. ikura desu ka.", "Terima kasih. Berapa harganya?", "Thanks. How much is it?", "ありがとう。いくらですか？"], "also": ["ikura desu ka", "ikura", "arigatou gozaimasu ikura desu ka"], "next": "g"}
    ]},
    "g": {"say": ["せんごひゃくえんです。", "sen gohyaku en desu.", "Seribu lima ratus yen.", "That's 1,500 yen.", "千五百円です。"], "answers": [
-    {"say": ["カードで おねがいします。", "kaado de onegai shimasu.", "Saya bayar dengan kartu.", "By card, please.", "カードでお願いします。"], "next": "h"},
-    {"say": ["げんきんで はらいます。", "genkin de haraimasu.", "Saya bayar tunai.", "I'll pay in cash.", "現金で払います。"], "next": "h"}
+    {"say": ["カードで おねがいします。", "kaado de onegai shimasu.", "Saya bayar dengan kartu.", "By card, please.", "カードでお願いします。"], "also": ["kaado de", "kaado desu", "kaado", "kaado de haraimasu", "kaado wa tsukaemasu ka", "kaado de ii desu ka"], "next": "h"},
+    {"say": ["げんきんで はらいます。", "genkin de haraimasu.", "Saya bayar tunai.", "I'll pay in cash.", "現金で払います。"], "also": ["genkin de onegai shimasu", "genkin desu", "genkin", "genkin de", "hai douzo", "hai", "douzo", "kore de onegai shimasu"], "next": "h"}
    ]},
    "h": {"say": ["ありがとうございました！ また きてくださいね。", "arigatou gozaimashita! mata kite kudasai ne.", "Terima kasih banyak! Datang lagi, ya.", "Thank you very much! Please come again.", "ありがとうございました！また来てくださいね。"], "answers": [
-    {"say": ["ごちそうさまでした。", "gochisousama deshita.", "Terima kasih atas makanannya.", "Thank you for the meal.", "ごちそうさまでした。"]},
-    {"say": ["また きます！", "mata kimasu!", "Saya akan datang lagi!", "I'll come again!", "また来ます！"]}
+    {"say": ["ごちそうさまでした。", "gochisousama deshita.", "Terima kasih atas makanannya.", "Thank you for the meal.", "ごちそうさまでした。"], "also": ["gochisousama", "oishikatta desu", "arigatou gozaimashita", "arigatou gozaimasu", "arigatou"]},
+    {"say": ["また きます！", "mata kimasu!", "Saya akan datang lagi!", "I'll come again!", "また来ます！"], "also": ["hai mata kimasu", "hai", "sayounara", "jaa mata", "arigatou gozaimasu", "arigatou"]}
    ]}
   }},
-  {"id": "ja-shop", "name": {"id": "Belanja", "en": "Shopping"}, "about": {"id": "Kamu melihat-lihat di toko pakaian.", "en": "You are looking around in a clothes shop."}, "who": ["みお", "Mio"], "voice": "10007", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "lines": {
+  {"id": "ja-shop", "name": {"id": "Belanja", "en": "Shopping"}, "about": {"id": "Kamu melihat-lihat di toko pakaian.", "en": "You are looking around in a clothes shop."}, "who": ["みお", "Mio"], "voice": "10007", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "repeat": ["mou ichido onegai shimasu", "mou ichido", "mou ichido itte kudasai", "sumimasen mou ichido onegai shimasu", "wakarimasen", "sumimasen wakarimasen", "yukkuri onegai shimasu", "yukkuri hanashite kudasai"], "lines": {
    "a": {"say": ["いらっしゃいませ！ なにを おさがしですか。", "irasshaimase! nani o osagashi desu ka.", "Selamat datang! Sedang mencari apa?", "Welcome! What are you looking for?", "いらっしゃいませ！何をお探しですか？"], "answers": [
-    {"say": ["シャツを さがしています。", "shatsu o sagashite imasu.", "Saya mencari kemeja.", "I'm looking for a shirt.", "シャツを探しています。"], "next": "b"},
-    {"say": ["くつを さがしています。", "kutsu o sagashite imasu.", "Saya mencari sepatu.", "I'm looking for shoes.", "靴を探しています。"], "next": "b2"},
-    {"say": ["みているだけです。", "mite iru dake desu.", "Saya hanya melihat-lihat.", "I'm just looking.", "見ているだけです。"], "next": "a2"}
+    {"say": ["シャツを さがしています。", "shatsu o sagashite imasu.", "Saya mencari kemeja.", "I'm looking for a shirt.", "シャツを探しています。"], "also": ["shatsu desu", "shatsu", "shatsu wa arimasu ka", "shatsu ga hoshii desu", "shatsu o kudasai", "shatsu o misete kudasai", "fuku o sagashite imasu", "fuku desu", "tiishatsu o sagashite imasu", "fuku ga hoshii desu"], "next": "b"},
+    {"say": ["くつを さがしています。", "kutsu o sagashite imasu.", "Saya mencari sepatu.", "I'm looking for shoes.", "靴を探しています。"], "also": ["kutsu desu", "kutsu", "kutsu wa arimasu ka", "kutsu ga hoshii desu", "kutsu o kudasai", "kutsu o misete kudasai"], "next": "b2"},
+    {"say": ["みているだけです。", "mite iru dake desu.", "Saya hanya melihat-lihat.", "I'm just looking.", "見ているだけです。"], "also": ["miru dake desu", "miteru dake desu", "iie miru dake desu", "daijoubu desu", "iie daijoubu desu"], "next": "a2"},
+    {"say": ["…を さがしています。", "… o sagashite imasu.", "Saya mencari ….", "I'm looking for …."], "also": ["… o sagashite imasu", "… wa arimasu ka", "… o kudasai", "… ga hoshii desu"], "next": "a3"}
+   ]},
+   "a3": {"say": ["すみません、 ありません。 シャツと くつが あります。", "sumimasen, arimasen. shatsu to kutsu ga arimasu.", "Maaf, tidak ada. Yang ada kemeja dan sepatu.", "Sorry, we don't have that. We have shirts and shoes.", "すみません、ありません。シャツと靴があります。"], "answers": [
+    {"say": ["じゃあ、 シャツを みせてください。", "jaa, shatsu o misete kudasai.", "Kalau begitu, tolong tunjukkan kemejanya.", "Then please show me a shirt.", "じゃあ、シャツを見せてください。"], "also": ["shatsu o misete kudasai", "shatsu wa arimasu ka", "shatsu", "shatsu o kudasai", "hai", "misete kudasai", "jaa misete kudasai", "hontou desu ka", "ii desu ne"], "next": "b"},
+    {"say": ["くつは ありますか。", "kutsu wa arimasu ka.", "Apakah ada sepatu?", "Do you have shoes?", "靴はありますか？"], "also": ["kutsu", "kutsu o misete kudasai", "kutsu o kudasai", "kutsu ga hoshii desu", "kutsu o sagashite imasu"], "next": "b2"}
    ]},
    "a2": {"say": ["どうぞ、 ごゆっくり。 きょうは シャツが やすいですよ。", "douzo, goyukkuri. kyou wa shatsu ga yasui desu yo.", "Silakan, santai saja. Hari ini kemeja sedang murah, lho.", "Take your time. Shirts are cheap today.", "どうぞ、ごゆっくり。今日はシャツが安いですよ。"], "answers": [
-    {"say": ["じゃあ、 シャツを みせてください。", "jaa, shatsu o misete kudasai.", "Kalau begitu, tolong tunjukkan kemejanya.", "Then please show me a shirt.", "じゃあ、シャツを見せてください。"], "next": "b"},
-    {"say": ["くつは ありますか。", "kutsu wa arimasu ka.", "Apakah ada sepatu?", "Do you have shoes?", "靴はありますか？"], "next": "b2"}
+    {"say": ["じゃあ、 シャツを みせてください。", "jaa, shatsu o misete kudasai.", "Kalau begitu, tolong tunjukkan kemejanya.", "Then please show me a shirt.", "じゃあ、シャツを見せてください。"], "also": ["shatsu o misete kudasai", "shatsu wa arimasu ka", "shatsu", "shatsu o kudasai", "hai", "misete kudasai", "jaa misete kudasai", "hontou desu ka", "ii desu ne"], "next": "b"},
+    {"say": ["くつは ありますか。", "kutsu wa arimasu ka.", "Apakah ada sepatu?", "Do you have shoes?", "靴はありますか？"], "also": ["kutsu", "kutsu o misete kudasai", "kutsu o kudasai", "kutsu ga hoshii desu", "kutsu o sagashite imasu"], "next": "b2"}
    ]},
    "b": {"say": ["この シャツは いかがですか。 あかと あおが あります。", "kono shatsu wa ikaga desu ka. aka to ao ga arimasu.", "Bagaimana dengan kemeja ini? Ada merah dan biru.", "How about this shirt? We have red and blue.", "このシャツはいかがですか？赤と青があります。"], "answers": [
-    {"say": ["あかが いいです。", "aka ga ii desu.", "Saya mau yang merah.", "I'd like the red one.", "赤がいいです。"], "next": "c"},
-    {"say": ["あおが すきです。", "ao ga suki desu.", "Saya suka yang biru.", "I like the blue one.", "青が好きです。"], "next": "c"}
+    {"say": ["あかが いいです。", "aka ga ii desu.", "Saya mau yang merah.", "I'd like the red one.", "赤がいいです。"], "also": ["aka", "aka desu", "aka ga suki desu", "aka o kudasai", "akai shatsu ga ii desu", "akai no ga ii desu", "aka ni shimasu"], "next": "c"},
+    {"say": ["あおが すきです。", "ao ga suki desu.", "Saya suka yang biru.", "I like the blue one.", "青が好きです。"], "also": ["ao", "ao desu", "ao ga ii desu", "ao o kudasai", "aoi shatsu ga ii desu", "aoi no ga ii desu", "ao ni shimasu"], "next": "c"}
    ]},
    "b2": {"say": ["この くつは いかがですか。 くろと しろが あります。", "kono kutsu wa ikaga desu ka. kuro to shiro ga arimasu.", "Bagaimana dengan sepatu ini? Ada hitam dan putih.", "How about these shoes? We have black and white.", "この靴はいかがですか？黒と白があります。"], "answers": [
-    {"say": ["くろが いいです。", "kuro ga ii desu.", "Saya mau yang hitam.", "I'd like the black ones.", "黒がいいです。"], "next": "c"},
-    {"say": ["しろが すきです。", "shiro ga suki desu.", "Saya suka yang putih.", "I like the white ones.", "白が好きです。"], "next": "c"}
+    {"say": ["くろが いいです。", "kuro ga ii desu.", "Saya mau yang hitam.", "I'd like the black ones.", "黒がいいです。"], "also": ["kuro", "kuro desu", "kuro ga suki desu", "kuro o kudasai", "kuroi kutsu ga ii desu", "kuroi no ga ii desu", "kuro ni shimasu"], "next": "c"},
+    {"say": ["しろが すきです。", "shiro ga suki desu.", "Saya suka yang putih.", "I like the white ones.", "白が好きです。"], "also": ["shiro", "shiro desu", "shiro ga ii desu", "shiro o kudasai", "shiroi kutsu ga ii desu", "shiroi no ga ii desu", "shiro ni shimasu"], "next": "c"}
    ]},
    "c": {"say": ["とても にあいますよ！ サイズは だいじょうぶですか。", "totemo niaimasu yo! saizu wa daijoubu desu ka.", "Cocok sekali! Apakah ukurannya pas?", "It suits you very well! Is the size all right?", "とても似合いますよ！サイズは大丈夫ですか？"], "answers": [
-    {"say": ["はい、 ちょうど いいです。", "hai, choudo ii desu.", "Ya, pas sekali.", "Yes, it's just right.", "はい、ちょうどいいです。"], "next": "d"},
-    {"say": ["すこし おおきいです。", "sukoshi ookii desu.", "Agak besar.", "It's a little big.", "少し大きいです。"], "next": "c2"},
-    {"say": ["すこし ちいさいです。", "sukoshi chiisai desu.", "Agak kecil.", "It's a little small.", "少し小さいです。"], "next": "c3"}
+    {"say": ["はい、 ちょうど いいです。", "hai, choudo ii desu.", "Ya, pas sekali.", "Yes, it's just right.", "はい、ちょうどいいです。"], "also": ["hai", "choudo ii desu", "choudo ii", "daijoubu desu", "hai daijoubu desu", "hai ii desu", "ii desu"], "next": "d"},
+    {"say": ["すこし おおきいです。", "sukoshi ookii desu.", "Agak besar.", "It's a little big.", "少し大きいです。"], "also": ["ookii desu", "ookii", "chotto ookii desu", "iie ookii desu", "ookisugimasu", "iie sukoshi ookii desu"], "next": "c2"},
+    {"say": ["すこし ちいさいです。", "sukoshi chiisai desu.", "Agak kecil.", "It's a little small.", "少し小さいです。"], "also": ["chiisai desu", "chiisai", "chotto chiisai desu", "iie chiisai desu", "chiisasugimasu", "iie sukoshi chiisai desu"], "next": "c3"}
    ]},
    "c2": {"say": ["では、 ちいさい サイズを どうぞ。", "dewa, chiisai saizu o douzo.", "Kalau begitu, ini ukuran yang lebih kecil.", "Then here is a smaller size.", "では、小さいサイズをどうぞ。"], "answers": [
-    {"say": ["これは ちょうど いいです。", "kore wa choudo ii desu.", "Yang ini pas sekali.", "This one is just right.", "これはちょうどいいです。"], "next": "d"},
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "next": "d"}
+    {"say": ["これは ちょうど いいです。", "kore wa choudo ii desu.", "Yang ini pas sekali.", "This one is just right.", "これはちょうどいいです。"], "also": ["choudo ii desu", "choudo ii", "hai choudo ii desu", "ii desu ne", "daijoubu desu"], "next": "d"},
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"], "next": "d"}
    ]},
    "c3": {"say": ["では、 おおきい サイズを どうぞ。", "dewa, ookii saizu o douzo.", "Kalau begitu, ini ukuran yang lebih besar.", "Then here is a bigger size.", "では、大きいサイズをどうぞ。"], "answers": [
-    {"say": ["これは ちょうど いいです。", "kore wa choudo ii desu.", "Yang ini pas sekali.", "This one is just right.", "これはちょうどいいです。"], "next": "d"},
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "next": "d"}
+    {"say": ["これは ちょうど いいです。", "kore wa choudo ii desu.", "Yang ini pas sekali.", "This one is just right.", "これはちょうどいいです。"], "also": ["choudo ii desu", "choudo ii", "hai choudo ii desu", "ii desu ne", "daijoubu desu"], "next": "d"},
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"], "next": "d"}
    ]},
    "d": {"say": ["よかったです！ これに しますか。", "yokatta desu! kore ni shimasu ka.", "Syukurlah! Mau yang ini?", "Great! Will you take this one?", "よかったです！これにしますか？"], "answers": [
-    {"say": ["いくらですか。", "ikura desu ka.", "Berapa harganya?", "How much is it?", "いくらですか？"], "next": "e"},
-    {"say": ["はい、 これを ください。", "hai, kore o kudasai.", "Ya, saya ambil yang ini.", "Yes, I'll take this one.", "はい、これをください。"], "next": "e"}
+    {"say": ["いくらですか。", "ikura desu ka.", "Berapa harganya?", "How much is it?", "いくらですか？"], "also": ["ikura", "kore wa ikura desu ka", "sore wa ikura desu ka", "nedan wa ikura desu ka"], "next": "e"},
+    {"say": ["はい、 これを ください。", "hai, kore o kudasai.", "Ya, saya ambil yang ini.", "Yes, I'll take this one.", "はい、これをください。"], "also": ["kore o kudasai", "kore ni shimasu", "hai", "hai kore ni shimasu", "hai onegai shimasu", "hai kaimasu", "kaimasu", "onegai shimasu"], "next": "e"}
    ]},
    "e": {"say": ["さんぜんえんです。", "sanzen en desu.", "Tiga ribu yen.", "It's 3,000 yen.", "三千円です。"], "answers": [
-    {"say": ["たかいですね。 やすく できますか。", "takai desu ne. yasuku dekimasu ka.", "Mahal, ya. Bisa lebih murah?", "That's expensive. Can you make it cheaper?", "高いですね。安くできますか？"], "next": "e2"},
-    {"say": ["はい、 おねがいします。", "hai, onegai shimasu.", "Ya, baiklah.", "Yes, please.", "はい、お願いします。"], "next": "g"}
+    {"say": ["たかいですね。 やすく できますか。", "takai desu ne. yasuku dekimasu ka.", "Mahal, ya. Bisa lebih murah?", "That's expensive. Can you make it cheaper?", "高いですね。安くできますか？"], "also": ["takai desu", "takai desu ne", "takai", "takasugimasu", "yasuku dekimasu ka", "yasuku shite kudasai", "motto yasuku dekimasu ka", "chotto takai desu"], "next": "e2"},
+    {"say": ["はい、 おねがいします。", "hai, onegai shimasu.", "Ya, baiklah.", "Yes, please.", "はい、お願いします。"], "also": ["hai", "onegai shimasu", "hai kudasai", "kaimasu", "hai kaimasu", "kore o kudasai", "hai kore o kudasai", "wakarimashita", "yasui desu ne", "hai irimasu", "irimasu", "hitotsu kudasai"], "next": "g"}
    ]},
    "e2": {"say": ["わかりました。 にせんえんに します！", "wakarimashita. nisen en ni shimasu!", "Baiklah. Saya jadikan dua ribu yen!", "All right. I'll make it 2,000 yen!", "わかりました。二千円にします！"], "answers": [
-    {"say": ["ありがとうございます。 かいます！", "arigatou gozaimasu. kaimasu!", "Terima kasih. Saya beli!", "Thank you. I'll buy it!", "ありがとうございます。買います！"], "next": "g"},
-    {"say": ["やすい！ これを ください。", "yasui! kore o kudasai.", "Murah! Saya ambil ini.", "That's cheap! I'll take it.", "安い！これをください。"], "next": "g"}
+    {"say": ["ありがとうございます。 かいます！", "arigatou gozaimasu. kaimasu!", "Terima kasih. Saya beli!", "Thank you. I'll buy it!", "ありがとうございます。買います！"], "also": ["kaimasu", "hai kaimasu", "arigatou gozaimasu", "arigatou", "hai"], "next": "g"},
+    {"say": ["やすい！ これを ください。", "yasui! kore o kudasai.", "Murah! Saya ambil ini.", "That's cheap! I'll take it.", "安い！これをください。"], "also": ["yasui", "yasui desu ne", "kore o kudasai", "hai kore o kudasai", "hai onegai shimasu"], "next": "g"}
    ]},
    "g": {"say": ["ありがとうございます。 ふくろは いりますか。", "arigatou gozaimasu. fukuro wa irimasu ka.", "Terima kasih. Perlu kantong?", "Thank you. Do you need a bag?", "ありがとうございます。袋は、要りますか？"], "answers": [
-    {"say": ["はい、 おねがいします。", "hai, onegai shimasu.", "Ya, tolong.", "Yes, please.", "はい、お願いします。"], "next": "h"},
-    {"say": ["いいえ、 いりません。", "iie, irimasen.", "Tidak, tidak perlu.", "No, I don't need one.", "いいえ、いりません。"], "next": "h"}
+    {"say": ["はい、 おねがいします。", "hai, onegai shimasu.", "Ya, tolong.", "Yes, please.", "はい、お願いします。"], "also": ["hai", "onegai shimasu", "hai kudasai", "kaimasu", "hai kaimasu", "kore o kudasai", "hai kore o kudasai", "wakarimashita", "yasui desu ne", "hai irimasu", "irimasu", "hitotsu kudasai"], "next": "h"},
+    {"say": ["いいえ、 いりません。", "iie, irimasen.", "Tidak, tidak perlu.", "No, I don't need one.", "いいえ、いりません。"], "also": ["iie", "irimasen", "iie daijoubu desu", "daijoubu desu", "iie kekkou desu", "kekkou desu", "iranai desu"], "next": "h"}
    ]},
    "h": {"say": ["はい、 どうぞ。 ありがとうございました！", "hai, douzo. arigatou gozaimashita!", "Ini, silakan. Terima kasih banyak!", "Here you are. Thank you very much!", "はい、どうぞ。ありがとうございました！"], "answers": [
-    {"say": ["ありがとう。 さようなら。", "arigatou. sayounara.", "Terima kasih. Selamat tinggal.", "Thank you. Goodbye.", "ありがとう。さようなら。"]},
-    {"say": ["また きます！", "mata kimasu!", "Saya akan datang lagi!", "I'll come again!", "また来ます！"]}
+    {"say": ["ありがとう。 さようなら。", "arigatou. sayounara.", "Terima kasih. Selamat tinggal.", "Thank you. Goodbye.", "ありがとう。さようなら。"], "also": ["arigatou", "arigatou gozaimasu", "sayounara", "arigatou gozaimashita", "jaa mata", "doumo"]},
+    {"say": ["また きます！", "mata kimasu!", "Saya akan datang lagi!", "I'll come again!", "また来ます！"], "also": ["hai mata kimasu", "hai", "sayounara", "jaa mata", "arigatou gozaimasu", "arigatou"]}
    ]}
   }},
-  {"id": "ja-way", "name": {"id": "Bertanya Jalan", "en": "Asking the Way"}, "about": {"id": "Kamu tersesat. Sapa Kenji dan tanyakan jalannya.", "en": "You are lost. Speak to Kenji and ask the way."}, "who": ["けんじ", "Kenji"], "voice": "10002", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "lines": {
+  {"id": "ja-way", "name": {"id": "Bertanya Jalan", "en": "Asking the Way"}, "about": {"id": "Kamu tersesat. Sapa Kenji dan tanyakan jalannya.", "en": "You are lost. Speak to Kenji and ask the way."}, "who": ["けんじ", "Kenji"], "voice": "10002", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "repeat": ["mou ichido onegai shimasu", "mou ichido", "mou ichido itte kudasai", "sumimasen mou ichido onegai shimasu", "wakarimasen", "sumimasen wakarimasen", "yukkuri onegai shimasu", "yukkuri hanashite kudasai"], "lines": {
    "a": {"answers": [
-    {"say": ["すみません、 えきは どこですか。", "sumimasen, eki wa doko desu ka.", "Permisi, stasiun di mana?", "Excuse me, where is the station?", "すみません、駅はどこですか？"], "next": "b"},
-    {"say": ["すみません、 トイレは どこですか。", "sumimasen, toire wa doko desu ka.", "Permisi, toilet di mana?", "Excuse me, where is the toilet?", "すみません、トイレはどこですか？"], "next": "t"}
+    {"say": ["すみません、 えきは どこですか。", "sumimasen, eki wa doko desu ka.", "Permisi, stasiun di mana?", "Excuse me, where is the station?", "すみません、駅はどこですか？"], "also": ["eki wa doko desu ka", "eki wa doko", "eki", "eki ni ikitai desu", "sumimasen eki ni ikitai desu", "eki wa doko ni arimasu ka", "sumimasen eki wa", "konnichiwa eki wa doko desu ka"], "next": "b"},
+    {"say": ["すみません、 トイレは どこですか。", "sumimasen, toire wa doko desu ka.", "Permisi, toilet di mana?", "Excuse me, where is the toilet?", "すみません、トイレはどこですか？"], "also": ["toire wa doko desu ka", "toire wa doko", "toire", "toire ni ikitai desu", "toire wa arimasu ka", "otearai wa doko desu ka", "sumimasen otearai wa doko desu ka", "toire wa doko ni arimasu ka"], "next": "t"},
+    {"say": ["すみません、 …は どこですか。", "sumimasen, … wa doko desu ka.", "Permisi, … di mana?", "Excuse me, where is the …?"], "also": ["… wa doko desu ka", "… wa doko", "… ni ikitai desu"], "next": "x"}
+   ]},
+   "x": {"say": ["すみません、 わかりません。 えきと トイレは わかりますよ。", "sumimasen, wakarimasen. eki to toire wa wakarimasu yo.", "Maaf, saya tidak tahu. Kalau stasiun dan toilet saya tahu.", "Sorry, I don't know. I do know the station and the toilet.", "すみません、わかりません。駅とトイレはわかりますよ。"], "answers": [
+    {"say": ["すみません、 えきは どこですか。", "sumimasen, eki wa doko desu ka.", "Permisi, stasiun di mana?", "Excuse me, where is the station?", "すみません、駅はどこですか？"], "also": ["eki wa doko desu ka", "eki wa doko", "eki", "eki ni ikitai desu", "sumimasen eki ni ikitai desu", "eki wa doko ni arimasu ka", "sumimasen eki wa", "konnichiwa eki wa doko desu ka"], "next": "b"},
+    {"say": ["すみません、 トイレは どこですか。", "sumimasen, toire wa doko desu ka.", "Permisi, toilet di mana?", "Excuse me, where is the toilet?", "すみません、トイレはどこですか？"], "also": ["toire wa doko desu ka", "toire wa doko", "toire", "toire ni ikitai desu", "toire wa arimasu ka", "otearai wa doko desu ka", "sumimasen otearai wa doko desu ka", "toire wa doko ni arimasu ka"], "next": "t"},
+    {"say": ["すみません、 …は どこですか。", "sumimasen, … wa doko desu ka.", "Permisi, … di mana?", "Excuse me, where is the …?"], "also": ["… wa doko desu ka", "… wa doko", "… ni ikitai desu"], "next": "x"}
    ]},
    "b": {"say": ["えきですか。 まっすぐ いって、 みぎに まがってください。", "eki desu ka. massugu itte, migi ni magatte kudasai.", "Stasiun? Jalan lurus, lalu belok kanan.", "The station? Go straight, then turn right.", "駅ですか？まっすぐ行って、右に曲がってください。"], "answers": [
-    {"say": ["みぎですか。", "migi desu ka.", "Ke kanan?", "To the right?", "右ですか？"], "next": "b2"},
-    {"say": ["ここから とおいですか。", "koko kara tooi desu ka.", "Apakah jauh dari sini?", "Is it far from here?", "ここから遠いですか？"], "next": "c"},
-    {"say": ["もういちど おねがいします。", "mou ichido onegai shimasu.", "Tolong sekali lagi.", "Once more, please.", "もう一度お願いします。"], "next": "b"}
+    {"say": ["みぎですか。", "migi desu ka.", "Ke kanan?", "To the right?", "右ですか？"], "also": ["migi", "migi desu ne", "massugu desu ka", "hai migi desu ne"], "next": "b2"},
+    {"say": ["ここから とおいですか。", "koko kara tooi desu ka.", "Apakah jauh dari sini?", "Is it far from here?", "ここから遠いですか？"], "also": ["tooi desu ka", "tooi", "koko kara chikai desu ka", "chikai desu ka", "nan pun desu ka", "aruite nan pun desu ka", "dono gurai desu ka"], "next": "c"},
+    {"say": ["もういちど おねがいします。", "mou ichido onegai shimasu.", "Tolong sekali lagi.", "Once more, please.", "もう一度お願いします。"], "also": ["mou ichido", "sumimasen mou ichido onegai shimasu"], "next": "b"}
    ]},
    "b2": {"say": ["はい、 みぎです。 ぎんこうの となりですよ。", "hai, migi desu. ginkou no tonari desu yo.", "Ya, kanan. Di sebelah bank, ya.", "Yes, right. It's next to the bank.", "はい、右です。銀行の隣ですよ。"], "answers": [
-    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "next": "d"},
-    {"say": ["ここから とおいですか。", "koko kara tooi desu ka.", "Apakah jauh dari sini?", "Is it far from here?", "ここから遠いですか？"], "next": "c"}
+    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "also": ["wakarimashita", "arigatou gozaimasu", "arigatou", "hai", "hai wakarimashita", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "ii desu ne"], "next": "d"},
+    {"say": ["ここから とおいですか。", "koko kara tooi desu ka.", "Apakah jauh dari sini?", "Is it far from here?", "ここから遠いですか？"], "also": ["tooi desu ka", "tooi", "koko kara chikai desu ka", "chikai desu ka", "nan pun desu ka", "aruite nan pun desu ka", "dono gurai desu ka"], "next": "c"}
    ]},
    "c": {"say": ["いいえ、 ちかいです。 あるいて ごふんです。", "iie, chikai desu. aruite gofun desu.", "Tidak, dekat. Lima menit jalan kaki.", "No, it's near. Five minutes on foot.", "いいえ、近いです。歩いて五分です。"], "answers": [
-    {"say": ["よかった！ ありがとうございます。", "yokatta! arigatou gozaimasu.", "Syukurlah! Terima kasih.", "Good! Thank you.", "よかった！ありがとうございます。"], "next": "d"},
-    {"say": ["バスは ありますか。", "basu wa arimasu ka.", "Apakah ada bus?", "Is there a bus?", "バスはありますか？"], "next": "c2"}
+    {"say": ["よかった！ ありがとうございます。", "yokatta! arigatou gozaimasu.", "Syukurlah! Terima kasih.", "Good! Thank you.", "よかった！ありがとうございます。"], "also": ["yokatta", "yokatta desu", "arigatou gozaimasu", "arigatou", "wakarimashita", "wakarimashita arigatou gozaimasu", "chikai desu ne", "jaa arukimasu", "hai"], "next": "d"},
+    {"say": ["バスは ありますか。", "basu wa arimasu ka.", "Apakah ada bus?", "Is there a bus?", "バスはありますか？"], "also": ["basu", "basu de ikemasu ka", "basutei wa doko desu ka", "takushii wa arimasu ka", "densha wa arimasu ka"], "next": "c2"}
    ]},
    "c2": {"say": ["はい、 あります。 バスていは あそこです。", "hai, arimasu. basutei wa asoko desu.", "Ya, ada. Halte busnya di sana.", "Yes, there is. The bus stop is over there.", "はい、あります。バス停はあそこです。"], "answers": [
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "next": "d"},
-    {"say": ["じゃあ、 バスで いきます。", "jaa, basu de ikimasu.", "Kalau begitu, saya naik bus.", "Then I'll go by bus.", "じゃあ、バスで行きます。"], "next": "d"}
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"], "next": "d"},
+    {"say": ["じゃあ、 バスで いきます。", "jaa, basu de ikimasu.", "Kalau begitu, saya naik bus.", "Then I'll go by bus.", "じゃあ、バスで行きます。"], "also": ["basu de ikimasu", "basu ni norimasu", "jaa arukimasu", "arukimasu"], "next": "d"}
    ]},
    "t": {"say": ["トイレは あそこです。 コンビニの なかに あります。", "toire wa asoko desu. konbini no naka ni arimasu.", "Toiletnya di sana. Ada di dalam minimarket.", "The toilet is over there, inside the convenience store.", "トイレはあそこです。コンビニの中にあります。"], "answers": [
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "next": "d"},
-    {"say": ["コンビニは どこですか。", "konbini wa doko desu ka.", "Minimarketnya di mana?", "Where is the convenience store?", "コンビニはどこですか？"], "next": "t2"}
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"], "next": "d"},
+    {"say": ["コンビニは どこですか。", "konbini wa doko desu ka.", "Minimarketnya di mana?", "Where is the convenience store?", "コンビニはどこですか？"], "also": ["konbini wa doko", "konbini", "konbini wa doko ni arimasu ka", "doko desu ka"], "next": "t2"}
    ]},
    "t2": {"say": ["ぎんこうの まえです。 すぐ わかりますよ。", "ginkou no mae desu. sugu wakarimasu yo.", "Di depan bank. Mudah ditemukan, kok.", "In front of the bank. You'll find it easily.", "銀行の前です。すぐわかりますよ。"], "answers": [
-    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "next": "d"},
-    {"say": ["いって みます。", "itte mimasu.", "Saya coba ke sana.", "I'll go and see.", "行ってみます。"], "next": "d"}
+    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "also": ["wakarimashita", "arigatou gozaimasu", "arigatou", "hai", "hai wakarimashita", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "ii desu ne"], "next": "d"},
+    {"say": ["いって みます。", "itte mimasu.", "Saya coba ke sana.", "I'll go and see.", "行ってみます。"], "also": ["hai", "jaa itte mimasu", "ikimasu", "jaa ikimasu"], "next": "d"}
    ]},
    "d": {"say": ["どういたしまして。 きを つけて！", "douitashimashite. ki o tsukete!", "Sama-sama. Hati-hati, ya!", "You're welcome. Take care!", "どういたしまして。気をつけて！"], "answers": [
-    {"say": ["さようなら。", "sayounara.", "Selamat tinggal.", "Goodbye.", "さようなら。"]},
-    {"say": ["しつれいします。", "shitsurei shimasu.", "Permisi.", "Excuse me, goodbye.", "失礼します。"]}
+    {"say": ["さようなら。", "sayounara.", "Selamat tinggal.", "Goodbye.", "さようなら。"], "also": ["sayonara", "baibai", "jaa ne", "mata ne", "arigatou gozaimashita", "arigatou gozaimasu", "jaa mata", "hai sayounara", "doumo"]},
+    {"say": ["しつれいします。", "shitsurei shimasu.", "Permisi.", "Excuse me, goodbye.", "失礼します。"], "also": ["hai", "arigatou", "hai arigatou gozaimasu"]}
    ]}
   }},
-  {"id": "ja-hotel", "name": {"id": "Di Hotel", "en": "At the Hotel"}, "about": {"id": "Kamu baru tiba di hotel dengan kopermu.", "en": "You have just arrived at the hotel with your suitcase."}, "who": ["あおい", "Aoi"], "voice": "10004", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "lines": {
+  {"id": "ja-hotel", "name": {"id": "Di Hotel", "en": "At the Hotel"}, "about": {"id": "Kamu baru tiba di hotel dengan kopermu.", "en": "You have just arrived at the hotel with your suitcase."}, "who": ["あおい", "Aoi"], "voice": "10004", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "repeat": ["mou ichido onegai shimasu", "mou ichido", "mou ichido itte kudasai", "sumimasen mou ichido onegai shimasu", "wakarimasen", "sumimasen wakarimasen", "yukkuri onegai shimasu", "yukkuri hanashite kudasai"], "lines": {
    "a": {"say": ["いらっしゃいませ。 ごよやくは ありますか。", "irasshaimase. goyoyaku wa arimasu ka.", "Selamat datang. Apakah sudah ada pemesanan?", "Welcome. Do you have a reservation?", "いらっしゃいませ。ご予約はありますか？"], "answers": [
-    {"say": ["はい、 よやくしました。", "hai, yoyaku shimashita.", "Ya, saya sudah memesan.", "Yes, I made a reservation.", "はい、予約しました。"], "next": "b"},
-    {"say": ["いいえ。 へやは ありますか。", "iie. heya wa arimasu ka.", "Belum. Apakah ada kamar?", "No. Do you have a room?", "いいえ。部屋はありますか？"], "next": "a2"}
+    {"say": ["はい、 よやくしました。", "hai, yoyaku shimashita.", "Ya, saya sudah memesan.", "Yes, I made a reservation.", "はい、予約しました。"], "also": ["hai", "hai arimasu", "arimasu", "yoyaku shimashita", "hai shimashita", "hai yoyaku ga arimasu", "yoyaku ga arimasu", "yoyaku shite imasu"], "next": "b"},
+    {"say": ["いいえ。 へやは ありますか。", "iie. heya wa arimasu ka.", "Belum. Apakah ada kamar?", "No. Do you have a room?", "いいえ。部屋はありますか？"], "also": ["iie", "iie arimasen", "arimasen", "heya wa arimasu ka", "yoyaku wa arimasen", "iie yoyaku wa arimasen", "iie nai desu"], "next": "a2"}
    ]},
    "a2": {"say": ["はい、 あります。 なんぱくですか。", "hai, arimasu. nanpaku desu ka.", "Ya, ada. Untuk berapa malam?", "Yes, we do. For how many nights?", "はい、あります。何泊ですか？"], "answers": [
-    {"say": ["いっぱくです。", "ippaku desu.", "Satu malam.", "One night.", "一泊です。"], "next": "c"},
-    {"say": ["にはくです。", "nihaku desu.", "Dua malam.", "Two nights.", "二泊です。"], "next": "c"},
-    {"say": ["さんぱくです。", "sanpaku desu.", "Tiga malam.", "Three nights.", "三泊です。"], "next": "c"}
+    {"say": ["いっぱくです。", "ippaku desu.", "Satu malam.", "One night.", "一泊です。"], "also": ["ippaku", "ichi nichi desu", "ippaku onegai shimasu", "ippaku dake desu", "hitoban desu"], "next": "c"},
+    {"say": ["にはくです。", "nihaku desu.", "Dua malam.", "Two nights.", "二泊です。"], "also": ["nihaku", "futsuka desu", "nihaku onegai shimasu"], "next": "c"},
+    {"say": ["さんぱくです。", "sanpaku desu.", "Tiga malam.", "Three nights.", "三泊です。"], "also": ["sanpaku", "mikka desu", "sanpaku onegai shimasu", "yonpaku desu", "gohaku desu", "isshuukan desu", "nanahaku desu"], "next": "c"}
    ]},
    "b": {"say": ["ありがとうございます。 なんぱくですか。", "arigatou gozaimasu. nanpaku desu ka.", "Terima kasih. Untuk berapa malam?", "Thank you. For how many nights?", "ありがとうございます。何泊ですか？"], "answers": [
-    {"say": ["いっぱくです。", "ippaku desu.", "Satu malam.", "One night.", "一泊です。"], "next": "c"},
-    {"say": ["にはくです。", "nihaku desu.", "Dua malam.", "Two nights.", "二泊です。"], "next": "c"},
-    {"say": ["さんぱくです。", "sanpaku desu.", "Tiga malam.", "Three nights.", "三泊です。"], "next": "c"}
+    {"say": ["いっぱくです。", "ippaku desu.", "Satu malam.", "One night.", "一泊です。"], "also": ["ippaku", "ichi nichi desu", "ippaku onegai shimasu", "ippaku dake desu", "hitoban desu"], "next": "c"},
+    {"say": ["にはくです。", "nihaku desu.", "Dua malam.", "Two nights.", "二泊です。"], "also": ["nihaku", "futsuka desu", "nihaku onegai shimasu"], "next": "c"},
+    {"say": ["さんぱくです。", "sanpaku desu.", "Tiga malam.", "Three nights.", "三泊です。"], "also": ["sanpaku", "mikka desu", "sanpaku onegai shimasu", "yonpaku desu", "gohaku desu", "isshuukan desu", "nanahaku desu"], "next": "c"}
    ]},
    "c": {"say": ["わかりました。 パスポートを おねがいします。", "wakarimashita. pasupooto o onegai shimasu.", "Baik. Tolong paspornya.", "All right. Your passport, please.", "わかりました。パスポートをお願いします。"], "answers": [
-    {"say": ["はい、 どうぞ。", "hai, douzo.", "Ini, silakan.", "Here you are.", "はい、どうぞ。"], "next": "d"},
-    {"say": ["ちょっと まってください。", "chotto matte kudasai.", "Tolong tunggu sebentar.", "Just a moment, please.", "ちょっと待ってください。"], "next": "c2"}
+    {"say": ["はい、 どうぞ。", "hai, douzo.", "Ini, silakan.", "Here you are.", "はい、どうぞ。"], "also": ["hai", "douzo", "hai pasupooto desu", "pasupooto desu", "kore desu", "hai kore desu", "kochira desu"], "next": "d"},
+    {"say": ["ちょっと まってください。", "chotto matte kudasai.", "Tolong tunggu sebentar.", "Just a moment, please.", "ちょっと待ってください。"], "also": ["matte kudasai", "chotto matte", "sumimasen chotto matte kudasai", "shou shou omachi kudasai", "pasupooto wa arimasen"], "next": "c2"}
    ]},
    "c2": {"say": ["だいじょうぶですよ。 ゆっくり どうぞ。", "daijoubu desu yo. yukkuri douzo.", "Tidak apa-apa. Santai saja.", "That's fine. Take your time.", "大丈夫ですよ。ゆっくりどうぞ。"], "answers": [
-    {"say": ["ありました！ どうぞ。", "arimashita! douzo.", "Ketemu! Silakan.", "Found it! Here you are.", "ありました！どうぞ。"], "next": "d"},
-    {"say": ["これが パスポートです。", "kore ga pasupooto desu.", "Ini paspornya.", "This is my passport.", "これがパスポートです。"], "next": "d"}
+    {"say": ["ありました！ どうぞ。", "arimashita! douzo.", "Ketemu! Silakan.", "Found it! Here you are.", "ありました！どうぞ。"], "also": ["arimashita", "douzo", "hai douzo", "hai", "hai arimashita"], "next": "d"},
+    {"say": ["これが パスポートです。", "kore ga pasupooto desu.", "Ini paspornya.", "This is my passport.", "これがパスポートです。"], "also": ["pasupooto desu", "kore desu", "hai kore desu", "hai pasupooto desu"], "next": "d"}
    ]},
    "d": {"say": ["ありがとうございます。 これが へやの かぎです。", "arigatou gozaimasu. kore ga heya no kagi desu.", "Terima kasih. Ini kunci kamarnya.", "Thank you. This is your room key.", "ありがとうございます。これが部屋の鍵です。"], "answers": [
-    {"say": ["ワイファイは ありますか。", "waifai wa arimasu ka.", "Apakah ada WiFi?", "Is there WiFi?", "ワイファイはありますか？"], "next": "e1"},
-    {"say": ["あさごはんは なんじですか。", "asagohan wa nanji desu ka.", "Sarapan jam berapa?", "What time is breakfast?", "朝ごはんは何時ですか？"], "next": "e2"},
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "next": "f"}
+    {"say": ["ワイファイは ありますか。", "waifai wa arimasu ka.", "Apakah ada WiFi?", "Is there WiFi?", "ワイファイはありますか？"], "also": ["waifai", "waifai wa", "intaanetto wa arimasu ka", "waifai no pasuwaado wa nan desu ka", "netto wa arimasu ka", "pasuwaado wa nan desu ka"], "next": "e1"},
+    {"say": ["あさごはんは なんじですか。", "asagohan wa nanji desu ka.", "Sarapan jam berapa?", "What time is breakfast?", "朝ごはんは何時ですか？"], "also": ["asagohan wa", "asagohan", "asagohan wa arimasu ka", "choushoku wa nanji desu ka", "asagohan wa nanji kara desu ka", "nanji desu ka"], "next": "e2"},
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"], "next": "f"}
    ]},
    "e1": {"say": ["はい。 パスワードは へやに あります。", "hai. pasuwaado wa heya ni arimasu.", "Ya. Kata sandinya ada di kamar.", "Yes. The password is in your room.", "はい。パスワードは部屋にあります。"], "answers": [
-    {"say": ["あさごはんは なんじですか。", "asagohan wa nanji desu ka.", "Sarapan jam berapa?", "What time is breakfast?", "朝ごはんは何時ですか？"], "next": "e2"},
-    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "next": "f"}
+    {"say": ["あさごはんは なんじですか。", "asagohan wa nanji desu ka.", "Sarapan jam berapa?", "What time is breakfast?", "朝ごはんは何時ですか？"], "also": ["asagohan wa", "asagohan", "asagohan wa arimasu ka", "choushoku wa nanji desu ka", "asagohan wa nanji kara desu ka", "nanji desu ka"], "next": "e2"},
+    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "also": ["wakarimashita", "arigatou gozaimasu", "arigatou", "hai", "hai wakarimashita", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "ii desu ne"], "next": "f"}
    ]},
    "e2": {"say": ["あさごはんは しちじからです。", "asagohan wa shichiji kara desu.", "Sarapan mulai jam tujuh.", "Breakfast starts at seven.", "朝ごはんは七時からです。"], "answers": [
-    {"say": ["ワイファイは ありますか。", "waifai wa arimasu ka.", "Apakah ada WiFi?", "Is there WiFi?", "ワイファイはありますか？"], "next": "e1"},
-    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "next": "f"}
+    {"say": ["ワイファイは ありますか。", "waifai wa arimasu ka.", "Apakah ada WiFi?", "Is there WiFi?", "ワイファイはありますか？"], "also": ["waifai", "waifai wa", "intaanetto wa arimasu ka", "waifai no pasuwaado wa nan desu ka", "netto wa arimasu ka", "pasuwaado wa nan desu ka"], "next": "e1"},
+    {"say": ["わかりました。 ありがとうございます。", "wakarimashita. arigatou gozaimasu.", "Saya mengerti. Terima kasih.", "I see. Thank you.", "わかりました。ありがとうございます。"], "also": ["wakarimashita", "arigatou gozaimasu", "arigatou", "hai", "hai wakarimashita", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "ii desu ne"], "next": "f"}
    ]},
    "f": {"say": ["ごゆっくり どうぞ。 おやすみなさい。", "goyukkuri douzo. oyasuminasai.", "Selamat beristirahat. Selamat malam.", "Enjoy your stay. Good night.", "ごゆっくりどうぞ。おやすみなさい。"], "answers": [
-    {"say": ["おやすみなさい。", "oyasuminasai.", "Selamat malam.", "Good night.", "おやすみなさい。"]},
-    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"]}
+    {"say": ["おやすみなさい。", "oyasuminasai.", "Selamat malam.", "Good night.", "おやすみなさい。"], "also": ["oyasumi", "hai oyasuminasai", "arigatou oyasuminasai"]},
+    {"say": ["ありがとうございます。", "arigatou gozaimasu.", "Terima kasih.", "Thank you.", "ありがとうございます。"], "also": ["arigatou", "hai arigatou gozaimasu", "doumo arigatou gozaimasu", "doumo", "doumo arigatou", "hai arigatou", "hai", "hai wakarimashita", "wakarimashita"]}
    ]}
   }},
-  {"id": "ja-call", "name": {"id": "Menelepon Teman", "en": "A Phone Call"}, "about": {"id": "Ren, temanmu, menelepon untuk mengajak pergi.", "en": "Your friend Ren calls to make plans with you."}, "who": ["れん", "Ren"], "voice": "10000", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "lines": {
+  {"id": "ja-call", "name": {"id": "Menelepon Teman", "en": "A Phone Call"}, "about": {"id": "Ren, temanmu, menelepon untuk mengajak pergi.", "en": "Your friend Ren calls to make plans with you."}, "who": ["れん", "Ren"], "voice": "10000", "again": ["すみません、 もう いちど おねがいします。", "sumimasen, mou ichido onegai shimasu.", "Maaf, tolong ulangi sekali lagi.", "Sorry, once more, please.", "すみません、もう一度お願いします。"], "repeat": ["mou ichido onegai shimasu", "mou ichido", "mou ichido itte kudasai", "sumimasen mou ichido onegai shimasu", "wakarimasen", "sumimasen wakarimasen", "yukkuri onegai shimasu", "yukkuri hanashite kudasai"], "lines": {
    "a": {"say": ["もしもし、 れんです。 いま だいじょうぶ？", "moshimoshi, ren desu. ima daijoubu?", "Halo, ini Ren. Sekarang bisa bicara?", "Hello, it's Ren. Is now a good time?", "もしもし、レンです。今、大丈夫？"], "answers": [
-    {"say": ["もしもし！ だいじょうぶだよ。", "moshimoshi! daijoubu da yo.", "Halo! Bisa, kok.", "Hello! It's fine.", "もしもし！大丈夫だよ。"], "next": "b"},
-    {"say": ["ごめん、 いま いそがしい。", "gomen, ima isogashii.", "Maaf, sekarang sedang sibuk.", "Sorry, I'm busy now.", "ごめん、今忙しい。"], "next": "a2"}
+    {"say": ["もしもし！ だいじょうぶだよ。", "moshimoshi! daijoubu da yo.", "Halo! Bisa, kok.", "Hello! It's fine.", "もしもし！大丈夫だよ。"], "also": ["daijoubu da yo", "daijoubu", "moshimoshi", "un daijoubu", "un", "hai daijoubu desu", "daijoubu desu", "hai", "un daijoubu da yo", "ii yo", "dou shita no"], "next": "b"},
+    {"say": ["ごめん、 いま いそがしい。", "gomen, ima isogashii.", "Maaf, sekarang sedang sibuk.", "Sorry, I'm busy now.", "ごめん、今忙しい。"], "also": ["isogashii", "ima isogashii", "gomen", "isogashii desu", "gomen nasai ima isogashii desu", "chotto isogashii", "iie", "daijoubu janai"], "next": "a2"}
    ]},
    "a2": {"say": ["じゃあ、 すこしだけ！ どようびは ひま？", "jaa, sukoshi dake! doyoubi wa hima?", "Kalau begitu, sebentar saja! Hari Sabtu senggang?", "Just a minute then! Are you free on Saturday?", "じゃあ、少しだけ！土曜日は暇？"], "answers": [
-    {"say": ["うん、 ひまだよ。", "un, hima da yo.", "Ya, senggang.", "Yes, I'm free.", "うん、暇だよ。"], "next": "c"},
-    {"say": ["どようびは しごとが ある。", "doyoubi wa shigoto ga aru.", "Hari Sabtu saya ada kerja.", "I have to work on Saturday.", "土曜日は仕事がある。"], "next": "b2"}
+    {"say": ["うん、 ひまだよ。", "un, hima da yo.", "Ya, senggang.", "Yes, I'm free.", "うん、暇だよ。"], "also": ["hima da yo", "hima", "un hima", "un", "hai", "hai hima desu", "hima desu", "daijoubu", "daijoubu da yo", "un daijoubu", "aite iru yo"], "next": "c"},
+    {"say": ["どようびは しごとが ある。", "doyoubi wa shigoto ga aru.", "Hari Sabtu saya ada kerja.", "I have to work on Saturday.", "土曜日は仕事がある。"], "also": ["shigoto ga aru", "shigoto", "doyoubi wa shigoto", "shigoto desu", "shigoto ga arimasu", "hima janai", "iie", "doyoubi wa isogashii", "isogashii", "gomen doyoubi wa shigoto", "doyoubi wa dame", "muri"], "next": "b2"}
    ]},
    "b": {"say": ["よかった！ どようびは ひま？", "yokatta! doyoubi wa hima?", "Syukurlah! Hari Sabtu senggang?", "Great! Are you free on Saturday?", "よかった！土曜日は暇？"], "answers": [
-    {"say": ["うん、 ひまだよ。", "un, hima da yo.", "Ya, senggang.", "Yes, I'm free.", "うん、暇だよ。"], "next": "c"},
-    {"say": ["どようびは しごとが ある。", "doyoubi wa shigoto ga aru.", "Hari Sabtu saya ada kerja.", "I have to work on Saturday.", "土曜日は仕事がある。"], "next": "b2"}
+    {"say": ["うん、 ひまだよ。", "un, hima da yo.", "Ya, senggang.", "Yes, I'm free.", "うん、暇だよ。"], "also": ["hima da yo", "hima", "un hima", "un", "hai", "hai hima desu", "hima desu", "daijoubu", "daijoubu da yo", "un daijoubu", "aite iru yo"], "next": "c"},
+    {"say": ["どようびは しごとが ある。", "doyoubi wa shigoto ga aru.", "Hari Sabtu saya ada kerja.", "I have to work on Saturday.", "土曜日は仕事がある。"], "also": ["shigoto ga aru", "shigoto", "doyoubi wa shigoto", "shigoto desu", "shigoto ga arimasu", "hima janai", "iie", "doyoubi wa isogashii", "isogashii", "gomen doyoubi wa shigoto", "doyoubi wa dame", "muri"], "next": "b2"}
    ]},
    "b2": {"say": ["じゃあ、 にちようびは どう？", "jaa, nichiyoubi wa dou?", "Kalau begitu, bagaimana kalau hari Minggu?", "Then how about Sunday?", "じゃあ、日曜日はどう？"], "answers": [
-    {"say": ["にちようびは だいじょうぶ。", "nichiyoubi wa daijoubu.", "Hari Minggu bisa.", "Sunday is fine.", "日曜日は大丈夫。"], "next": "c"},
-    {"say": ["うん、 いいよ。", "un, ii yo.", "Ya, boleh.", "Yes, sure.", "うん、いいよ。"], "next": "c"}
+    {"say": ["にちようびは だいじょうぶ。", "nichiyoubi wa daijoubu.", "Hari Minggu bisa.", "Sunday is fine.", "日曜日は大丈夫。"], "also": ["daijoubu", "nichiyoubi wa daijoubu desu", "nichiyoubi wa hima", "hima da yo", "daijoubu da yo", "hima"], "next": "c"},
+    {"say": ["うん、 いいよ。", "un, ii yo.", "Ya, boleh.", "Yes, sure.", "うん、いいよ。"], "also": ["ii yo", "un", "hai", "ii desu yo", "ii ne", "un ii ne", "hai ii desu yo", "ookee"], "next": "c"}
    ]},
    "c": {"say": ["いっしょに えいがを みない？", "issho ni eiga o minai?", "Mau nonton film bersama?", "Do you want to watch a film together?", "一緒に映画を見ない？"], "answers": [
-    {"say": ["いいね！ みたい！", "ii ne! mitai!", "Asyik! Mau!", "Nice! I want to!", "いいね！見たい！"], "next": "d"},
-    {"say": ["えいがより ごはんが いいな。", "eiga yori gohan ga ii na.", "Saya lebih suka makan daripada film.", "I'd rather eat than watch a film.", "映画よりご飯がいいな。"], "next": "c2"}
+    {"say": ["いいね！ みたい！", "ii ne! mitai!", "Asyik! Mau!", "Nice! I want to!", "いいね！見たい！"], "also": ["ii ne", "mitai", "un", "un mitai", "ii yo", "un ii yo", "hai", "un miyou", "miyou", "ikitai", "ii desu ne", "mitai desu"], "next": "d"},
+    {"say": ["えいがより ごはんが いいな。", "eiga yori gohan ga ii na.", "Saya lebih suka makan daripada film.", "I'd rather eat than watch a film.", "映画よりご飯がいいな。"], "also": ["gohan ga ii", "gohan ga ii na", "gohan o tabetai", "gohan o tabeyou", "tabetai", "eiga wa chotto", "iie", "eiga wa suki janai", "nani ka tabetai"], "next": "c2"}
    ]},
    "c2": {"say": ["じゃあ、 やきにくを たべよう！", "jaa, yakiniku o tabeyou!", "Kalau begitu, ayo makan yakiniku!", "Then let's have grilled meat!", "じゃあ、焼肉を食べよう！"], "answers": [
-    {"say": ["やきにく、 だいすき！", "yakiniku, daisuki!", "Saya suka sekali yakiniku!", "I love grilled meat!", "焼肉、大好き！"], "next": "d"},
-    {"say": ["いいね！ そう しよう。", "ii ne! sou shiyou.", "Asyik! Ayo begitu.", "Nice! Let's do that.", "いいね！そうしよう。"], "next": "d"}
+    {"say": ["やきにく、 だいすき！", "yakiniku, daisuki!", "Saya suka sekali yakiniku!", "I love grilled meat!", "焼肉、大好き！"], "also": ["daisuki", "yakiniku", "yakiniku ga suki", "yakiniku daisuki desu", "suki", "tabetai", "yatta", "oishisou"], "next": "d"},
+    {"say": ["いいね！ そう しよう。", "ii ne! sou shiyou.", "Asyik! Ayo begitu.", "Nice! Let's do that.", "いいね！そうしよう。"], "also": ["ii ne", "sou shiyou", "un", "un ii ne", "ii yo", "un ii yo", "hai", "tabeyou"], "next": "d"}
    ]},
    "d": {"say": ["やった！ なんじに あう？", "yatta! nanji ni au?", "Hore! Ketemu jam berapa?", "Yay! What time shall we meet?", "やった！何時に会う？"], "answers": [
-    {"say": ["さんじは どう？", "sanji wa dou?", "Bagaimana kalau jam tiga?", "How about three o'clock?", "三時はどう？"], "next": "e"},
-    {"say": ["ろくじが いいな。", "rokuji ga ii na.", "Saya mau jam enam.", "I'd like six o'clock.", "六時がいいな。"], "next": "e"}
+    {"say": ["さんじは どう？", "sanji wa dou?", "Bagaimana kalau jam tiga?", "How about three o'clock?", "三時はどう？"], "also": ["sanji", "sanji ni aou", "sanji ga ii", "sanji de ii", "gogo sanji", "niji", "niji wa dou", "ichiji", "ichiji wa dou", "juuji", "juuji wa dou", "yoji", "yoji wa dou", "juuniji"], "next": "e"},
+    {"say": ["ろくじが いいな。", "rokuji ga ii na.", "Saya mau jam enam.", "I'd like six o'clock.", "六時がいいな。"], "also": ["rokuji", "rokuji ni aou", "rokuji wa dou", "goji", "goji wa dou", "shichiji", "shichiji wa dou", "hachiji", "hachiji wa dou", "yoru ga ii"], "next": "e"},
+    {"say": ["…じに あおう。", "… ji ni aou.", "Ketemu jam ….", "Let's meet at … o'clock."], "also": ["… ji ni aou", "… ji wa dou", "… ji ga ii", "… ji de ii"], "next": "e"}
    ]},
    "e": {"say": ["いいよ！ どこで あう？", "ii yo! doko de au?", "Boleh! Ketemu di mana?", "Sure! Where shall we meet?", "いいよ！どこで会う？"], "answers": [
-    {"say": ["えきの まえで あおう。", "eki no mae de aou.", "Ketemu di depan stasiun.", "Let's meet in front of the station.", "駅の前で会おう。"], "next": "f"},
-    {"say": ["わたしの うちに きて。", "watashi no uchi ni kite.", "Datang ke rumah saya.", "Come to my house.", "私のうちに来て。"], "next": "f"}
+    {"say": ["えきの まえで あおう。", "eki no mae de aou.", "Ketemu di depan stasiun.", "Let's meet in front of the station.", "駅の前で会おう。"], "also": ["eki no mae", "eki", "eki de aou", "eki no mae wa dou", "eki no mae de", "eki de", "eki ga ii"], "next": "f"},
+    {"say": ["わたしの うちに きて。", "watashi no uchi ni kite.", "Datang ke rumah saya.", "Come to my house.", "私のうちに来て。"], "also": ["uchi ni kite", "uchi", "watashi no uchi", "watashi no ie", "ie ni kite", "uchi de", "uchi wa dou", "boku no uchi ni kite"], "next": "f"},
+    {"say": ["…で あおう。", "… de aou.", "Ketemu di ….", "Let's meet at …."], "also": ["… de aou", "… no mae de", "… ni kite", "… wa dou"], "next": "f"}
    ]},
    "f": {"say": ["わかった！ たのしみだね。 じゃあ、 またね！", "wakatta! tanoshimi da ne. jaa, mata ne!", "Oke! Tidak sabar, ya. Sampai nanti!", "Got it! I'm looking forward to it. See you!", "わかった！楽しみだね。じゃあ、またね！"], "answers": [
-    {"say": ["うん、 またね！", "un, mata ne!", "Ya, sampai nanti!", "Yes, see you!", "うん、またね！"]},
-    {"say": ["おやすみ！", "oyasumi!", "Selamat tidur!", "Good night!", "おやすみ！"]}
+    {"say": ["うん、 またね！", "un, mata ne!", "Ya, sampai nanti!", "Yes, see you!", "うん、またね！"], "also": ["mata ne", "un", "jaa ne", "jaa mata", "baibai", "un baibai", "tanoshimi", "un tanoshimi"]},
+    {"say": ["おやすみ！", "oyasumi!", "Selamat tidur!", "Good night!", "おやすみ！"], "also": ["oyasuminasai", "un oyasumi", "jaa oyasumi"]}
    ]}
   }}
  ],
  "chinese": [
-  {"id": "zh-meet", "name": {"id": "Teman Baru", "en": "A New Friend"}, "about": {"id": "Xiaoyu menyapamu di taman.", "en": "Xiaoyu says hello to you in the park."}, "who": ["小雨", "Xiǎoyǔ"], "voice": "zf_002", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "lines": {
+  {"id": "zh-meet", "name": {"id": "Teman Baru", "en": "A New Friend"}, "about": {"id": "Xiaoyu menyapamu di taman.", "en": "Xiaoyu says hello to you in the park."}, "who": ["小雨", "Xiǎoyǔ"], "voice": "zf_002", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "repeat": ["qing3 zai4 shuo1 yi2 bian4", "zai4 shuo1 yi2 bian4", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4", "wo3 bu4 dong3", "wo3 ting1 bu4 dong3", "wo3 mei2 ting1 dong3", "qing3 man4 yi4 dian3", "qing3 shuo1 man4 yi4 dian3"], "lines": {
    "a": {"say": ["你好！我叫小雨。你叫什么名字？", "Nǐhǎo! Wǒ jiào Xiǎoyǔ. Nǐ jiào shénme míngzi?", "Halo! Nama saya Xiaoyu. Siapa namamu?", "Hello! My name is Xiaoyu. What is your name?", "ni3 hao3 wo3 jiao4 xiao3 yu3 ni3 jiao4 shen2 me5 ming2 zi5"], "answers": [
     {"say": ["我叫{name}。", "Wǒ jiào {name}.", "Nama saya {name}.", "My name is {name}."], "next": "b"},
-    {"say": ["你好！很高兴认识你。", "Nǐhǎo! Hěn gāoxìng rènshi nǐ.", "Halo! Senang berkenalan denganmu.", "Hello! Nice to meet you.", "ni3 hao3 hen3 gao1 xing4 ren4 shi5 ni3"], "next": "a2"}
+    {"say": ["你好！很高兴认识你。", "Nǐhǎo! Hěn gāoxìng rènshi nǐ.", "Halo! Senang berkenalan denganmu.", "Hello! Nice to meet you.", "ni3 hao3 hen3 gao1 xing4 ren4 shi5 ni3"], "also": ["ni3 hao3", "hen3 gao1 xing4 ren4 shi5 ni3", "ren4 shi5 ni3 hen3 gao1 xing4", "ni3 hao3 xiao3 yu3"], "next": "a2"}
    ]},
    "a2": {"say": ["我也很高兴认识你！你叫什么名字？", "Wǒ yě hěn gāoxìng rènshi nǐ! Nǐ jiào shénme míngzi?", "Saya juga senang! Siapa namamu?", "Nice to meet you too! What is your name?", "wo3 ye3 hen3 gao1 xing4 ren4 shi5 ni3 ni3 jiao4 shen2 me5 ming2 zi5"], "answers": [
     {"say": ["我叫{name}。", "Wǒ jiào {name}.", "Nama saya {name}.", "My name is {name}."], "next": "b"}
    ]},
    "b": {"say": ["你的名字很好听！你是哪国人？", "Nǐ de míngzi hěn hǎotīng! Nǐ shì nǎ guó rén?", "Namamu bagus! Kamu orang negara mana?", "You have a nice name! What country are you from?", "ni3 de5 ming2 zi5 hen3 hao3 ting1 ni3 shi4 na3 guo2 ren2"], "answers": [
-    {"say": ["我是印尼人。", "Wǒ shì Yìnní rén.", "Saya orang Indonesia.", "I'm Indonesian.", "wo3 shi4 yin4 ni2 ren2"], "next": "c"},
-    {"say": ["我是马来西亚人。", "Wǒ shì Mǎláixīyà rén.", "Saya orang Malaysia.", "I'm Malaysian.", "wo3 shi4 ma3 lai2 xi1 ya4 ren2"], "next": "c"}
+    {"say": ["我是印尼人。", "Wǒ shì Yìnní rén.", "Saya orang Indonesia.", "I'm Indonesian.", "wo3 shi4 yin4 ni2 ren2"], "also": ["yin4 ni2 ren2", "yin4 ni2", "yin4 du4 ni2 xi1 ya4 ren2", "wo3 shi4 yin4 du4 ni2 xi1 ya4 ren2", "wo3 lai2 zi4 yin4 ni2", "yin4 du4 ni2 xi1 ya4"], "next": "c"},
+    {"say": ["我是马来西亚人。", "Wǒ shì Mǎláixīyà rén.", "Saya orang Malaysia.", "I'm Malaysian.", "wo3 shi4 ma3 lai2 xi1 ya4 ren2"], "also": ["ma3 lai2 xi1 ya4 ren2", "ma3 lai2 xi1 ya4", "wo3 lai2 zi4 ma3 lai2 xi1 ya4"], "next": "c"},
+    {"say": ["我是…人。", "Wǒ shì … rén.", "Saya orang ….", "I'm from …."], "also": ["wo3 shi4 …", "… ren2", "wo3 lai2 zi4 …"], "next": "c"}
    ]},
    "c": {"say": ["是吗？你的中文很好！中文难吗？", "Shì ma? Nǐ de Zhōngwén hěn hǎo! Zhōngwén nán ma?", "Oh ya? Bahasa Mandarinmu bagus! Apakah bahasa Mandarin sulit?", "Really? Your Chinese is good! Is Chinese difficult?", "shi4 ma5 ni3 de5 zhong1 wen2 hen3 hao3 zhong1 wen2 nan2 ma5"], "answers": [
-    {"say": ["有点儿难。", "Yǒudiǎnr nán.", "Sedikit sulit.", "It's a little difficult.", "you3 dian3 r5 nan2"], "next": "d1"},
-    {"say": ["不难，很有意思。", "Bù nán, hěn yǒuyìsi.", "Tidak sulit, menarik sekali.", "It's not difficult, it's interesting.", "bu4 nan2 hen3 you3 yi4 si5"], "next": "d2"}
+    {"say": ["有点儿难。", "Yǒudiǎnr nán.", "Sedikit sulit.", "It's a little difficult.", "you3 dian3 r5 nan2"], "also": ["hen3 nan2", "nan2", "zhong1 wen2 hen3 nan2", "you3 yi4 dian3 nan2", "bi3 jiao4 nan2", "shi4 de5", "dui4", "fei1 chang2 nan2", "tai4 nan2 le5", "hen3 nan2 xue2"], "next": "d1"},
+    {"say": ["不难，很有意思。", "Bù nán, hěn yǒuyìsi.", "Tidak sulit, menarik sekali.", "It's not difficult, it's interesting.", "bu4 nan2 hen3 you3 yi4 si5"], "also": ["bu4 nan2", "hen3 you3 yi4 si5", "bu2 tai4 nan2", "hen3 jian3 dan1", "hen3 rong2 yi4", "zhong1 wen2 bu4 nan2", "hai2 hao3"], "next": "d2"}
    ]},
    "d1": {"say": ["没关系，慢慢来！你喜欢什么？", "Méiguānxi, mànmàn lái! Nǐ xǐhuan shénme?", "Tidak apa-apa, pelan-pelan saja! Kamu suka apa?", "Don't worry, take it slowly! What do you like?", "mei2 guan1 xi5 man4 man4 lai2 ni3 xi3 huan5 shen2 me5"], "answers": [
-    {"say": ["我喜欢中国菜。", "Wǒ xǐhuan Zhōngguó cài.", "Saya suka masakan Tiongkok.", "I like Chinese food.", "wo3 xi3 huan5 zhong1 guo2 cai4"], "next": "e1"},
-    {"say": ["我喜欢听音乐。", "Wǒ xǐhuan tīng yīnyuè.", "Saya suka mendengarkan musik.", "I like listening to music.", "wo3 xi3 huan5 ting1 yin1 yue4"], "next": "e2"},
-    {"say": ["我喜欢看电影。", "Wǒ xǐhuan kàn diànyǐng.", "Saya suka menonton film.", "I like watching films.", "wo3 xi3 huan5 kan4 dian4 ying3"], "next": "e3"}
+    {"say": ["我喜欢中国菜。", "Wǒ xǐhuan Zhōngguó cài.", "Saya suka masakan Tiongkok.", "I like Chinese food.", "wo3 xi3 huan5 zhong1 guo2 cai4"], "also": ["zhong1 guo2 cai4", "wo3 xi3 huan5 chi1 zhong1 guo2 cai4", "wo3 xi3 huan5 chi1 fan4", "wo3 xi3 huan5 chi1 dong1 xi5", "wo3 xi3 huan5 chi1", "chi1 fan4", "wo3 xi3 huan5 mian4 tiao2", "wo3 xi3 huan5 jiao3 zi5"], "next": "e1"},
+    {"say": ["我喜欢听音乐。", "Wǒ xǐhuan tīng yīnyuè.", "Saya suka mendengarkan musik.", "I like listening to music.", "wo3 xi3 huan5 ting1 yin1 yue4"], "also": ["ting1 yin1 yue4", "yin1 yue4", "wo3 xi3 huan5 yin1 yue4", "wo3 xi3 huan5 chang4 ge1", "chang4 ge1"], "next": "e2"},
+    {"say": ["我喜欢看电影。", "Wǒ xǐhuan kàn diànyǐng.", "Saya suka menonton film.", "I like watching films.", "wo3 xi3 huan5 kan4 dian4 ying3"], "also": ["kan4 dian4 ying3", "dian4 ying3", "wo3 xi3 huan5 dian4 ying3", "wo3 xi3 huan5 kan4 dian4 shi4", "wo3 xi3 huan5 dong4 man4"], "next": "e3"},
+    {"say": ["我喜欢…。", "Wǒ xǐhuan ….", "Saya suka ….", "I like …."], "also": ["wo3 xi3 huan5 …", "wo3 hen3 xi3 huan5 …"], "next": "e0"}
    ]},
    "d2": {"say": ["太好了！你喜欢什么？", "Tài hǎo le! Nǐ xǐhuan shénme?", "Bagus sekali! Kamu suka apa?", "Great! What do you like?", "tai4 hao3 le5 ni3 xi3 huan5 shen2 me5"], "answers": [
-    {"say": ["我喜欢中国菜。", "Wǒ xǐhuan Zhōngguó cài.", "Saya suka masakan Tiongkok.", "I like Chinese food.", "wo3 xi3 huan5 zhong1 guo2 cai4"], "next": "e1"},
-    {"say": ["我喜欢听音乐。", "Wǒ xǐhuan tīng yīnyuè.", "Saya suka mendengarkan musik.", "I like listening to music.", "wo3 xi3 huan5 ting1 yin1 yue4"], "next": "e2"},
-    {"say": ["我喜欢看电影。", "Wǒ xǐhuan kàn diànyǐng.", "Saya suka menonton film.", "I like watching films.", "wo3 xi3 huan5 kan4 dian4 ying3"], "next": "e3"}
+    {"say": ["我喜欢中国菜。", "Wǒ xǐhuan Zhōngguó cài.", "Saya suka masakan Tiongkok.", "I like Chinese food.", "wo3 xi3 huan5 zhong1 guo2 cai4"], "also": ["zhong1 guo2 cai4", "wo3 xi3 huan5 chi1 zhong1 guo2 cai4", "wo3 xi3 huan5 chi1 fan4", "wo3 xi3 huan5 chi1 dong1 xi5", "wo3 xi3 huan5 chi1", "chi1 fan4", "wo3 xi3 huan5 mian4 tiao2", "wo3 xi3 huan5 jiao3 zi5"], "next": "e1"},
+    {"say": ["我喜欢听音乐。", "Wǒ xǐhuan tīng yīnyuè.", "Saya suka mendengarkan musik.", "I like listening to music.", "wo3 xi3 huan5 ting1 yin1 yue4"], "also": ["ting1 yin1 yue4", "yin1 yue4", "wo3 xi3 huan5 yin1 yue4", "wo3 xi3 huan5 chang4 ge1", "chang4 ge1"], "next": "e2"},
+    {"say": ["我喜欢看电影。", "Wǒ xǐhuan kàn diànyǐng.", "Saya suka menonton film.", "I like watching films.", "wo3 xi3 huan5 kan4 dian4 ying3"], "also": ["kan4 dian4 ying3", "dian4 ying3", "wo3 xi3 huan5 dian4 ying3", "wo3 xi3 huan5 kan4 dian4 shi4", "wo3 xi3 huan5 dong4 man4"], "next": "e3"},
+    {"say": ["我喜欢…。", "Wǒ xǐhuan ….", "Saya suka ….", "I like …."], "also": ["wo3 xi3 huan5 …", "wo3 hen3 xi3 huan5 …"], "next": "e0"}
+   ]},
+   "e0": {"say": ["真的吗？太好了！我们一起去玩吧。", "Zhēn de ma? Tài hǎo le! Wǒmen yìqǐ qù wán ba.", "Sungguh? Bagus! Ayo kita main bersama.", "Really? Great! Let's go out together.", "zhen1 de5 ma5 tai4 hao3 le5 wo3 men5 yi4 qi3 qu4 wan2 ba5"], "answers": [
+    {"say": ["好啊！什么时候？", "Hǎo a! Shénme shíhou?", "Boleh! Kapan?", "Sure! When?", "hao3 a5 shen2 me5 shi2 hou5"], "also": ["shen2 me5 shi2 hou5", "hao3", "hao3 a5", "hao3 de5", "ke3 yi3", "hao3 shen2 me5 shi2 hou5", "mei2 wen4 ti2"], "next": "f"},
+    {"say": ["太好了，我很想去！", "Tài hǎo le, wǒ hěn xiǎng qù!", "Asyik, saya ingin sekali!", "Great, I'd love to go!", "tai4 hao3 le5 wo3 hen3 xiang3 qu4"], "also": ["tai4 hao3 le5", "wo3 hen3 xiang3 qu4", "wo3 xiang3 qu4", "hao3 wo3 men5 qu4 ba5", "wo3 men5 zou3 ba5"], "next": "f"}
    ]},
    "e1": {"say": ["我也喜欢！我们一起去吃饭吧。", "Wǒ yě xǐhuan! Wǒmen yìqǐ qù chīfàn ba.", "Saya juga suka! Ayo kita pergi makan bersama.", "Me too! Let's go and eat together.", "wo3 ye3 xi3 huan5 wo3 men5 yi4 qi3 qu4 chi1 fan4 ba5"], "answers": [
-    {"say": ["好啊！什么时候？", "Hǎo a! Shénme shíhou?", "Boleh! Kapan?", "Sure! When?", "hao3 a5 shen2 me5 shi2 hou5"], "next": "f"},
-    {"say": ["太好了，我很想去！", "Tài hǎo le, wǒ hěn xiǎng qù!", "Asyik, saya ingin sekali!", "Great, I'd love to go!", "tai4 hao3 le5 wo3 hen3 xiang3 qu4"], "next": "f"}
+    {"say": ["好啊！什么时候？", "Hǎo a! Shénme shíhou?", "Boleh! Kapan?", "Sure! When?", "hao3 a5 shen2 me5 shi2 hou5"], "also": ["shen2 me5 shi2 hou5", "hao3", "hao3 a5", "hao3 de5", "ke3 yi3", "hao3 shen2 me5 shi2 hou5", "mei2 wen4 ti2"], "next": "f"},
+    {"say": ["太好了，我很想去！", "Tài hǎo le, wǒ hěn xiǎng qù!", "Asyik, saya ingin sekali!", "Great, I'd love to go!", "tai4 hao3 le5 wo3 hen3 xiang3 qu4"], "also": ["tai4 hao3 le5", "wo3 hen3 xiang3 qu4", "wo3 xiang3 qu4", "hao3 wo3 men5 qu4 ba5", "wo3 men5 zou3 ba5"], "next": "f"}
    ]},
    "e2": {"say": ["我也喜欢！我们一起去唱歌吧。", "Wǒ yě xǐhuan! Wǒmen yìqǐ qù chànggē ba.", "Saya juga suka! Ayo kita pergi bernyanyi bersama.", "Me too! Let's go and sing together.", "wo3 ye3 xi3 huan5 wo3 men5 yi4 qi3 qu4 chang4 ge1 ba5"], "answers": [
-    {"say": ["好啊！什么时候？", "Hǎo a! Shénme shíhou?", "Boleh! Kapan?", "Sure! When?", "hao3 a5 shen2 me5 shi2 hou5"], "next": "f"},
-    {"say": ["太好了，我很想去！", "Tài hǎo le, wǒ hěn xiǎng qù!", "Asyik, saya ingin sekali!", "Great, I'd love to go!", "tai4 hao3 le5 wo3 hen3 xiang3 qu4"], "next": "f"}
+    {"say": ["好啊！什么时候？", "Hǎo a! Shénme shíhou?", "Boleh! Kapan?", "Sure! When?", "hao3 a5 shen2 me5 shi2 hou5"], "also": ["shen2 me5 shi2 hou5", "hao3", "hao3 a5", "hao3 de5", "ke3 yi3", "hao3 shen2 me5 shi2 hou5", "mei2 wen4 ti2"], "next": "f"},
+    {"say": ["太好了，我很想去！", "Tài hǎo le, wǒ hěn xiǎng qù!", "Asyik, saya ingin sekali!", "Great, I'd love to go!", "tai4 hao3 le5 wo3 hen3 xiang3 qu4"], "also": ["tai4 hao3 le5", "wo3 hen3 xiang3 qu4", "wo3 xiang3 qu4", "hao3 wo3 men5 qu4 ba5", "wo3 men5 zou3 ba5"], "next": "f"}
    ]},
    "e3": {"say": ["我也喜欢！我们一起去看电影吧。", "Wǒ yě xǐhuan! Wǒmen yìqǐ qù kàn diànyǐng ba.", "Saya juga suka! Ayo kita pergi nonton film bersama.", "Me too! Let's go and see a film together.", "wo3 ye3 xi3 huan5 wo3 men5 yi4 qi3 qu4 kan4 dian4 ying3 ba5"], "answers": [
-    {"say": ["好啊！什么时候？", "Hǎo a! Shénme shíhou?", "Boleh! Kapan?", "Sure! When?", "hao3 a5 shen2 me5 shi2 hou5"], "next": "f"},
-    {"say": ["太好了，我很想去！", "Tài hǎo le, wǒ hěn xiǎng qù!", "Asyik, saya ingin sekali!", "Great, I'd love to go!", "tai4 hao3 le5 wo3 hen3 xiang3 qu4"], "next": "f"}
+    {"say": ["好啊！什么时候？", "Hǎo a! Shénme shíhou?", "Boleh! Kapan?", "Sure! When?", "hao3 a5 shen2 me5 shi2 hou5"], "also": ["shen2 me5 shi2 hou5", "hao3", "hao3 a5", "hao3 de5", "ke3 yi3", "hao3 shen2 me5 shi2 hou5", "mei2 wen4 ti2"], "next": "f"},
+    {"say": ["太好了，我很想去！", "Tài hǎo le, wǒ hěn xiǎng qù!", "Asyik, saya ingin sekali!", "Great, I'd love to go!", "tai4 hao3 le5 wo3 hen3 xiang3 qu4"], "also": ["tai4 hao3 le5", "wo3 hen3 xiang3 qu4", "wo3 xiang3 qu4", "hao3 wo3 men5 qu4 ba5", "wo3 men5 zou3 ba5"], "next": "f"}
    ]},
    "f": {"say": ["明天晚上怎么样？", "Míngtiān wǎnshang zěnmeyàng?", "Bagaimana kalau besok malam?", "How about tomorrow evening?", "ming2 tian1 wan3 shang5 zen3 me5 yang4"], "answers": [
-    {"say": ["可以，明天见！", "Kěyǐ, míngtiān jiàn!", "Bisa, sampai besok!", "OK, see you tomorrow!", "ke3 yi3 ming2 tian1 jian4"]},
-    {"say": ["对不起，明天我很忙。", "Duìbuqǐ, míngtiān wǒ hěn máng.", "Maaf, besok saya sibuk.", "Sorry, I'm busy tomorrow.", "dui4 bu5 qi3 ming2 tian1 wo3 hen3 mang2"], "next": "f2"}
+    {"say": ["可以，明天见！", "Kěyǐ, míngtiān jiàn!", "Bisa, sampai besok!", "OK, see you tomorrow!", "ke3 yi3 ming2 tian1 jian4"], "also": ["ke3 yi3", "ming2 tian1 jian4", "hao3", "hao3 ming2 tian1 jian4", "hao3 de5", "mei2 wen4 ti2", "hao3 a5", "hao3 de5 ming2 tian1 jian4"]},
+    {"say": ["对不起，明天我很忙。", "Duìbuqǐ, míngtiān wǒ hěn máng.", "Maaf, besok saya sibuk.", "Sorry, I'm busy tomorrow.", "dui4 bu5 qi3 ming2 tian1 wo3 hen3 mang2"], "also": ["dui4 bu5 qi3", "ming2 tian1 wo3 hen3 mang2", "wo3 hen3 mang2", "bu4 xing2", "ming2 tian1 bu4 xing2", "bu4 ke3 yi3", "wo3 mei2 you3 shi2 jian1", "wo3 ming2 tian1 hen3 mang2"], "next": "f2"}
    ]},
    "f2": {"say": ["没关系，那星期六吧！", "Méiguānxi, nà xīngqīliù ba!", "Tidak apa-apa, hari Sabtu saja!", "No problem, let's say Saturday!", "mei2 guan1 xi5 na4 xing1 qi1 liu4 ba5"], "answers": [
-    {"say": ["好，星期六见！", "Hǎo, xīngqīliù jiàn!", "Oke, sampai hari Sabtu!", "OK, see you on Saturday!", "hao3 xing1 qi1 liu4 jian4"]},
-    {"say": ["好的，再见！", "Hǎo de, zàijiàn!", "Baik, sampai jumpa!", "All right, goodbye!", "hao3 de5 zai4 jian4"]}
+    {"say": ["好，星期六见！", "Hǎo, xīngqīliù jiàn!", "Oke, sampai hari Sabtu!", "OK, see you on Saturday!", "hao3 xing1 qi1 liu4 jian4"], "also": ["xing1 qi1 liu4 jian4", "hao3", "xing1 qi1 liu4 ke3 yi3", "ke3 yi3", "hao3 a5", "mei2 wen4 ti2"]},
+    {"say": ["好的，再见！", "Hǎo de, zàijiàn!", "Baik, sampai jumpa!", "All right, goodbye!", "hao3 de5 zai4 jian4"], "also": ["zai4 jian4", "hao3 de5", "hao3 zai4 jian4", "bai2 bai2"]}
    ]}
   }},
-  {"id": "zh-food", "name": {"id": "Di Restoran", "en": "At the Restaurant"}, "about": {"id": "Kamu lapar dan masuk ke sebuah restoran.", "en": "You are hungry and walk into a restaurant."}, "who": ["王明", "Wáng Míng"], "voice": "zm_012", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "lines": {
+  {"id": "zh-food", "name": {"id": "Di Restoran", "en": "At the Restaurant"}, "about": {"id": "Kamu lapar dan masuk ke sebuah restoran.", "en": "You are hungry and walk into a restaurant."}, "who": ["王明", "Wáng Míng"], "voice": "zm_012", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "repeat": ["qing3 zai4 shuo1 yi2 bian4", "zai4 shuo1 yi2 bian4", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4", "wo3 bu4 dong3", "wo3 ting1 bu4 dong3", "wo3 mei2 ting1 dong3", "qing3 man4 yi4 dian3", "qing3 shuo1 man4 yi4 dian3"], "lines": {
    "a": {"say": ["欢迎光临！请问几位？", "Huānyíng guānglín! Qǐngwèn jǐ wèi?", "Selamat datang! Untuk berapa orang?", "Welcome! How many people?", "huan1 ying2 guang1 lin2 qing3 wen4 ji3 wei4"], "answers": [
-    {"say": ["一个人。", "Yí ge rén.", "Satu orang.", "One person.", "yi2 ge5 ren2"], "next": "b"},
-    {"say": ["我们两个人。", "Wǒmen liǎng ge rén.", "Kami berdua.", "There are two of us.", "wo3 men5 liang3 ge5 ren2"], "next": "b"}
+    {"say": ["一个人。", "Yí ge rén.", "Satu orang.", "One person.", "yi2 ge5 ren2"], "also": ["yi2 ge5", "wo3 yi2 ge5 ren2", "yi2 wei4", "jiu4 wo3 yi2 ge5 ren2"], "next": "b"},
+    {"say": ["我们两个人。", "Wǒmen liǎng ge rén.", "Kami berdua.", "There are two of us.", "wo3 men5 liang3 ge5 ren2"], "also": ["liang3 ge5 ren2", "liang3 wei4", "liang3 ge5", "san1 ge5 ren2", "san1 wei4", "si4 ge5 ren2", "wu3 ge5 ren2", "wo3 men5 san1 ge5 ren2"], "next": "b"}
    ]},
    "b": {"say": ["请坐！您想吃什么？", "Qǐng zuò! Nín xiǎng chī shénme?", "Silakan duduk! Mau makan apa?", "Please sit down! What would you like to eat?", "qing3 zuo4 nin2 xiang3 chi1 shen2 me5"], "answers": [
-    {"say": ["我要一碗面条。", "Wǒ yào yì wǎn miàntiáo.", "Saya mau semangkuk mi.", "I'd like a bowl of noodles.", "wo3 yao4 yi4 wan3 mian4 tiao2"], "next": "c"},
-    {"say": ["我想吃饺子。", "Wǒ xiǎng chī jiǎozi.", "Saya mau makan pangsit.", "I'd like dumplings.", "wo3 xiang3 chi1 jiao3 zi5"], "next": "c"},
-    {"say": ["什么菜好吃？", "Shénme cài hǎochī?", "Masakan apa yang enak?", "Which dish is good?", "shen2 me5 cai4 hao3 chi1"], "next": "b2"}
+    {"say": ["我要一碗面条。", "Wǒ yào yì wǎn miàntiáo.", "Saya mau semangkuk mi.", "I'd like a bowl of noodles.", "wo3 yao4 yi4 wan3 mian4 tiao2"], "also": ["mian4 tiao2", "wo3 yao4 mian4 tiao2", "wo3 xiang3 chi1 mian4 tiao2", "yi4 wan3 mian4 tiao2", "wo3 yao4 chi1 mian4 tiao2", "qing3 gei3 wo3 mian4 tiao2", "mian4"], "next": "c"},
+    {"say": ["我想吃饺子。", "Wǒ xiǎng chī jiǎozi.", "Saya mau makan pangsit.", "I'd like dumplings.", "wo3 xiang3 chi1 jiao3 zi5"], "also": ["jiao3 zi5", "wo3 yao4 jiao3 zi5", "wo3 yao4 chi1 jiao3 zi5", "wo3 yao4 mi3 fan4", "mi3 fan4", "wo3 xiang3 chi1 mi3 fan4", "wo3 xiang3 chi1 bao1 zi5", "wo3 yao4 bao1 zi5", "wo3 xiang3 chi1 ji1 rou4"], "next": "c"},
+    {"say": ["什么菜好吃？", "Shénme cài hǎochī?", "Masakan apa yang enak?", "Which dish is good?", "shen2 me5 cai4 hao3 chi1"], "also": ["shen2 me5 hao3 chi1", "you3 shen2 me5 hao3 chi1 de5", "you3 shen2 me5", "you3 shen2 me5 cai4", "you3 cai4 dan1 ma5", "qing3 gei3 wo3 cai4 dan1"], "next": "b2"},
+    {"say": ["我要…。", "Wǒ yào ….", "Saya mau ….", "I'd like …."], "also": ["wo3 yao4 …", "wo3 xiang3 chi1 …", "wo3 yao4 chi1 …", "qing3 gei3 wo3 …"], "next": "c"}
    ]},
    "b2": {"say": ["我们的烤鸭很好吃！", "Wǒmen de kǎoyā hěn hǎochī!", "Bebek panggang kami enak sekali!", "Our roast duck is very good!", "wo3 men5 de5 kao3 ya1 hen3 hao3 chi1"], "answers": [
-    {"say": ["好，我要烤鸭。", "Hǎo, wǒ yào kǎoyā.", "Oke, saya mau bebek panggang.", "OK, I'd like the roast duck.", "hao3 wo3 yao4 kao3 ya1"], "next": "c"},
-    {"say": ["我还是要面条吧。", "Wǒ háishi yào miàntiáo ba.", "Saya pesan mi saja.", "I'll have noodles instead.", "wo3 hai2 shi5 yao4 mian4 tiao2 ba5"], "next": "c"}
+    {"say": ["好，我要烤鸭。", "Hǎo, wǒ yào kǎoyā.", "Oke, saya mau bebek panggang.", "OK, I'd like the roast duck.", "hao3 wo3 yao4 kao3 ya1"], "also": ["kao3 ya1", "wo3 yao4 kao3 ya1", "hao3", "hao3 de5", "wo3 xiang3 chi1 kao3 ya1", "hao3 a5", "ke3 yi3"], "next": "c"},
+    {"say": ["我还是要面条吧。", "Wǒ háishi yào miàntiáo ba.", "Saya pesan mi saja.", "I'll have noodles instead.", "wo3 hai2 shi5 yao4 mian4 tiao2 ba5"], "also": ["wo3 yao4 mian4 tiao2", "mian4 tiao2", "bu2 yao4 kao3 ya1", "wo3 xiang3 chi1 mian4 tiao2", "wo3 yao4 jiao3 zi5", "wo3 yao4 mi3 fan4", "bu2 yao4"], "next": "c"}
    ]},
    "c": {"say": ["好的。您想喝什么？", "Hǎo de. Nín xiǎng hē shénme?", "Baik. Mau minum apa?", "All right. What would you like to drink?", "hao3 de5 nin2 xiang3 he1 shen2 me5"], "answers": [
-    {"say": ["我要一杯茶。", "Wǒ yào yì bēi chá.", "Saya mau secangkir teh.", "I'd like a cup of tea.", "wo3 yao4 yi4 bei1 cha2"], "next": "d"},
-    {"say": ["请给我一杯水。", "Qǐng gěi wǒ yì bēi shuǐ.", "Tolong beri saya segelas air.", "Please give me a glass of water.", "qing3 gei3 wo3 yi4 bei1 shui3"], "next": "d"},
-    {"say": ["不用了，谢谢。", "Bú yòng le, xièxie.", "Tidak usah, terima kasih.", "No need, thank you.", "bu2 yong4 le5 xie4 xie5"], "next": "d"}
+    {"say": ["我要一杯茶。", "Wǒ yào yì bēi chá.", "Saya mau secangkir teh.", "I'd like a cup of tea.", "wo3 yao4 yi4 bei1 cha2"], "also": ["cha2", "yi4 bei1 cha2", "wo3 yao4 cha2", "wo3 xiang3 he1 cha2", "wo3 yao4 he1 cha2", "ka1 fei1", "wo3 yao4 ka1 fei1", "wo3 xiang3 he1 ka1 fei1", "wo3 yao4 pi2 jiu3", "pi2 jiu3", "guo3 zhi1", "wo3 yao4 guo3 zhi1", "wo3 yao4 ke3 le4", "ke3 le4"], "next": "d"},
+    {"say": ["请给我一杯水。", "Qǐng gěi wǒ yì bēi shuǐ.", "Tolong beri saya segelas air.", "Please give me a glass of water.", "qing3 gei3 wo3 yi4 bei1 shui3"], "also": ["shui3", "wo3 yao4 shui3", "yi4 bei1 shui3", "wo3 yao4 yi4 bei1 shui3", "wo3 xiang3 he1 shui3", "wo3 yao4 he1 shui3"], "next": "d"},
+    {"say": ["不用了，谢谢。", "Bú yòng le, xièxie.", "Tidak usah, terima kasih.", "No need, thank you.", "bu2 yong4 le5 xie4 xie5"], "also": ["bu2 yong4", "bu2 yong4 le5", "bu2 yao4", "bu2 yao4 xie4 xie5", "bu4 he1", "mei2 you3", "bu2 yao4 le5"], "next": "d"},
+    {"say": ["我要…。", "Wǒ yào ….", "Saya mau ….", "I'd like …."], "also": ["wo3 yao4 …", "wo3 xiang3 he1 …", "wo3 yao4 he1 …", "qing3 gei3 wo3 …"], "next": "d"}
    ]},
    "d": {"say": ["菜来了，请慢用！", "Cài lái le, qǐng màn yòng!", "Makanannya datang, selamat menikmati!", "Here is your food, enjoy!", "cai4 lai2 le5 qing3 man4 yong4"], "answers": [
-    {"say": ["谢谢你！", "Xièxie nǐ!", "Terima kasih!", "Thank you!", "xie4 xie5 ni3"], "next": "e"},
-    {"say": ["看起来很好吃！", "Kàn qǐlai hěn hǎochī!", "Kelihatannya enak!", "It looks delicious!", "kan4 qi3 lai5 hen3 hao3 chi1"], "next": "e"}
+    {"say": ["谢谢你！", "Xièxie nǐ!", "Terima kasih!", "Thank you!", "xie4 xie5 ni3"], "also": ["xie4 xie5", "xie4 xie5 nin2", "hao3 xie4 xie5", "hao3 de5", "hao3", "hao3 de5 xie4 xie5", "fei1 chang2 gan3 xie4"], "next": "e"},
+    {"say": ["看起来很好吃！", "Kàn qǐlai hěn hǎochī!", "Kelihatannya enak!", "It looks delicious!", "kan4 qi3 lai5 hen3 hao3 chi1"], "also": ["hen3 hao3 chi1", "hen3 xiang1", "hao3 xiang1 a5", "kan4 qi3 lai5 bu2 cuo4"], "next": "e"}
    ]},
    "e": {"say": ["味道怎么样？", "Wèidao zěnmeyàng?", "Bagaimana rasanya?", "How does it taste?", "wei4 dao5 zen3 me5 yang4"], "answers": [
-    {"say": ["非常好吃！", "Fēicháng hǎochī!", "Enak sekali!", "It's delicious!", "fei1 chang2 hao3 chi1"], "next": "f"},
-    {"say": ["有点儿辣。", "Yǒudiǎnr là.", "Agak pedas.", "It's a little spicy.", "you3 dian3 r5 la4"], "next": "f2"}
+    {"say": ["非常好吃！", "Fēicháng hǎochī!", "Enak sekali!", "It's delicious!", "fei1 chang2 hao3 chi1"], "also": ["hao3 chi1", "hen3 hao3 chi1", "hen3 hao3", "bu2 cuo4", "hen3 bu2 cuo4", "tai4 hao3 chi1 le5", "zhen1 hao3 chi1"], "next": "f"},
+    {"say": ["有点儿辣。", "Yǒudiǎnr là.", "Agak pedas.", "It's a little spicy.", "you3 dian3 r5 la4"], "also": ["hen3 la4", "la4", "tai4 la4 le5", "you3 yi4 dian3 la4", "bu4 hao3 chi1", "tai4 xian2 le5", "you3 dian3 r5 xian2"], "next": "f2"}
    ]},
    "f2": {"say": ["不好意思！我给您一杯水。", "Bù hǎoyìsi! Wǒ gěi nín yì bēi shuǐ.", "Maaf! Saya ambilkan segelas air.", "I'm sorry! I'll give you a glass of water.", "bu4 hao3 yi4 si5 wo3 gei3 nin2 yi4 bei1 shui3"], "answers": [
-    {"say": ["谢谢你！", "Xièxie nǐ!", "Terima kasih!", "Thank you!", "xie4 xie5 ni3"], "next": "f"},
-    {"say": ["没关系。买单！", "Méiguānxi. Mǎidān!", "Tidak apa-apa. Minta bon!", "No problem. The bill, please!", "mei2 guan1 xi5 mai3 dan1"], "next": "g"}
+    {"say": ["谢谢你！", "Xièxie nǐ!", "Terima kasih!", "Thank you!", "xie4 xie5 ni3"], "also": ["xie4 xie5", "xie4 xie5 nin2", "hao3 xie4 xie5", "hao3 de5", "hao3", "hao3 de5 xie4 xie5", "fei1 chang2 gan3 xie4"], "next": "f"},
+    {"say": ["没关系。买单！", "Méiguānxi. Mǎidān!", "Tidak apa-apa. Minta bon!", "No problem. The bill, please!", "mei2 guan1 xi5 mai3 dan1"], "also": ["mei2 guan1 xi5", "mai3 dan1", "mei2 shi4", "jie2 zhang4"], "next": "g"}
    ]},
    "f": {"say": ["谢谢！还要别的吗？", "Xièxie! Hái yào bié de ma?", "Terima kasih! Mau yang lain lagi?", "Thank you! Anything else?", "xie4 xie5 hai2 yao4 bie2 de5 ma5"], "answers": [
-    {"say": ["再来一碗米饭。", "Zài lái yì wǎn mǐfàn.", "Tambah semangkuk nasi.", "Another bowl of rice.", "zai4 lai2 yi4 wan3 mi3 fan4"], "next": "f3"},
-    {"say": ["不要了，买单吧。", "Bú yào le, mǎidān ba.", "Tidak, minta bonnya.", "No more, the bill, please.", "bu2 yao4 le5 mai3 dan1 ba5"], "next": "g"}
+    {"say": ["再来一碗米饭。", "Zài lái yì wǎn mǐfàn.", "Tambah semangkuk nasi.", "Another bowl of rice.", "zai4 lai2 yi4 wan3 mi3 fan4"], "also": ["mi3 fan4", "wo3 yao4 mi3 fan4", "yi4 wan3 mi3 fan4", "yao4", "hai2 yao4 mi3 fan4", "zai4 lai2 yi4 wan3", "wo3 hai2 yao4 mi3 fan4"], "next": "f3"},
+    {"say": ["不要了，买单吧。", "Bú yào le, mǎidān ba.", "Tidak, minta bonnya.", "No more, the bill, please.", "bu2 yao4 le5 mai3 dan1 ba5"], "also": ["bu2 yao4 le5", "bu2 yao4", "mai3 dan1", "mei2 you3", "bu2 yong4 le5", "bu2 yong4", "mai3 dan1 ba5", "jie2 zhang4", "bu2 yao4 le5 xie4 xie5", "wo3 chi1 bao3 le5"], "next": "g"}
    ]},
    "f3": {"say": ["好的，米饭来了！", "Hǎo de, mǐfàn lái le!", "Baik, nasinya datang!", "OK, here is your rice!", "hao3 de5 mi3 fan4 lai2 le5"], "answers": [
-    {"say": ["谢谢，多少钱？", "Xièxie, duōshao qián?", "Terima kasih, berapa harganya?", "Thanks, how much is it?", "xie4 xie5 duo1 shao5 qian2"], "next": "g"},
-    {"say": ["我吃饱了，买单吧。", "Wǒ chī bǎo le, mǎidān ba.", "Saya sudah kenyang, minta bonnya.", "I'm full, the bill, please.", "wo3 chi1 bao3 le5 mai3 dan1 ba5"], "next": "g"}
+    {"say": ["谢谢，多少钱？", "Xièxie, duōshao qián?", "Terima kasih, berapa harganya?", "Thanks, how much is it?", "xie4 xie5 duo1 shao5 qian2"], "also": ["duo1 shao5 qian2", "yi2 gong4 duo1 shao5 qian2", "xie4 xie5"], "next": "g"},
+    {"say": ["我吃饱了，买单吧。", "Wǒ chī bǎo le, mǎidān ba.", "Saya sudah kenyang, minta bonnya.", "I'm full, the bill, please.", "wo3 chi1 bao3 le5 mai3 dan1 ba5"], "also": ["wo3 chi1 bao3 le5", "mai3 dan1", "mai3 dan1 ba5", "chi1 bao3 le5", "jie2 zhang4", "hen3 hao3 chi1"], "next": "g"}
    ]},
    "g": {"say": ["一共五十块。", "Yígòng wǔshí kuài.", "Semuanya lima puluh yuan.", "That's fifty yuan in total.", "yi2 gong4 wu3 shi2 kuai4"], "answers": [
-    {"say": ["我用手机付钱。", "Wǒ yòng shǒujī fù qián.", "Saya bayar pakai ponsel.", "I'll pay with my phone.", "wo3 yong4 shou3 ji1 fu4 qian2"], "next": "h"},
-    {"say": ["给你五十块。", "Gěi nǐ wǔshí kuài.", "Ini lima puluh yuan.", "Here is fifty yuan.", "gei3 ni3 wu3 shi2 kuai4"], "next": "h"}
+    {"say": ["我用手机付钱。", "Wǒ yòng shǒujī fù qián.", "Saya bayar pakai ponsel.", "I'll pay with my phone.", "wo3 yong4 shou3 ji1 fu4 qian2"], "also": ["shou3 ji1", "yong4 shou3 ji1", "wei1 xin4", "zhi1 fu4 bao3", "wo3 yong4 wei1 xin4", "shua1 ka3", "wo3 yong4 ka3", "ke3 yi3 shua1 ka3 ma5", "sao3 ma3"], "next": "h"},
+    {"say": ["给你五十块。", "Gěi nǐ wǔshí kuài.", "Ini lima puluh yuan.", "Here is fifty yuan.", "gei3 ni3 wu3 shi2 kuai4"], "also": ["gei3 ni3", "gei3 nin2", "wu3 shi2 kuai4", "xian4 jin1", "wo3 yong4 xian4 jin1", "hao3 de5", "hao3", "gei3 ni3 qian2"], "next": "h"}
    ]},
    "h": {"say": ["谢谢！欢迎再来！", "Xièxie! Huānyíng zài lái!", "Terima kasih! Silakan datang lagi!", "Thank you! Please come again!", "xie4 xie5 huan1 ying2 zai4 lai2"], "answers": [
-    {"say": ["再见！", "Zàijiàn!", "Sampai jumpa!", "Goodbye!", "zai4 jian4"]},
-    {"say": ["我一定再来！", "Wǒ yídìng zài lái!", "Saya pasti datang lagi!", "I'll definitely come again!", "wo3 yi2 ding4 zai4 lai2"]}
+    {"say": ["再见！", "Zàijiàn!", "Sampai jumpa!", "Goodbye!", "zai4 jian4"], "also": ["bai2 bai2", "xie4 xie5 zai4 jian4", "hao3 zai4 jian4", "xie4 xie5", "hao3 de5 zai4 jian4", "hao3 de5"]},
+    {"say": ["我一定再来！", "Wǒ yídìng zài lái!", "Saya pasti datang lagi!", "I'll definitely come again!", "wo3 yi2 ding4 zai4 lai2"], "also": ["wo3 hai2 hui4 lai2", "hao3", "wo3 hui4 zai4 lai2"]}
    ]}
   }},
-  {"id": "zh-shop", "name": {"id": "Belanja", "en": "Shopping"}, "about": {"id": "Kamu sedang di pasar. Kak Li menyapamu.", "en": "You are at the market. Sister Li says hello."}, "who": ["李姐", "Lǐ Jiě"], "voice": "zf_018", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "lines": {
+  {"id": "zh-shop", "name": {"id": "Belanja", "en": "Shopping"}, "about": {"id": "Kamu sedang di pasar. Kak Li menyapamu.", "en": "You are at the market. Sister Li says hello."}, "who": ["李姐", "Lǐ Jiě"], "voice": "zf_018", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "repeat": ["qing3 zai4 shuo1 yi2 bian4", "zai4 shuo1 yi2 bian4", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4", "wo3 bu4 dong3", "wo3 ting1 bu4 dong3", "wo3 mei2 ting1 dong3", "qing3 man4 yi4 dian3", "qing3 shuo1 man4 yi4 dian3"], "lines": {
    "a": {"say": ["你好！你想买什么？", "Nǐhǎo! Nǐ xiǎng mǎi shénme?", "Halo! Mau beli apa?", "Hello! What would you like to buy?", "ni3 hao3 ni3 xiang3 mai3 shen2 me5"], "answers": [
-    {"say": ["我想买衣服。", "Wǒ xiǎng mǎi yīfu.", "Saya mau beli baju.", "I want to buy clothes.", "wo3 xiang3 mai3 yi1 fu5"], "next": "b"},
-    {"say": ["我想买苹果。", "Wǒ xiǎng mǎi píngguǒ.", "Saya mau beli apel.", "I want to buy apples.", "wo3 xiang3 mai3 ping2 guo3"], "next": "b2"},
-    {"say": ["我先看看。", "Wǒ xiān kànkan.", "Saya lihat-lihat dulu.", "I'll have a look first.", "wo3 xian1 kan4 kan5"], "next": "a2"}
+    {"say": ["我想买衣服。", "Wǒ xiǎng mǎi yīfu.", "Saya mau beli baju.", "I want to buy clothes.", "wo3 xiang3 mai3 yi1 fu5"], "also": ["yi1 fu5", "wo3 yao4 mai3 yi1 fu5", "mai3 yi1 fu5", "wo3 yao4 yi1 fu5", "you3 yi1 fu5 ma5", "wo3 xiang3 mai3 chen4 shan1"], "next": "b"},
+    {"say": ["我想买苹果。", "Wǒ xiǎng mǎi píngguǒ.", "Saya mau beli apel.", "I want to buy apples.", "wo3 xiang3 mai3 ping2 guo3"], "also": ["ping2 guo3", "wo3 yao4 mai3 ping2 guo3", "mai3 ping2 guo3", "wo3 yao4 ping2 guo3", "wo3 xiang3 mai3 shui3 guo3", "shui3 guo3", "you3 ping2 guo3 ma5"], "next": "b2"},
+    {"say": ["我先看看。", "Wǒ xiān kànkan.", "Saya lihat-lihat dulu.", "I'll have a look first.", "wo3 xian1 kan4 kan5"], "also": ["kan4 kan5", "wo3 kan4 kan5", "wo3 zhi3 shi4 kan4 kan5", "sui2 bian4 kan4 kan5", "wo3 xiang3 kan4 kan5"], "next": "a2"},
+    {"say": ["我想买…。", "Wǒ xiǎng mǎi ….", "Saya mau beli ….", "I want to buy …."], "also": ["wo3 xiang3 mai3 …", "wo3 yao4 …", "wo3 yao4 mai3 …"], "next": "a3"}
+   ]},
+   "a3": {"say": ["对不起，没有。我有衣服和苹果。", "Duìbuqǐ, méiyǒu. Wǒ yǒu yīfu hé píngguǒ.", "Maaf, tidak ada. Saya punya baju dan apel.", "Sorry, I don't have that. I have clothes and apples.", "dui4 bu5 qi3 mei2 you3 wo3 you3 yi1 fu5 he2 ping2 guo3"], "answers": [
+    {"say": ["那我要苹果。", "Nà wǒ yào píngguǒ.", "Kalau begitu, saya mau apel.", "Then I'd like apples.", "na4 wo3 yao4 ping2 guo3"], "also": ["wo3 yao4 ping2 guo3", "ping2 guo3", "hao3 wo3 yao4 ping2 guo3", "wo3 xiang3 mai3 ping2 guo3", "hao3", "hao3 a5"], "next": "b2"},
+    {"say": ["有衣服吗？", "Yǒu yīfu ma?", "Ada baju?", "Do you have clothes?", "you3 yi1 fu5 ma5"], "also": ["yi1 fu5", "wo3 xiang3 mai3 yi1 fu5", "wo3 yao4 yi1 fu5", "wo3 xiang3 kan4 yi1 fu5"], "next": "b"}
    ]},
    "a2": {"say": ["好，随便看！今天苹果很便宜。", "Hǎo, suíbiàn kàn! Jīntiān píngguǒ hěn piányi.", "Oke, silakan lihat-lihat! Hari ini apel murah.", "OK, look around! Apples are cheap today.", "hao3 sui2 bian4 kan4 jin1 tian1 ping2 guo3 hen3 pian2 yi5"], "answers": [
-    {"say": ["那我要苹果。", "Nà wǒ yào píngguǒ.", "Kalau begitu, saya mau apel.", "Then I'd like apples.", "na4 wo3 yao4 ping2 guo3"], "next": "b2"},
-    {"say": ["有衣服吗？", "Yǒu yīfu ma?", "Ada baju?", "Do you have clothes?", "you3 yi1 fu5 ma5"], "next": "b"}
+    {"say": ["那我要苹果。", "Nà wǒ yào píngguǒ.", "Kalau begitu, saya mau apel.", "Then I'd like apples.", "na4 wo3 yao4 ping2 guo3"], "also": ["wo3 yao4 ping2 guo3", "ping2 guo3", "hao3 wo3 yao4 ping2 guo3", "wo3 xiang3 mai3 ping2 guo3", "hao3", "hao3 a5"], "next": "b2"},
+    {"say": ["有衣服吗？", "Yǒu yīfu ma?", "Ada baju?", "Do you have clothes?", "you3 yi1 fu5 ma5"], "also": ["yi1 fu5", "wo3 xiang3 mai3 yi1 fu5", "wo3 yao4 yi1 fu5", "wo3 xiang3 kan4 yi1 fu5"], "next": "b"}
    ]},
    "b": {"say": ["这件怎么样？有红色和蓝色。", "Zhè jiàn zěnmeyàng? Yǒu hóngsè hé lánsè.", "Bagaimana yang ini? Ada merah dan biru.", "How about this one? There is red and blue.", "zhe4 jian4 zen3 me5 yang4 you3 hong2 se4 he2 lan2 se4"], "answers": [
-    {"say": ["我喜欢红色。", "Wǒ xǐhuan hóngsè.", "Saya suka merah.", "I like red.", "wo3 xi3 huan5 hong2 se4"], "next": "c"},
-    {"say": ["我要蓝色的。", "Wǒ yào lánsè de.", "Saya mau yang biru.", "I want the blue one.", "wo3 yao4 lan2 se4 de5"], "next": "c"}
+    {"say": ["我喜欢红色。", "Wǒ xǐhuan hóngsè.", "Saya suka merah.", "I like red.", "wo3 xi3 huan5 hong2 se4"], "also": ["hong2 se4", "wo3 yao4 hong2 se4", "wo3 yao4 hong2 se4 de5", "hong2 se4 de5", "hong2 se4 hen3 hao3 kan4", "hong2 de5"], "next": "c"},
+    {"say": ["我要蓝色的。", "Wǒ yào lánsè de.", "Saya mau yang biru.", "I want the blue one.", "wo3 yao4 lan2 se4 de5"], "also": ["lan2 se4", "wo3 yao4 lan2 se4", "wo3 xi3 huan5 lan2 se4", "lan2 se4 de5", "lan2 de5", "wo3 xi3 huan5 lan2 se4 de5"], "next": "c"},
+    {"say": ["我喜欢…。", "Wǒ xǐhuan ….", "Saya suka ….", "I like …."], "also": ["wo3 xi3 huan5 …", "wo3 yao4 …"], "next": "c"}
    ]},
    "b2": {"say": ["苹果很甜！你要几个？", "Píngguǒ hěn tián! Nǐ yào jǐ ge?", "Apelnya manis! Mau berapa buah?", "The apples are sweet! How many do you want?", "ping2 guo3 hen3 tian2 ni3 yao4 ji3 ge5"], "answers": [
-    {"say": ["我要三个。", "Wǒ yào sān ge.", "Saya mau tiga.", "I want three.", "wo3 yao4 san1 ge5"], "next": "c"},
-    {"say": ["给我五个吧。", "Gěi wǒ wǔ ge ba.", "Beri saya lima.", "Give me five.", "gei3 wo3 wu3 ge5 ba5"], "next": "c"}
+    {"say": ["我要三个。", "Wǒ yào sān ge.", "Saya mau tiga.", "I want three.", "wo3 yao4 san1 ge5"], "also": ["san1 ge5", "yi2 ge5", "liang3 ge5", "wo3 yao4 liang3 ge5", "wo3 yao4 yi2 ge5", "si4 ge5", "wo3 yao4 si4 ge5", "gei3 wo3 san1 ge5"], "next": "c"},
+    {"say": ["给我五个吧。", "Gěi wǒ wǔ ge ba.", "Beri saya lima.", "Give me five.", "gei3 wo3 wu3 ge5 ba5"], "also": ["wu3 ge5", "wo3 yao4 wu3 ge5", "liu4 ge5", "wo3 yao4 liu4 ge5", "shi2 ge5", "wo3 yao4 shi2 ge5", "ba1 ge5", "qi1 ge5"], "next": "c"},
+    {"say": ["我要…个。", "Wǒ yào … ge.", "Saya mau … buah.", "I want …."], "also": ["wo3 yao4 …", "gei3 wo3 …"], "next": "c"}
    ]},
    "c": {"say": ["好的！还要别的吗？", "Hǎo de! Hái yào bié de ma?", "Baik! Mau yang lain lagi?", "OK! Anything else?", "hao3 de5 hai2 yao4 bie2 de5 ma5"], "answers": [
-    {"say": ["多少钱？", "Duōshao qián?", "Berapa harganya?", "How much is it?", "duo1 shao5 qian2"], "next": "d"},
-    {"say": ["不要了，谢谢。", "Bú yào le, xièxie.", "Tidak, terima kasih.", "No, thank you.", "bu2 yao4 le5 xie4 xie5"], "next": "d"}
+    {"say": ["多少钱？", "Duōshao qián?", "Berapa harganya?", "How much is it?", "duo1 shao5 qian2"], "also": ["yi2 gong4 duo1 shao5 qian2", "zhe4 ge5 duo1 shao5 qian2", "duo1 shao5"], "next": "d"},
+    {"say": ["不要了，谢谢。", "Bú yào le, xièxie.", "Tidak, terima kasih.", "No, thank you.", "bu2 yao4 le5 xie4 xie5"], "also": ["bu2 yao4 le5", "bu2 yao4", "mei2 you3", "bu2 yong4 le5", "bu2 yong4", "mei2 you3 le5", "bu2 yong4 le5 xie4 xie5", "jiu4 zhe4 xie1"], "next": "d"}
    ]},
    "d": {"say": ["一共三十块。", "Yígòng sānshí kuài.", "Semuanya tiga puluh yuan.", "That's thirty yuan in total.", "yi2 gong4 san1 shi2 kuai4"], "answers": [
-    {"say": ["太贵了！便宜一点吧。", "Tài guì le! Piányi yìdiǎn ba.", "Mahal sekali! Murahkan sedikit, ya.", "Too expensive! A little cheaper, please.", "tai4 gui4 le5 pian2 yi5 yi4 dian3 ba5"], "next": "e"},
-    {"say": ["好，我买了！", "Hǎo, wǒ mǎi le!", "Oke, saya beli!", "OK, I'll take it!", "hao3 wo3 mai3 le5"], "next": "f"}
+    {"say": ["太贵了！便宜一点吧。", "Tài guì le! Piányi yìdiǎn ba.", "Mahal sekali! Murahkan sedikit, ya.", "Too expensive! A little cheaper, please.", "tai4 gui4 le5 pian2 yi5 yi4 dian3 ba5"], "also": ["tai4 gui4 le5", "hen3 gui4", "pian2 yi5 yi4 dian3", "gui4", "ke3 yi3 pian2 yi5 yi4 dian3 ma5", "pian2 yi5 yi4 dian3 ba5", "neng2 pian2 yi5 yi4 dian3 ma5", "you3 dian3 r5 gui4"], "next": "e"},
+    {"say": ["好，我买了！", "Hǎo, wǒ mǎi le!", "Oke, saya beli!", "OK, I'll take it!", "hao3 wo3 mai3 le5"], "also": ["hao3", "hao3 de5", "wo3 mai3", "wo3 mai3 le5", "wo3 yao4 le5", "gei3 ni3 qian2", "gei3 ni3", "bu2 gui4", "hen3 pian2 yi5", "ke3 yi3"], "next": "f"}
    ]},
    "e": {"say": ["好吧，二十五块！", "Hǎo ba, èrshíwǔ kuài!", "Baiklah, dua puluh lima yuan!", "All right, twenty-five yuan!", "hao3 ba5 er4 shi2 wu3 kuai4"], "answers": [
-    {"say": ["谢谢，我买了！", "Xièxie, wǒ mǎi le!", "Terima kasih, saya beli!", "Thank you, I'll take it!", "xie4 xie5 wo3 mai3 le5"], "next": "f"},
-    {"say": ["太好了！给你钱。", "Tài hǎo le! Gěi nǐ qián.", "Bagus! Ini uangnya.", "Great! Here is the money.", "tai4 hao3 le5 gei3 ni3 qian2"], "next": "f"}
+    {"say": ["谢谢，我买了！", "Xièxie, wǒ mǎi le!", "Terima kasih, saya beli!", "Thank you, I'll take it!", "xie4 xie5 wo3 mai3 le5"], "also": ["wo3 mai3 le5", "xie4 xie5", "hao3 wo3 mai3 le5", "hao3", "hao3 de5", "wo3 yao4 le5", "wo3 mai3"], "next": "f"},
+    {"say": ["太好了！给你钱。", "Tài hǎo le! Gěi nǐ qián.", "Bagus! Ini uangnya.", "Great! Here is the money.", "tai4 hao3 le5 gei3 ni3 qian2"], "also": ["tai4 hao3 le5", "gei3 ni3 qian2", "gei3 ni3"], "next": "f"}
    ]},
    "f": {"say": ["谢谢！你要袋子吗？", "Xièxie! Nǐ yào dàizi ma?", "Terima kasih! Perlu kantong?", "Thank you! Do you want a bag?", "xie4 xie5 ni3 yao4 dai4 zi5 ma5"], "answers": [
-    {"say": ["要，谢谢。", "Yào, xièxie.", "Ya, terima kasih.", "Yes, thank you.", "yao4 xie4 xie5"], "next": "g"},
-    {"say": ["我不要袋子。", "Wǒ bú yào dàizi.", "Saya tidak perlu kantong.", "I don't want a bag.", "wo3 bu2 yao4 dai4 zi5"], "next": "g"}
+    {"say": ["要，谢谢。", "Yào, xièxie.", "Ya, terima kasih.", "Yes, thank you.", "yao4 xie4 xie5"], "also": ["yao4", "wo3 yao4", "hao3", "hao3 de5", "yao4 yi2 ge5", "wo3 yao4 dai4 zi5", "hao3 xie4 xie5"], "next": "g"},
+    {"say": ["我不要袋子。", "Wǒ bú yào dàizi.", "Saya tidak perlu kantong.", "I don't want a bag.", "wo3 bu2 yao4 dai4 zi5"], "also": ["bu2 yao4", "bu2 yao4 dai4 zi5", "bu2 yong4", "bu2 yong4 le5", "bu2 yao4 xie4 xie5", "bu2 yong4 xie4 xie5", "wo3 bu2 yao4"], "next": "g"}
    ]},
    "g": {"say": ["好的！慢走，下次再来！", "Hǎo de! Màn zǒu, xiàcì zài lái!", "Baik! Hati-hati, datang lagi, ya!", "OK! Take care, come again!", "hao3 de5 man4 zou3 xia4 ci4 zai4 lai2"], "answers": [
-    {"say": ["再见！", "Zàijiàn!", "Sampai jumpa!", "Goodbye!", "zai4 jian4"]},
-    {"say": ["下次见！", "Xiàcì jiàn!", "Sampai lain kali!", "See you next time!", "xia4 ci4 jian4"]}
+    {"say": ["再见！", "Zàijiàn!", "Sampai jumpa!", "Goodbye!", "zai4 jian4"], "also": ["bai2 bai2", "xie4 xie5 zai4 jian4", "hao3 zai4 jian4", "xie4 xie5", "hao3 de5 zai4 jian4", "hao3 de5"]},
+    {"say": ["下次见！", "Xiàcì jiàn!", "Sampai lain kali!", "See you next time!", "xia4 ci4 jian4"], "also": ["hao3 xia4 ci4 jian4", "hao3 de5", "hao3", "xia4 ci4 zai4 lai2"]}
    ]}
   }},
-  {"id": "zh-way", "name": {"id": "Bertanya Jalan", "en": "Asking the Way"}, "about": {"id": "Kamu tersesat. Sapa Paman Zhang dan tanyakan jalannya.", "en": "You are lost. Speak to Uncle Zhang and ask the way."}, "who": ["张叔叔", "Zhāng Shūshu"], "voice": "zm_020", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "lines": {
+  {"id": "zh-way", "name": {"id": "Bertanya Jalan", "en": "Asking the Way"}, "about": {"id": "Kamu tersesat. Sapa Paman Zhang dan tanyakan jalannya.", "en": "You are lost. Speak to Uncle Zhang and ask the way."}, "who": ["张叔叔", "Zhāng Shūshu"], "voice": "zm_020", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "repeat": ["qing3 zai4 shuo1 yi2 bian4", "zai4 shuo1 yi2 bian4", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4", "wo3 bu4 dong3", "wo3 ting1 bu4 dong3", "wo3 mei2 ting1 dong3", "qing3 man4 yi4 dian3", "qing3 shuo1 man4 yi4 dian3"], "lines": {
    "a": {"answers": [
-    {"say": ["请问，地铁站在哪里？", "Qǐngwèn, dìtiězhàn zài nǎli?", "Permisi, stasiun kereta bawah tanah di mana?", "Excuse me, where is the subway station?", "qing3 wen4 di4 tie3 zhan4 zai4 na3 li5"], "next": "b"},
-    {"say": ["请问，洗手间在哪里？", "Qǐngwèn, xǐshǒujiān zài nǎli?", "Permisi, toilet di mana?", "Excuse me, where is the toilet?", "qing3 wen4 xi3 shou3 jian1 zai4 na3 li5"], "next": "t"}
+    {"say": ["请问，地铁站在哪里？", "Qǐngwèn, dìtiězhàn zài nǎli?", "Permisi, stasiun kereta bawah tanah di mana?", "Excuse me, where is the subway station?", "qing3 wen4 di4 tie3 zhan4 zai4 na3 li5"], "also": ["di4 tie3 zhan4 zai4 na3 li5", "di4 tie3 zhan4", "di4 tie3 zai4 na3 li5", "wo3 xiang3 qu4 di4 tie3 zhan4", "di4 tie3 zhan4 zai4 na3 r5", "che1 zhan4 zai4 na3 li5", "huo3 che1 zhan4 zai4 na3 li5", "qing3 wen4 di4 tie3 zhan4 zai4 na3 r5", "di4 tie3 zhan4 zen3 me5 zou3", "ni3 hao3 di4 tie3 zhan4 zai4 na3 li5"], "next": "b"},
+    {"say": ["请问，洗手间在哪里？", "Qǐngwèn, xǐshǒujiān zài nǎli?", "Permisi, toilet di mana?", "Excuse me, where is the toilet?", "qing3 wen4 xi3 shou3 jian1 zai4 na3 li5"], "also": ["xi3 shou3 jian1 zai4 na3 li5", "xi3 shou3 jian1", "ce4 suo3 zai4 na3 li5", "qing3 wen4 ce4 suo3 zai4 na3 li5", "xi3 shou3 jian1 zai4 na3 r5", "ce4 suo3 zai4 na3 r5", "ce4 suo3", "wei4 sheng1 jian1 zai4 na3 li5"], "next": "t"},
+    {"say": ["请问，…在哪里？", "Qǐngwèn, … zài nǎli?", "Permisi, … di mana?", "Excuse me, where is the …?"], "also": ["… zai4 na3 li5", "… zai4 na3 r5", "wo3 xiang3 qu4 …"], "next": "x"}
+   ]},
+   "x": {"say": ["不好意思，我不知道。你要去地铁站还是洗手间？", "Bù hǎoyìsi, wǒ bù zhīdào. Nǐ yào qù dìtiězhàn háishi xǐshǒujiān?", "Maaf, saya tidak tahu. Kamu mau ke stasiun atau ke toilet?", "Sorry, I don't know. Do you want the subway station or the toilet?", "bu4 hao3 yi4 si5 wo3 bu4 zhi1 dao4 ni3 yao4 qu4 di4 tie3 zhan4 hai2 shi5 xi3 shou3 jian1"], "answers": [
+    {"say": ["请问，地铁站在哪里？", "Qǐngwèn, dìtiězhàn zài nǎli?", "Permisi, stasiun kereta bawah tanah di mana?", "Excuse me, where is the subway station?", "qing3 wen4 di4 tie3 zhan4 zai4 na3 li5"], "also": ["di4 tie3 zhan4 zai4 na3 li5", "di4 tie3 zhan4", "di4 tie3 zai4 na3 li5", "wo3 xiang3 qu4 di4 tie3 zhan4", "di4 tie3 zhan4 zai4 na3 r5", "che1 zhan4 zai4 na3 li5", "huo3 che1 zhan4 zai4 na3 li5", "qing3 wen4 di4 tie3 zhan4 zai4 na3 r5", "di4 tie3 zhan4 zen3 me5 zou3", "ni3 hao3 di4 tie3 zhan4 zai4 na3 li5"], "next": "b"},
+    {"say": ["请问，洗手间在哪里？", "Qǐngwèn, xǐshǒujiān zài nǎli?", "Permisi, toilet di mana?", "Excuse me, where is the toilet?", "qing3 wen4 xi3 shou3 jian1 zai4 na3 li5"], "also": ["xi3 shou3 jian1 zai4 na3 li5", "xi3 shou3 jian1", "ce4 suo3 zai4 na3 li5", "qing3 wen4 ce4 suo3 zai4 na3 li5", "xi3 shou3 jian1 zai4 na3 r5", "ce4 suo3 zai4 na3 r5", "ce4 suo3", "wei4 sheng1 jian1 zai4 na3 li5"], "next": "t"},
+    {"say": ["请问，…在哪里？", "Qǐngwèn, … zài nǎli?", "Permisi, … di mana?", "Excuse me, where is the …?"], "also": ["… zai4 na3 li5", "… zai4 na3 r5", "wo3 xiang3 qu4 …"], "next": "x"}
    ]},
    "b": {"say": ["地铁站？一直走，然后右转。", "Dìtiězhàn? Yìzhí zǒu, ránhòu yòu zhuǎn.", "Stasiun? Jalan lurus, lalu belok kanan.", "The subway? Go straight, then turn right.", "di4 tie3 zhan4 yi4 zhi2 zou3 ran2 hou4 you4 zhuan3"], "answers": [
-    {"say": ["右转，对吗？", "Yòu zhuǎn, duì ma?", "Belok kanan, benar?", "Turn right, is that correct?", "you4 zhuan3 dui4 ma5"], "next": "b2"},
-    {"say": ["离这里远吗？", "Lí zhèli yuǎn ma?", "Apakah jauh dari sini?", "Is it far from here?", "li2 zhe4 li5 yuan3 ma5"], "next": "c"},
-    {"say": ["请再说一遍。", "Qǐng zài shuō yí biàn.", "Tolong ulangi sekali lagi.", "Please say it again.", "qing3 zai4 shuo1 yi2 bian4"], "next": "b"}
+    {"say": ["右转，对吗？", "Yòu zhuǎn, duì ma?", "Belok kanan, benar?", "Turn right, is that correct?", "you4 zhuan3 dui4 ma5"], "also": ["you4 zhuan3", "you4 zhuan3 ma5", "dui4 ma5", "you4 bian5 ma5", "you4 bian1 ma5"], "next": "b2"},
+    {"say": ["离这里远吗？", "Lí zhèli yuǎn ma?", "Apakah jauh dari sini?", "Is it far from here?", "li2 zhe4 li5 yuan3 ma5"], "also": ["yuan3 ma5", "yuan3 bu4 yuan3", "hen3 yuan3 ma5", "jin4 ma5", "yao4 duo1 jiu3", "duo1 yuan3", "zou3 lu4 yao4 duo1 jiu3"], "next": "c"},
+    {"say": ["请再说一遍。", "Qǐng zài shuō yí biàn.", "Tolong ulangi sekali lagi.", "Please say it again.", "qing3 zai4 shuo1 yi2 bian4"], "also": ["zai4 shuo1 yi2 bian4", "qing3 zai4 shuo1 yi2 ci4"], "next": "b"}
    ]},
    "b2": {"say": ["对，右转！就在银行旁边。", "Duì, yòu zhuǎn! Jiù zài yínháng pángbiān.", "Benar, belok kanan! Tepat di sebelah bank.", "Yes, turn right! It's right next to the bank.", "dui4 you4 zhuan3 jiu4 zai4 yin2 hang2 pang2 bian1"], "answers": [
-    {"say": ["我明白了，谢谢您！", "Wǒ míngbai le, xièxie nín!", "Saya mengerti, terima kasih!", "I understand, thank you!", "wo3 ming2 bai5 le5 xie4 xie5 nin2"], "next": "d"},
-    {"say": ["离这里远吗？", "Lí zhèli yuǎn ma?", "Apakah jauh dari sini?", "Is it far from here?", "li2 zhe4 li5 yuan3 ma5"], "next": "c"}
+    {"say": ["我明白了，谢谢您！", "Wǒ míngbai le, xièxie nín!", "Saya mengerti, terima kasih!", "I understand, thank you!", "wo3 ming2 bai5 le5 xie4 xie5 nin2"], "also": ["wo3 ming2 bai5 le5", "xie4 xie5", "xie4 xie5 nin2", "xie4 xie5 ni3", "hao3 de5", "ming2 bai5 le5", "wo3 zhi1 dao4 le5", "hao3 xie4 xie5", "hao3 de5 xie4 xie5", "hao3", "wo3 zhi1 dao4 le5 xie4 xie5"], "next": "d"},
+    {"say": ["离这里远吗？", "Lí zhèli yuǎn ma?", "Apakah jauh dari sini?", "Is it far from here?", "li2 zhe4 li5 yuan3 ma5"], "also": ["yuan3 ma5", "yuan3 bu4 yuan3", "hen3 yuan3 ma5", "jin4 ma5", "yao4 duo1 jiu3", "duo1 yuan3", "zou3 lu4 yao4 duo1 jiu3"], "next": "c"}
    ]},
    "c": {"say": ["不远，走路五分钟。", "Bù yuǎn, zǒulù wǔ fēnzhōng.", "Tidak jauh, lima menit jalan kaki.", "Not far, five minutes on foot.", "bu4 yuan3 zou3 lu4 wu3 fen1 zhong1"], "answers": [
-    {"say": ["太好了，谢谢您！", "Tài hǎo le, xièxie nín!", "Bagus, terima kasih!", "Great, thank you!", "tai4 hao3 le5 xie4 xie5 nin2"], "next": "d"},
-    {"say": ["有公共汽车吗？", "Yǒu gōnggòng qìchē ma?", "Apakah ada bus?", "Is there a bus?", "you3 gong1 gong4 qi4 che1 ma5"], "next": "c2"}
+    {"say": ["太好了，谢谢您！", "Tài hǎo le, xièxie nín!", "Bagus, terima kasih!", "Great, thank you!", "tai4 hao3 le5 xie4 xie5 nin2"], "also": ["tai4 hao3 le5", "xie4 xie5", "xie4 xie5 nin2", "xie4 xie5 ni3", "hao3 de5", "hao3 xie4 xie5", "hen3 jin4", "hao3 de5 xie4 xie5", "hao3"], "next": "d"},
+    {"say": ["有公共汽车吗？", "Yǒu gōnggòng qìchē ma?", "Apakah ada bus?", "Is there a bus?", "you3 gong1 gong4 qi4 che1 ma5"], "also": ["gong1 gong4 qi4 che1", "you3 che1 ma5", "you3 gong1 jiao1 che1 ma5", "you3 chu1 zu1 che1 ma5", "ke3 yi3 zuo4 che1 ma5"], "next": "c2"}
    ]},
    "c2": {"say": ["有，车站在那边。", "Yǒu, chēzhàn zài nàbian.", "Ada, haltenya di sebelah sana.", "Yes, the stop is over there.", "you3 che1 zhan4 zai4 na4 bian5"], "answers": [
-    {"say": ["谢谢您！", "Xièxie nín!", "Terima kasih!", "Thank you!", "xie4 xie5 nin2"], "next": "d"},
-    {"say": ["好的，我坐公共汽车。", "Hǎo de, wǒ zuò gōnggòng qìchē.", "Baik, saya naik bus.", "OK, I'll take the bus.", "hao3 de5 wo3 zuo4 gong1 gong4 qi4 che1"], "next": "d"}
+    {"say": ["谢谢您！", "Xièxie nín!", "Terima kasih!", "Thank you!", "xie4 xie5 nin2"], "also": ["xie4 xie5", "xie4 xie5 ni3", "hao3 xie4 xie5", "hao3 de5", "hao3 de5 xie4 xie5", "hao3", "wo3 zhi1 dao4 le5", "wo3 ming2 bai5 le5"], "next": "d"},
+    {"say": ["好的，我坐公共汽车。", "Hǎo de, wǒ zuò gōnggòng qìchē.", "Baik, saya naik bus.", "OK, I'll take the bus.", "hao3 de5 wo3 zuo4 gong1 gong4 qi4 che1"], "also": ["wo3 zuo4 gong1 gong4 qi4 che1", "wo3 zuo4 che1", "zuo4 gong1 gong4 qi4 che1", "wo3 zou3 lu4 qu4", "wo3 zou3 lu4"], "next": "d"}
    ]},
    "t": {"say": ["洗手间在那边，在商店里面。", "Xǐshǒujiān zài nàbian, zài shāngdiàn lǐmiàn.", "Toiletnya di sebelah sana, di dalam toko.", "The toilet is over there, inside the shop.", "xi3 shou3 jian1 zai4 na4 bian5 zai4 shang1 dian4 li3 mian4"], "answers": [
-    {"say": ["谢谢您！", "Xièxie nín!", "Terima kasih!", "Thank you!", "xie4 xie5 nin2"], "next": "d"},
-    {"say": ["商店在哪里？", "Shāngdiàn zài nǎli?", "Tokonya di mana?", "Where is the shop?", "shang1 dian4 zai4 na3 li5"], "next": "t2"}
+    {"say": ["谢谢您！", "Xièxie nín!", "Terima kasih!", "Thank you!", "xie4 xie5 nin2"], "also": ["xie4 xie5", "xie4 xie5 ni3", "hao3 xie4 xie5", "hao3 de5", "hao3 de5 xie4 xie5", "hao3", "wo3 zhi1 dao4 le5", "wo3 ming2 bai5 le5"], "next": "d"},
+    {"say": ["商店在哪里？", "Shāngdiàn zài nǎli?", "Tokonya di mana?", "Where is the shop?", "shang1 dian4 zai4 na3 li5"], "also": ["shang1 dian4", "shang1 dian4 zai4 na3 r5", "zai4 na3 li5", "na3 ge5 shang1 dian4", "zai4 na3 r5"], "next": "t2"}
    ]},
    "t2": {"say": ["就在前面，走一分钟。", "Jiù zài qiánmiàn, zǒu yì fēnzhōng.", "Tepat di depan, satu menit jalan kaki.", "Just ahead, one minute on foot.", "jiu4 zai4 qian2 mian4 zou3 yi4 fen1 zhong1"], "answers": [
-    {"say": ["我明白了，谢谢您！", "Wǒ míngbai le, xièxie nín!", "Saya mengerti, terima kasih!", "I understand, thank you!", "wo3 ming2 bai5 le5 xie4 xie5 nin2"], "next": "d"},
-    {"say": ["我看到了！", "Wǒ kàndào le!", "Saya sudah melihatnya!", "I see it!", "wo3 kan4 dao4 le5"], "next": "d"}
+    {"say": ["我明白了，谢谢您！", "Wǒ míngbai le, xièxie nín!", "Saya mengerti, terima kasih!", "I understand, thank you!", "wo3 ming2 bai5 le5 xie4 xie5 nin2"], "also": ["wo3 ming2 bai5 le5", "xie4 xie5", "xie4 xie5 nin2", "xie4 xie5 ni3", "hao3 de5", "ming2 bai5 le5", "wo3 zhi1 dao4 le5", "hao3 xie4 xie5", "hao3 de5 xie4 xie5", "hao3", "wo3 zhi1 dao4 le5 xie4 xie5"], "next": "d"},
+    {"say": ["我看到了！", "Wǒ kàndào le!", "Saya sudah melihatnya!", "I see it!", "wo3 kan4 dao4 le5"], "also": ["kan4 dao4 le5", "wo3 kan4 jian4 le5"], "next": "d"}
    ]},
    "d": {"say": ["不客气，慢走！", "Bú kèqi, màn zǒu!", "Sama-sama, hati-hati di jalan!", "You're welcome, take care!", "bu2 ke4 qi5 man4 zou3"], "answers": [
-    {"say": ["再见！", "Zàijiàn!", "Sampai jumpa!", "Goodbye!", "zai4 jian4"]},
-    {"say": ["您真好！", "Nín zhēn hǎo!", "Anda baik sekali!", "You are so kind!", "nin2 zhen1 hao3"]}
+    {"say": ["再见！", "Zàijiàn!", "Sampai jumpa!", "Goodbye!", "zai4 jian4"], "also": ["bai2 bai2", "xie4 xie5 zai4 jian4", "hao3 zai4 jian4", "xie4 xie5", "hao3 de5 zai4 jian4", "hao3 de5"]},
+    {"say": ["您真好！", "Nín zhēn hǎo!", "Anda baik sekali!", "You are so kind!", "nin2 zhen1 hao3"], "also": ["ni3 zhen1 hao3", "xie4 xie5 nin2", "xie4 xie5", "xie4 xie5 ni3"]}
    ]}
   }},
-  {"id": "zh-hotel", "name": {"id": "Di Hotel", "en": "At the Hotel"}, "about": {"id": "Kamu baru tiba di hotel dengan kopermu.", "en": "You have just arrived at the hotel with your suitcase."}, "who": ["陈静", "Chén Jìng"], "voice": "zf_003", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "lines": {
+  {"id": "zh-hotel", "name": {"id": "Di Hotel", "en": "At the Hotel"}, "about": {"id": "Kamu baru tiba di hotel dengan kopermu.", "en": "You have just arrived at the hotel with your suitcase."}, "who": ["陈静", "Chén Jìng"], "voice": "zf_003", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "repeat": ["qing3 zai4 shuo1 yi2 bian4", "zai4 shuo1 yi2 bian4", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4", "wo3 bu4 dong3", "wo3 ting1 bu4 dong3", "wo3 mei2 ting1 dong3", "qing3 man4 yi4 dian3", "qing3 shuo1 man4 yi4 dian3"], "lines": {
    "a": {"say": ["您好！您有预订吗？", "Nínhǎo! Nín yǒu yùdìng ma?", "Halo! Apakah sudah ada pemesanan?", "Hello! Do you have a reservation?", "nin2 hao3 nin2 you3 yu4 ding4 ma5"], "answers": [
-    {"say": ["有，我有预订。", "Yǒu, wǒ yǒu yùdìng.", "Ya, saya sudah memesan.", "Yes, I have a reservation.", "you3 wo3 you3 yu4 ding4"], "next": "b"},
-    {"say": ["没有。还有房间吗？", "Méiyǒu. Hái yǒu fángjiān ma?", "Belum. Masih ada kamar?", "No. Do you still have a room?", "mei2 you3 hai2 you3 fang2 jian1 ma5"], "next": "a2"}
+    {"say": ["有，我有预订。", "Yǒu, wǒ yǒu yùdìng.", "Ya, saya sudah memesan.", "Yes, I have a reservation.", "you3 wo3 you3 yu4 ding4"], "also": ["you3", "wo3 you3 yu4 ding4", "wo3 yu4 ding4 le5", "you3 yu4 ding4", "you3 de5", "wo3 you3"], "next": "b"},
+    {"say": ["没有。还有房间吗？", "Méiyǒu. Hái yǒu fángjiān ma?", "Belum. Masih ada kamar?", "No. Do you still have a room?", "mei2 you3 hai2 you3 fang2 jian1 ma5"], "also": ["mei2 you3", "hai2 you3 fang2 jian1 ma5", "you3 fang2 jian1 ma5", "wo3 mei2 you3 yu4 ding4", "mei2 you3 yu4 ding4", "wo3 mei2 you3"], "next": "a2"}
    ]},
    "a2": {"say": ["有！您住几天？", "Yǒu! Nín zhù jǐ tiān?", "Ada! Menginap berapa hari?", "Yes! How many days will you stay?", "you3 nin2 zhu4 ji3 tian1"], "answers": [
-    {"say": ["我住一天。", "Wǒ zhù yì tiān.", "Saya menginap satu hari.", "I'm staying one day.", "wo3 zhu4 yi4 tian1"], "next": "c"},
-    {"say": ["我住三天。", "Wǒ zhù sān tiān.", "Saya menginap tiga hari.", "I'm staying three days.", "wo3 zhu4 san1 tian1"], "next": "c"}
+    {"say": ["我住一天。", "Wǒ zhù yì tiān.", "Saya menginap satu hari.", "I'm staying one day.", "wo3 zhu4 yi4 tian1"], "also": ["yi4 tian1", "yi4 wan3", "wo3 zhu4 yi4 wan3", "yi4 wan3 shang5", "zhu4 yi4 tian1"], "next": "c"},
+    {"say": ["我住三天。", "Wǒ zhù sān tiān.", "Saya menginap tiga hari.", "I'm staying three days.", "wo3 zhu4 san1 tian1"], "also": ["san1 tian1", "liang3 tian1", "wo3 zhu4 liang3 tian1", "san1 wan3", "si4 tian1", "wu3 tian1", "wo3 zhu4 wu3 tian1", "yi2 ge5 xing1 qi1", "wo3 zhu4 si4 tian1", "zhu4 san1 tian1", "qi1 tian1"], "next": "c"}
    ]},
    "b": {"say": ["好的，您住几天？", "Hǎo de, nín zhù jǐ tiān?", "Baik, menginap berapa hari?", "OK, how many days will you stay?", "hao3 de5 nin2 zhu4 ji3 tian1"], "answers": [
-    {"say": ["我住一天。", "Wǒ zhù yì tiān.", "Saya menginap satu hari.", "I'm staying one day.", "wo3 zhu4 yi4 tian1"], "next": "c"},
-    {"say": ["我住三天。", "Wǒ zhù sān tiān.", "Saya menginap tiga hari.", "I'm staying three days.", "wo3 zhu4 san1 tian1"], "next": "c"}
+    {"say": ["我住一天。", "Wǒ zhù yì tiān.", "Saya menginap satu hari.", "I'm staying one day.", "wo3 zhu4 yi4 tian1"], "also": ["yi4 tian1", "yi4 wan3", "wo3 zhu4 yi4 wan3", "yi4 wan3 shang5", "zhu4 yi4 tian1"], "next": "c"},
+    {"say": ["我住三天。", "Wǒ zhù sān tiān.", "Saya menginap tiga hari.", "I'm staying three days.", "wo3 zhu4 san1 tian1"], "also": ["san1 tian1", "liang3 tian1", "wo3 zhu4 liang3 tian1", "san1 wan3", "si4 tian1", "wu3 tian1", "wo3 zhu4 wu3 tian1", "yi2 ge5 xing1 qi1", "wo3 zhu4 si4 tian1", "zhu4 san1 tian1", "qi1 tian1"], "next": "c"}
    ]},
    "c": {"say": ["请给我您的护照。", "Qǐng gěi wǒ nín de hùzhào.", "Tolong paspor Anda.", "Please give me your passport.", "qing3 gei3 wo3 nin2 de5 hu4 zhao4"], "answers": [
-    {"say": ["好，给您。", "Hǎo, gěi nín.", "Baik, ini.", "OK, here you are.", "hao3 gei3 nin2"], "next": "d"},
-    {"say": ["请等一下。", "Qǐng děng yíxià.", "Tolong tunggu sebentar.", "One moment, please.", "qing3 deng3 yi2 xia4"], "next": "c2"}
+    {"say": ["好，给您。", "Hǎo, gěi nín.", "Baik, ini.", "OK, here you are.", "hao3 gei3 nin2"], "also": ["gei3 nin2", "gei3 ni3", "hao3", "hao3 de5", "hao3 de5 gei3 nin2", "zhe4 shi4 wo3 de5 hu4 zhao4", "zai4 zhe4 li5", "hao3 gei3 ni3", "hu4 zhao4"], "next": "d"},
+    {"say": ["请等一下。", "Qǐng děng yíxià.", "Tolong tunggu sebentar.", "One moment, please.", "qing3 deng3 yi2 xia4"], "also": ["deng3 yi2 xia4", "qing3 shao1 deng3", "deng3 yi4 deng3", "wo3 zhao3 yi2 xia4", "wo3 mei2 you3 hu4 zhao4"], "next": "c2"}
    ]},
    "c2": {"say": ["没关系，不着急。", "Méiguānxi, bù zháojí.", "Tidak apa-apa, tidak perlu buru-buru.", "No problem, there's no hurry.", "mei2 guan1 xi5 bu4 zhao2 ji2"], "answers": [
-    {"say": ["这是我的护照。", "Zhè shì wǒ de hùzhào.", "Ini paspor saya.", "This is my passport.", "zhe4 shi4 wo3 de5 hu4 zhao4"], "next": "d"},
-    {"say": ["找到了，给您！", "Zhǎodào le, gěi nín!", "Ketemu, ini!", "Found it, here you are!", "zhao3 dao4 le5 gei3 nin2"], "next": "d"}
+    {"say": ["这是我的护照。", "Zhè shì wǒ de hùzhào.", "Ini paspor saya.", "This is my passport.", "zhe4 shi4 wo3 de5 hu4 zhao4"], "also": ["wo3 de5 hu4 zhao4", "hu4 zhao4", "zai4 zhe4 li5", "zhe4 shi4 hu4 zhao4"], "next": "d"},
+    {"say": ["找到了，给您！", "Zhǎodào le, gěi nín!", "Ketemu, ini!", "Found it, here you are!", "zhao3 dao4 le5 gei3 nin2"], "also": ["zhao3 dao4 le5", "gei3 nin2", "gei3 ni3", "hao3 gei3 nin2", "xie4 xie5", "hao3 de5"], "next": "d"}
    ]},
    "d": {"say": ["谢谢！您的房间在三楼。", "Xièxie! Nín de fángjiān zài sān lóu.", "Terima kasih! Kamar Anda di lantai tiga.", "Thank you! Your room is on the third floor.", "xie4 xie5 nin2 de5 fang2 jian1 zai4 san1 lou2"], "answers": [
-    {"say": ["有无线网吗？", "Yǒu wúxiànwǎng ma?", "Apakah ada WiFi?", "Is there WiFi?", "you3 wu2 xian4 wang3 ma5"], "next": "e1"},
-    {"say": ["几点吃早饭？", "Jǐ diǎn chī zǎofàn?", "Jam berapa sarapan?", "What time is breakfast?", "ji3 dian3 chi1 zao3 fan4"], "next": "e2"},
-    {"say": ["好的，谢谢！", "Hǎo de, xièxie!", "Baik, terima kasih!", "OK, thank you!", "hao3 de5 xie4 xie5"], "next": "f"}
+    {"say": ["有无线网吗？", "Yǒu wúxiànwǎng ma?", "Apakah ada WiFi?", "Is there WiFi?", "you3 wu2 xian4 wang3 ma5"], "also": ["you3 wang3 ma5", "wu2 xian4 wang3", "you3 wang3 luo4 ma5", "mi4 ma3 shi4 shen2 me5", "you3 mei2 you3 wu2 xian4 wang3", "wu2 xian4 wang3 mi4 ma3 shi4 shen2 me5"], "next": "e1"},
+    {"say": ["几点吃早饭？", "Jǐ diǎn chī zǎofàn?", "Jam berapa sarapan?", "What time is breakfast?", "ji3 dian3 chi1 zao3 fan4"], "also": ["zao3 fan4 ji3 dian3", "zao3 fan4", "you3 zao3 fan4 ma5", "ji3 dian3 you3 zao3 fan4", "zao3 can1 ji3 dian3", "you3 zao3 can1 ma5", "shen2 me5 shi2 hou5 chi1 zao3 fan4"], "next": "e2"},
+    {"say": ["好的，谢谢！", "Hǎo de, xièxie!", "Baik, terima kasih!", "OK, thank you!", "hao3 de5 xie4 xie5"], "also": ["xie4 xie5", "hao3 de5", "hao3", "xie4 xie5 nin2", "xie4 xie5 ni3", "hao3 xie4 xie5", "wo3 ming2 bai5 le5", "wo3 zhi1 dao4 le5"], "next": "f"}
    ]},
    "e1": {"say": ["有，密码在房间里。", "Yǒu, mìmǎ zài fángjiān lǐ.", "Ada, kata sandinya di kamar.", "Yes, the password is in the room.", "you3 mi4 ma3 zai4 fang2 jian1 li3"], "answers": [
-    {"say": ["几点吃早饭？", "Jǐ diǎn chī zǎofàn?", "Jam berapa sarapan?", "What time is breakfast?", "ji3 dian3 chi1 zao3 fan4"], "next": "e2"},
-    {"say": ["好的，谢谢！", "Hǎo de, xièxie!", "Baik, terima kasih!", "OK, thank you!", "hao3 de5 xie4 xie5"], "next": "f"}
+    {"say": ["几点吃早饭？", "Jǐ diǎn chī zǎofàn?", "Jam berapa sarapan?", "What time is breakfast?", "ji3 dian3 chi1 zao3 fan4"], "also": ["zao3 fan4 ji3 dian3", "zao3 fan4", "you3 zao3 fan4 ma5", "ji3 dian3 you3 zao3 fan4", "zao3 can1 ji3 dian3", "you3 zao3 can1 ma5", "shen2 me5 shi2 hou5 chi1 zao3 fan4"], "next": "e2"},
+    {"say": ["好的，谢谢！", "Hǎo de, xièxie!", "Baik, terima kasih!", "OK, thank you!", "hao3 de5 xie4 xie5"], "also": ["xie4 xie5", "hao3 de5", "hao3", "xie4 xie5 nin2", "xie4 xie5 ni3", "hao3 xie4 xie5", "wo3 ming2 bai5 le5", "wo3 zhi1 dao4 le5"], "next": "f"}
    ]},
    "e2": {"say": ["早饭七点开始。", "Zǎofàn qī diǎn kāishǐ.", "Sarapan mulai jam tujuh.", "Breakfast starts at seven.", "zao3 fan4 qi1 dian3 kai1 shi3"], "answers": [
-    {"say": ["有无线网吗？", "Yǒu wúxiànwǎng ma?", "Apakah ada WiFi?", "Is there WiFi?", "you3 wu2 xian4 wang3 ma5"], "next": "e1"},
-    {"say": ["好的，谢谢！", "Hǎo de, xièxie!", "Baik, terima kasih!", "OK, thank you!", "hao3 de5 xie4 xie5"], "next": "f"}
+    {"say": ["有无线网吗？", "Yǒu wúxiànwǎng ma?", "Apakah ada WiFi?", "Is there WiFi?", "you3 wu2 xian4 wang3 ma5"], "also": ["you3 wang3 ma5", "wu2 xian4 wang3", "you3 wang3 luo4 ma5", "mi4 ma3 shi4 shen2 me5", "you3 mei2 you3 wu2 xian4 wang3", "wu2 xian4 wang3 mi4 ma3 shi4 shen2 me5"], "next": "e1"},
+    {"say": ["好的，谢谢！", "Hǎo de, xièxie!", "Baik, terima kasih!", "OK, thank you!", "hao3 de5 xie4 xie5"], "also": ["xie4 xie5", "hao3 de5", "hao3", "xie4 xie5 nin2", "xie4 xie5 ni3", "hao3 xie4 xie5", "wo3 ming2 bai5 le5", "wo3 zhi1 dao4 le5"], "next": "f"}
    ]},
    "f": {"say": ["不客气！祝您休息好！", "Bú kèqi! Zhù nín xiūxi hǎo!", "Sama-sama! Selamat beristirahat!", "You're welcome! Have a good rest!", "bu2 ke4 qi5 zhu4 nin2 xiu1 xi5 hao3"], "answers": [
-    {"say": ["晚安！", "Wǎn'ān!", "Selamat malam!", "Good night!", "wan3 an1"]},
-    {"say": ["明天见！", "Míngtiān jiàn!", "Sampai besok!", "See you tomorrow!", "ming2 tian1 jian4"]}
+    {"say": ["晚安！", "Wǎn'ān!", "Selamat malam!", "Good night!", "wan3 an1"], "also": ["xie4 xie5 wan3 an1", "hao3 wan3 an1", "xie4 xie5", "xie4 xie5 nin2", "zai4 jian4"]},
+    {"say": ["明天见！", "Míngtiān jiàn!", "Sampai besok!", "See you tomorrow!", "ming2 tian1 jian4"], "also": ["hao3 ming2 tian1 jian4", "hao3 de5"]}
    ]}
   }},
-  {"id": "zh-call", "name": {"id": "Menelepon Teman", "en": "A Phone Call"}, "about": {"id": "Dawei, temanmu, menelepon untuk mengajak pergi.", "en": "Your friend Dawei calls to make plans with you."}, "who": ["大伟", "Dàwěi"], "voice": "zm_009", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "lines": {
+  {"id": "zh-call", "name": {"id": "Menelepon Teman", "en": "A Phone Call"}, "about": {"id": "Dawei, temanmu, menelepon untuk mengajak pergi.", "en": "Your friend Dawei calls to make plans with you."}, "who": ["大伟", "Dàwěi"], "voice": "zm_009", "again": ["对不起，请再说一遍。", "Duìbuqǐ, qǐng zài shuō yí biàn.", "Maaf, tolong ulangi sekali lagi.", "Sorry, please say that again.", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4"], "repeat": ["qing3 zai4 shuo1 yi2 bian4", "zai4 shuo1 yi2 bian4", "dui4 bu5 qi3 qing3 zai4 shuo1 yi2 bian4", "wo3 bu4 dong3", "wo3 ting1 bu4 dong3", "wo3 mei2 ting1 dong3", "qing3 man4 yi4 dian3", "qing3 shuo1 man4 yi4 dian3"], "lines": {
    "a": {"say": ["喂，你好！我是大伟。你现在忙吗？", "Wéi, nǐhǎo! Wǒ shì Dàwěi. Nǐ xiànzài máng ma?", "Halo! Ini Dawei. Kamu sekarang sibuk?", "Hello! It's Dawei. Are you busy now?", "wei2 ni3 hao3 wo3 shi4 da4 wei3 ni3 xian4 zai4 mang2 ma5"], "answers": [
-    {"say": ["不忙，什么事？", "Bù máng, shénme shì?", "Tidak sibuk, ada apa?", "Not busy, what is it?", "bu4 mang2 shen2 me5 shi4"], "next": "b"},
-    {"say": ["我现在有点儿忙。", "Wǒ xiànzài yǒudiǎnr máng.", "Saya sekarang agak sibuk.", "I'm a little busy now.", "wo3 xian4 zai4 you3 dian3 r5 mang2"], "next": "a2"}
+    {"say": ["不忙，什么事？", "Bù máng, shénme shì?", "Tidak sibuk, ada apa?", "Not busy, what is it?", "bu4 mang2 shen2 me5 shi4"], "also": ["bu4 mang2", "shen2 me5 shi4", "wo3 bu4 mang2", "you3 shen2 me5 shi4", "zen3 me5 le5", "ni3 hao3 wo3 bu4 mang2", "ni3 hao3", "ni3 hao3 da4 wei3", "hai2 hao3", "bu2 tai4 mang2"], "next": "b"},
+    {"say": ["我现在有点儿忙。", "Wǒ xiànzài yǒudiǎnr máng.", "Saya sekarang agak sibuk.", "I'm a little busy now.", "wo3 xian4 zai4 you3 dian3 r5 mang2"], "also": ["wo3 hen3 mang2", "hen3 mang2", "you3 dian3 r5 mang2", "mang2", "wo3 you3 dian3 r5 mang2", "dui4 wo3 hen3 mang2", "wo3 zai4 gong1 zuo4"], "next": "a2"}
    ]},
    "a2": {"say": ["好，我快点儿说！星期六你有时间吗？", "Hǎo, wǒ kuài diǎnr shuō! Xīngqīliù nǐ yǒu shíjiān ma?", "Oke, saya cepat saja! Hari Sabtu ada waktu?", "OK, I'll be quick! Do you have time on Saturday?", "hao3 wo3 kuai4 dian3 r5 shuo1 xing1 qi1 liu4 ni3 you3 shi2 jian1 ma5"], "answers": [
-    {"say": ["我有时间！", "Wǒ yǒu shíjiān!", "Ada waktu!", "I have time!", "wo3 you3 shi2 jian1"], "next": "c"},
-    {"say": ["星期六我要工作。", "Xīngqīliù wǒ yào gōngzuò.", "Hari Sabtu saya harus kerja.", "I have to work on Saturday.", "xing1 qi1 liu4 wo3 yao4 gong1 zuo4"], "next": "b2"}
+    {"say": ["我有时间！", "Wǒ yǒu shíjiān!", "Ada waktu!", "I have time!", "wo3 you3 shi2 jian1"], "also": ["you3 shi2 jian1", "you3", "you3 a5", "wo3 you3", "you3 de5", "you3 shen2 me5 shi4"], "next": "c"},
+    {"say": ["星期六我要工作。", "Xīngqīliù wǒ yào gōngzuò.", "Hari Sabtu saya harus kerja.", "I have to work on Saturday.", "xing1 qi1 liu4 wo3 yao4 gong1 zuo4"], "also": ["wo3 yao4 gong1 zuo4", "mei2 you3", "mei2 you3 shi2 jian1", "wo3 mei2 you3 shi2 jian1", "wo3 yao4 shang4 ban1", "gong1 zuo4", "xing1 qi1 liu4 wo3 hen3 mang2", "wo3 hen3 mang2", "xing1 qi1 liu4 wo3 mei2 you3 shi2 jian1"], "next": "b2"}
    ]},
    "b": {"say": ["太好了！星期六你有时间吗？", "Tài hǎo le! Xīngqīliù nǐ yǒu shíjiān ma?", "Bagus! Hari Sabtu ada waktu?", "Great! Do you have time on Saturday?", "tai4 hao3 le5 xing1 qi1 liu4 ni3 you3 shi2 jian1 ma5"], "answers": [
-    {"say": ["我有时间！", "Wǒ yǒu shíjiān!", "Ada waktu!", "I have time!", "wo3 you3 shi2 jian1"], "next": "c"},
-    {"say": ["星期六我要工作。", "Xīngqīliù wǒ yào gōngzuò.", "Hari Sabtu saya harus kerja.", "I have to work on Saturday.", "xing1 qi1 liu4 wo3 yao4 gong1 zuo4"], "next": "b2"}
+    {"say": ["我有时间！", "Wǒ yǒu shíjiān!", "Ada waktu!", "I have time!", "wo3 you3 shi2 jian1"], "also": ["you3 shi2 jian1", "you3", "you3 a5", "wo3 you3", "you3 de5", "you3 shen2 me5 shi4"], "next": "c"},
+    {"say": ["星期六我要工作。", "Xīngqīliù wǒ yào gōngzuò.", "Hari Sabtu saya harus kerja.", "I have to work on Saturday.", "xing1 qi1 liu4 wo3 yao4 gong1 zuo4"], "also": ["wo3 yao4 gong1 zuo4", "mei2 you3", "mei2 you3 shi2 jian1", "wo3 mei2 you3 shi2 jian1", "wo3 yao4 shang4 ban1", "gong1 zuo4", "xing1 qi1 liu4 wo3 hen3 mang2", "wo3 hen3 mang2", "xing1 qi1 liu4 wo3 mei2 you3 shi2 jian1"], "next": "b2"}
    ]},
    "b2": {"say": ["那星期天呢？", "Nà xīngqītiān ne?", "Kalau hari Minggu?", "Then what about Sunday?", "na4 xing1 qi1 tian1 ne5"], "answers": [
-    {"say": ["星期天可以。", "Xīngqītiān kěyǐ.", "Hari Minggu bisa.", "Sunday is OK.", "xing1 qi1 tian1 ke3 yi3"], "next": "c"},
-    {"say": ["好，没问题！", "Hǎo, méi wèntí!", "Oke, tidak masalah!", "OK, no problem!", "hao3 mei2 wen4 ti2"], "next": "c"}
+    {"say": ["星期天可以。", "Xīngqītiān kěyǐ.", "Hari Minggu bisa.", "Sunday is OK.", "xing1 qi1 tian1 ke3 yi3"], "also": ["ke3 yi3", "xing1 qi1 tian1 wo3 you3 shi2 jian1", "you3 shi2 jian1", "xing1 qi1 tian1 mei2 wen4 ti2", "wo3 you3 shi2 jian1", "you3"], "next": "c"},
+    {"say": ["好，没问题！", "Hǎo, méi wèntí!", "Oke, tidak masalah!", "OK, no problem!", "hao3 mei2 wen4 ti2"], "also": ["hao3", "mei2 wen4 ti2", "hao3 de5", "hao3 a5", "xing2", "ke3 yi3 mei2 wen4 ti2"], "next": "c"}
    ]},
    "c": {"say": ["我们去看电影，好吗？", "Wǒmen qù kàn diànyǐng, hǎo ma?", "Kita pergi nonton film, mau?", "Shall we go and see a film?", "wo3 men5 qu4 kan4 dian4 ying3 hao3 ma5"], "answers": [
-    {"say": ["好啊，我很想看！", "Hǎo a, wǒ hěn xiǎng kàn!", "Boleh, saya ingin nonton!", "Sure, I'd love to!", "hao3 a5 wo3 hen3 xiang3 kan4"], "next": "d"},
-    {"say": ["我更想去吃饭。", "Wǒ gèng xiǎng qù chīfàn.", "Saya lebih ingin pergi makan.", "I'd rather go and eat.", "wo3 geng4 xiang3 qu4 chi1 fan4"], "next": "c2"}
+    {"say": ["好啊，我很想看！", "Hǎo a, wǒ hěn xiǎng kàn!", "Boleh, saya ingin nonton!", "Sure, I'd love to!", "hao3 a5 wo3 hen3 xiang3 kan4"], "also": ["hao3", "hao3 a5", "hao3 de5", "wo3 xiang3 kan4", "wo3 hen3 xiang3 kan4", "ke3 yi3", "mei2 wen4 ti2", "hao3 wo3 xi3 huan5 kan4 dian4 ying3", "xing2"], "next": "d"},
+    {"say": ["我更想去吃饭。", "Wǒ gèng xiǎng qù chīfàn.", "Saya lebih ingin pergi makan.", "I'd rather go and eat.", "wo3 geng4 xiang3 qu4 chi1 fan4"], "also": ["wo3 xiang3 qu4 chi1 fan4", "wo3 xiang3 chi1 fan4", "chi1 fan4", "bu4 hao3", "wo3 bu4 xiang3 kan4 dian4 ying3", "wo3 men5 qu4 chi1 fan4 ba5", "bu4", "wo3 bu4 xi3 huan5 kan4 dian4 ying3", "wo3 xiang3 chi1 dong1 xi5"], "next": "c2"}
    ]},
    "c2": {"say": ["好主意！我们去吃火锅吧！", "Hǎo zhǔyi! Wǒmen qù chī huǒguō ba!", "Ide bagus! Ayo makan hotpot!", "Good idea! Let's go for hotpot!", "hao3 zhu3 yi5 wo3 men5 qu4 chi1 huo3 guo1 ba5"], "answers": [
-    {"say": ["我最喜欢火锅！", "Wǒ zuì xǐhuan huǒguō!", "Saya paling suka hotpot!", "I like hotpot best!", "wo3 zui4 xi3 huan5 huo3 guo1"], "next": "d"},
-    {"say": ["太好了！", "Tài hǎo le!", "Asyik!", "Great!", "tai4 hao3 le5"], "next": "d"}
+    {"say": ["我最喜欢火锅！", "Wǒ zuì xǐhuan huǒguō!", "Saya paling suka hotpot!", "I like hotpot best!", "wo3 zui4 xi3 huan5 huo3 guo1"], "also": ["wo3 xi3 huan5 huo3 guo1", "huo3 guo1", "wo3 xi3 huan5 chi1 huo3 guo1", "wo3 hen3 xi3 huan5"], "next": "d"},
+    {"say": ["太好了！", "Tài hǎo le!", "Asyik!", "Great!", "tai4 hao3 le5"], "also": ["hao3", "hao3 a5", "hao3 de5", "ke3 yi3", "hao3 zhu3 yi5", "mei2 wen4 ti2", "xing2"], "next": "d"}
    ]},
    "d": {"say": ["我们几点见面？", "Wǒmen jǐ diǎn jiànmiàn?", "Kita ketemu jam berapa?", "What time shall we meet?", "wo3 men5 ji3 dian3 jian4 mian4"], "answers": [
-    {"say": ["三点怎么样？", "Sān diǎn zěnmeyàng?", "Bagaimana kalau jam tiga?", "How about three o'clock?", "san1 dian3 zen3 me5 yang4"], "next": "e"},
-    {"say": ["晚上六点吧。", "Wǎnshang liù diǎn ba.", "Jam enam malam saja.", "Let's say six in the evening.", "wan3 shang5 liu4 dian3 ba5"], "next": "e"}
+    {"say": ["三点怎么样？", "Sān diǎn zěnmeyàng?", "Bagaimana kalau jam tiga?", "How about three o'clock?", "san1 dian3 zen3 me5 yang4"], "also": ["san1 dian3", "xia4 wu3 san1 dian3", "san1 dian3 ba5", "liang3 dian3", "liang3 dian3 zen3 me5 yang4", "si4 dian3", "si4 dian3 zen3 me5 yang4", "yi4 dian3", "shi2 er4 dian3", "shi2 dian3", "liang3 dian3 ba5"], "next": "e"},
+    {"say": ["晚上六点吧。", "Wǎnshang liù diǎn ba.", "Jam enam malam saja.", "Let's say six in the evening.", "wan3 shang5 liu4 dian3 ba5"], "also": ["liu4 dian3", "wan3 shang5 liu4 dian3", "liu4 dian3 zen3 me5 yang4", "qi1 dian3", "wan3 shang5 qi1 dian3", "wu3 dian3", "ba1 dian3", "wan3 shang5 ba1 dian3", "wu3 dian3 zen3 me5 yang4", "qi1 dian3 zen3 me5 yang4", "wan3 shang5"], "next": "e"},
+    {"say": ["…点怎么样？", "… diǎn zěnmeyàng?", "Bagaimana kalau jam …?", "How about … o'clock?"], "also": ["… dian3 zen3 me5 yang4", "… dian3 ba5", "… dian3", "… dian3 ban4"], "next": "e"}
    ]},
    "e": {"say": ["没问题！在哪里见？", "Méi wèntí! Zài nǎli jiàn?", "Tidak masalah! Ketemu di mana?", "No problem! Where shall we meet?", "mei2 wen4 ti2 zai4 na3 li5 jian4"], "answers": [
-    {"say": ["在地铁站见。", "Zài dìtiězhàn jiàn.", "Ketemu di stasiun kereta bawah tanah.", "Let's meet at the subway station.", "zai4 di4 tie3 zhan4 jian4"], "next": "f"},
-    {"say": ["你来我家吧。", "Nǐ lái wǒ jiā ba.", "Datang ke rumah saya saja.", "Come to my home.", "ni3 lai2 wo3 jia1 ba5"], "next": "f"}
+    {"say": ["在地铁站见。", "Zài dìtiězhàn jiàn.", "Ketemu di stasiun kereta bawah tanah.", "Let's meet at the subway station.", "zai4 di4 tie3 zhan4 jian4"], "also": ["di4 tie3 zhan4", "zai4 di4 tie3 zhan4", "di4 tie3 zhan4 jian4", "di4 tie3 zhan4 ba5", "zai4 che1 zhan4 jian4", "che1 zhan4", "zai4 dian4 ying3 yuan4 jian4", "dian4 ying3 yuan4"], "next": "f"},
+    {"say": ["你来我家吧。", "Nǐ lái wǒ jiā ba.", "Datang ke rumah saya saja.", "Come to my home.", "ni3 lai2 wo3 jia1 ba5"], "also": ["wo3 jia1", "zai4 wo3 jia1", "lai2 wo3 jia1", "zai4 wo3 jia1 jian4", "wo3 jia1 ba5", "zai4 ni3 jia1 jian4", "ni3 jia1"], "next": "f"},
+    {"say": ["在…见。", "Zài … jiàn.", "Ketemu di ….", "Let's meet at …."], "also": ["zai4 …", "qu4 …"], "next": "f"}
    ]},
    "f": {"say": ["好的！到时候见，拜拜！", "Hǎo de! Dào shíhou jiàn, báibái!", "Oke! Sampai nanti, dadah!", "OK! See you then, bye!", "hao3 de5 dao4 shi2 hou5 jian4 bai2 bai2"], "answers": [
-    {"say": ["到时候见！", "Dào shíhou jiàn!", "Sampai nanti!", "See you then!", "dao4 shi2 hou5 jian4"]},
-    {"say": ["拜拜！", "Báibái!", "Dadah!", "Bye!", "bai2 bai2"]}
+    {"say": ["到时候见！", "Dào shíhou jiàn!", "Sampai nanti!", "See you then!", "dao4 shi2 hou5 jian4"], "also": ["hao3 dao4 shi2 hou5 jian4", "hao3 de5", "hao3", "dao4 shi2 jian4", "zai4 jian4", "hao3 zai4 jian4", "xing1 qi1 liu4 jian4"]},
+    {"say": ["拜拜！", "Báibái!", "Dadah!", "Bye!", "bai2 bai2"], "also": ["hao3 bai2 bai2", "zai4 jian4 bai2 bai2"]}
    ]}
   }}
  ]
