@@ -135,6 +135,22 @@ function applyVolume(audio) {
 let sound; // the answer being read aloud
 export const stopSound = () => sound?.pause();
 
+// For a conversation: plays a file, and is done when it has ended or was stopped. It is always the same player, because an iPhone
+// only lets that one play later which someone has started. With isReadying, it is only made ready for that, without a sound.
+const speaker = new Audio();
+export function playSound(file, isReadying = false) {
+  stopSound();
+  sound = speaker;
+  speaker.muted = isReadying;
+  speaker.src = `${file}${new URL(import.meta.url).search}`;
+  applyVolume(speaker);
+  return new Promise(done => {
+    speaker.onended = speaker.onerror = done;
+    speaker.onpause = () => { if (speaker.paused) done(); }; // and not when the sound before this one was stopped
+    speaker.play().then(() => { if (isReadying) speaker.pause(); }).catch(done);
+  });
+}
+
 // The same rules as file_name in scripts/make-audio.py and scripts/chinese-audio.py.
 const soundOf = letter => `audio/${isChinese(letter) ? `zh/${letter[4].replaceAll(' ', '-')}` : letter[1].toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}.mp3${new URL(import.meta.url).search}`; // with the version, so a changed sound isn't taken from the browser's cache
 
@@ -148,6 +164,7 @@ const onScreen = new IntersectionObserver(entries => {
   }
 }, { rootMargin: '300px' });
 
+export const listenIcon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 export function listenButton(letter, small) {
   const mine = new Audio();
   mine.preload = small ? 'none' : 'auto';
@@ -160,7 +177,7 @@ export function listenButton(letter, small) {
   }
   button.type = 'button';
   const label = el('span', t('listen'), small ? 'sr' : '');
-  button.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  button.innerHTML = listenIcon;
   button.append(label);
   mine.onplaying = () => { label.textContent = t('playing'); };
   mine.onended = mine.onpause = () => { label.textContent = t('listen'); };

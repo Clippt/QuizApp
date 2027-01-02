@@ -207,6 +207,44 @@ function soundsLike(syllable) {
     .filter(other => SYLLABLES.has(other)).map(other => other + syllable.at(-1));
 }
 
+// missing: for each answer, how much less likely it is than what was heard, for each sound. An answer that is clearly closer
+// than the others is taken even if it was said badly, because people who are learning do that.
+const CLOSE = 3.5;
+const CLEARLY = 2;
+export function closestReply(missing, atMost) {
+  const [least, next = Infinity] = [...missing].sort((a, b) => a - b);
+  return least <= CLOSE || (least <= atMost && next - least >= CLEARLY) ? { index: missing.indexOf(least), missing } : { missing };
+}
+
+// Which of these answers in a conversation was said: { index }, { isQuiet: true }, or {} for none of them.
+// A wrong tone alone is fine here, as the other words make clear what is meant.
+export async function pickReply(ear, sound, replies, transform) {
+  if (isTooQuiet(sound)) return { isQuiet: true };
+  const recording = await listen(ear, trim(sound), transform);
+  const heard = await recording.fit(await recording.heard());
+  // A light syllable may have any tone, and the r of 点儿 may be left out.
+  const waysOf = syllable => (syllable === 'r5' ? [[], ['r'], ['er'], ['ér']] : syllable.endsWith('5') ? ['5', '1', '2', '3', '4'].map(tone => namesOf(syllable.slice(0, -1) + tone)) : [namesOf(syllable)])
+    .map(names => names.map(name => ear.numbers.get(name))).filter(numbers => !numbers.includes(undefined));
+  const missing = [];
+  for (const reply of replies) {
+    const ways = spokenOf(reply).map(waysOf);
+    const said = ways.map(([first]) => first);
+    let fit = await recording.fit(said.flat());
+    for (const [i, others] of ways.entries()) {
+      for (const other of others.slice(1)) {
+        const now = await recording.fit(said.flatMap((one, at) => (at === i ? other : one)));
+        if (now > fit) { fit = now; said[i] = other; }
+      }
+    }
+    missing.push((heard - fit) / ways.length);
+  }
+  return closestReply(missing, 7);
+}
+
+const isTooQuiet = sound => sound.length < RATE / 10 || !sound.some(value => Math.abs(value) >= TOO_QUIET);
+const namesOf = syllable => { const [initial, final] = split(syllable); return [...(initial ? [initial] : []), withMark(final)]; };
+const numbersOf = (ear, said) => said.flatMap(namesOf).map(name => ear.numbers.get(name));
+
 const tonesLike = syllable => (syllable.endsWith('5') ? [] : ['1', '2', '3', '4'].filter(tone => tone !== syllable.at(-1)).map(tone => syllable.slice(0, -1) + tone));
 
 // How much better something else may fit. Of recordings by two native speakers, 95% count as right, and of the same syllables
@@ -218,12 +256,11 @@ const WORD_MARGIN = 8;
 // What was said, compared with the word that was asked: { isRight, heardAs }, where heardAs is another word it sounded like, or [undefined, pinyin],
 // or { isQuiet: true }. others are the words it could be confused with. transform is a Fourier transform in place.
 export async function judge(ear, sound, letter, others, transform) {
-  if (sound.length < RATE / 10 || !sound.some(value => Math.abs(value) >= TOO_QUIET)) return { isQuiet: true };
+  if (isTooQuiet(sound)) return { isQuiet: true };
   const recording = await listen(ear, trim(sound), transform);
   const written = syllablesOf(letter);
   // The network knows which words are common and hears those sooner. For one syllable that would cover up the tone, so it is taken out.
   const share = written.length === 1 ? 1 : 0.4;
-  const numbersOf = said => said.flatMap(syllable => { const [initial, final] = split(syllable); return [...(initial ? [initial] : []), withMark(final)]; }).map(name => ear.numbers.get(name));
 
   // A syllable without a tone may be said with any, as speakers differ in that.
   const waysToSay = said => {
@@ -234,7 +271,7 @@ export async function judge(ear, sound, letter, others, transform) {
   const measure = async said => {
     let best = { fit: -Infinity, fair: -Infinity };
     for (const way of new Map([said, spokenAs(said, letter[0])].flatMap(waysToSay).map(one => [one.join(), one])).values()) {
-      const wanted = numbersOf(way);
+      const wanted = numbersOf(ear, way);
       if (wanted.includes(undefined)) continue;
       const fit = await recording.fit(wanted);
       if (fit > best.fit) best = { fit, fair: fit - share * await recording.expected(wanted) };
@@ -261,7 +298,7 @@ export async function judge(ear, sound, letter, others, transform) {
   const word = await recording.fit(heard);
   if (own.fair >= tone.fair - TONE_MARGIN && own.fair >= other.fair - SOUND_MARGIN && own.fit >= word - WORD_MARGIN) return { isRight: true };
   if (own.fit < word - WORD_MARGIN) {
-    const known = others.find(one => one !== letter && [syllablesOf(one), spokenOf(one)].some(said => numbersOf(said).join() === heard.join()));
+    const known = others.find(one => one !== letter && [syllablesOf(one), spokenOf(one)].some(said => numbersOf(ear, said).join() === heard.join()));
     return { isRight: false, heardAs: known ?? (heard.length ? [undefined, heard.map(number => ear.names[number]).join('')] : undefined) };
   }
   return { isRight: false, heardAs: [undefined, (tone.fair - TONE_MARGIN > other.fair - SOUND_MARGIN ? tone : other).said.map(withMark).join(' ')] };

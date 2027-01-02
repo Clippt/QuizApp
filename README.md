@@ -38,6 +38,11 @@ The host has to keep the page open during the game.
 - `site/audio`: the right answers read aloud. 73 of the vocabulary words are recordings of native Japanese speakers from
   [Kanji alive](https://kanjialive.com) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), trimmed and with their loudness
   evened out by `scripts/recordings.py`. The others are made with [VOICEVOX Nemo](https://voicevox.hiroshiba.jp/nemo/) (credit: VOICEVOX Nemo)
+- `site/talk.js`, `site/talks.json` and `site/people.js`: the conversations, what everyone can say in them, and the drawings of
+  the people. `site/record.js` notices when someone stops talking, and `checkReply` in `site/pronounce.js` tells which answer it was
+- `site/audio/talk`: the voices of the conversations, made by `scripts/talk-audio.py` with VOICEVOX Nemo (Japanese) and
+  [Kokoro 82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) (Chinese, Apache 2.0). After changing a sentence in
+  `talks.json`, delete its sound and run the script again
 - `site/audio/zh`: the Chinese words, all recordings of the native speakers Yue Tan and Chen Wang from
   [Audio-CMN](https://github.com/hugolpz/audio-cmn) (Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez,
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), trimmed and evened out by `scripts/chinese-audio.py`.

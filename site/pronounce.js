@@ -3,7 +3,7 @@
 // sounds are compared with the letter or word that was asked. Nothing is sent anywhere. For Chinese, mandarin.js does it all.
 
 import { isChinese } from './pinyin.js';
-import { openEar, openEncoder, notice, judge as judgeMandarin } from './mandarin.js';
+import { openEar, openEncoder, notice, judge as judgeMandarin, pickReply as pickMandarin, closestReply } from './mandarin.js';
 
 const RATE = 16000;
 const SIZE = 512;  // samples per Fourier transform
@@ -282,12 +282,31 @@ const SAME_VOWEL_MARGIN = 4;
 const ONLY_VOWEL_MARGIN = 6; // when only the vowel was heard, as noise in a room can hide the consonant
 const WORST = -4.5;         // for a word or phrase: the least it may fit, per sound
 
+function isTooQuiet(sound) {
+  let peak = 0;
+  for (const value of sound) peak = Math.max(peak, Math.abs(value));
+  return peak < TOO_QUIET || sound.length < RATE / 10;
+}
+
+// Which of these answers in a conversation was said: { index }, { isQuiet: true }, or {} for none of them.
+export async function pickReply(ear, sound, replies) {
+  if (isTooQuiet(sound)) return { isQuiet: true };
+  const total = ear.sounds.length + 1;
+  const voice = speech(sound);
+  const heard = hear(ear, picture(voice), await notice(ear, voice, transform));
+  let free = 0;
+  for (let start = 0; start < heard.length; start += total) free += Math.max(...heard.subarray(start, start + total));
+  const missing = replies.map(([, romaji]) => {
+    const wanted = soundsOf(romaji).map(name => ear.sounds.indexOf(name) + 1);
+    return (free - likelihood(heard, total, wanted)) / wanted.length;
+  });
+  return closestReply(missing, 6);
+}
+
 // What was said, compared with the letter that was asked: { isRight, heardAs }, where heardAs is another letter it sounded
 // like, or { isQuiet: true }. others are the letters, words or phrases it could be confused with.
 export async function judge(ear, sound, letter, others) {
-  let peak = 0;
-  for (const value of sound) peak = Math.max(peak, Math.abs(value));
-  if (peak < TOO_QUIET || sound.length < RATE / 10) return { isQuiet: true };
+  if (isTooQuiet(sound)) return { isQuiet: true };
   const total = ear.sounds.length + 1;
   const voice = speech(sound);
   const heard = hear(ear, picture(voice), await notice(ear, voice, transform));
@@ -309,13 +328,24 @@ export async function judge(ear, sound, letter, others) {
   return { isRight: isSame ? (own - free) / wantedOf(letter).length > 2 * WORST : (own - free) / wantedOf(letter).length > WORST, heardAs: isSame ? undefined : closest };
 }
 
-// The same for a recording from the microphone.
-export async function checkRecording(blob, letter, others) {
-  const [ear, bytes] = await Promise.all([earFor(letter), blob.arrayBuffer()]);
+// The samples of a recording from the microphone.
+async function samplesOf(blob) {
+  const bytes = await blob.arrayBuffer();
   const decoded = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(bytes);
   const sound = new Float32Array(decoded.length);
   for (let channel = 0; channel < decoded.numberOfChannels; channel++) {
     decoded.getChannelData(channel).forEach((value, i) => { sound[i] += value / decoded.numberOfChannels; });
   }
+  return sound;
+}
+
+// The same for a recording from the microphone.
+export async function checkRecording(blob, letter, others) {
+  const [ear, sound] = await Promise.all([earFor(letter), samplesOf(blob)]);
   return isChinese(letter) ? judgeMandarin(ear, sound, letter, others, transform) : judge(ear, sound, letter, others);
+}
+
+export async function checkReply(blob, replies) {
+  const [ear, sound] = await Promise.all([earFor(replies[0]), samplesOf(blob)]);
+  return isChinese(replies[0]) ? pickMandarin(ear, sound, replies, transform) : pickReply(ear, sound, replies);
 }

@@ -195,6 +195,38 @@
     <p id="voiceChinese"><span data-text="voiceChinese"></span> <a href="https://github.com/hugolpz/audio-cmn" target="_blank" rel="noopener">Audio-CMN</a> <span data-text="voiceChineseRest"></span></p>
   </section>
 
+  <section id="talk" hidden>
+    <header><button id="talkBack" class="plain" data-text="back"></button><button id="hints" type="button"></button></header>
+    <div id="stage">
+      <div id="person"></div>
+      <div id="sceneText">
+        <h2 id="talkTitle"></h2>
+        <p id="personName"></p>
+        <p id="talkAbout"></p>
+      </div>
+    </div>
+    <div id="chat">
+      <ol id="talkLog" aria-live="polite" tabindex="0" data-label="talkLog"></ol>
+      <div id="talkTurn">
+        <ul id="replies"></ul>
+        <div id="micRow">
+          <button id="mic" type="button"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22M8 22h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+          <p id="talkState" role="status"></p>
+        </div>
+      </div>
+      <div id="talkEnd" class="panel" hidden>
+        <h3 id="talkDone" tabindex="-1" data-text="talkDone"></h3>
+        <p id="talkScore"></p>
+        <p id="talkXp"></p>
+        <div class="row">
+          <button id="talkAgain" type="button" class="main" data-text="talkAgain"></button>
+          <button id="otherTalk" type="button" data-text="otherTalk"></button>
+        </div>
+      </div>
+      <p id="talkVoice"></p>
+    </div>
+  </section>
+
   <section id="myProgress" hidden>
     <header><button id="progressBack" class="plain" data-text="back"></button></header>
     <h2 id="progressTitle" tabindex="-1"></h2>

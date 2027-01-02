@@ -1,4 +1,5 @@
 // What someone has learned so far, kept in this browser for each account and for whoever isn't signed in: XP per day, finished lessons, and how well each item is known.
+// talks: how well a conversation went at best, in percent, { 'ja-meet': 80 }.
 // { goal, days: { '2026-12-26': { xp, test: { right, asked } } }, lessons: { 'home-0': 80 }, exams: { 'home-read': 90 }, items: { 'ねこ': [strength, time] },
 //   nickname, nicknameAt, goalAt, at: when the goal and anything at all changed, resetAt: when the admin last cleared it }
 import { lettersIn } from './game.js';
@@ -16,7 +17,7 @@ export const PASS = 80; // percent
 export const dayOf = date => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, '0')).join('-');
 export const daysAgo = n => { const date = new Date(); date.setHours(12); date.setDate(date.getDate() - n); return date; };
 
-const empty = (resetAt = 0) => ({ nickname: '', nicknameAt: 0, goal: 30, goalAt: 0, at: 0, resetAt, days: {}, lessons: {}, exams: {}, items: {} });
+const empty = (resetAt = 0) => ({ nickname: '', nicknameAt: 0, goal: 30, goalAt: 0, at: 0, resetAt, days: {}, lessons: {}, exams: {}, talks: {}, items: {} });
 let key = 'progress';
 let onChange;
 let inMemory; // used when the browser doesn't let us save
@@ -100,6 +101,7 @@ export function merge(a, b) {
     days: joined('days', (x, y) => ({ xp: Math.max(x.xp, y.xp), ...(x.test || y.test ? { test: better(x.test, y.test) } : {}) })),
     lessons: joined('lessons', Math.max),
     exams: joined('exams', Math.max),
+    talks: joined('talks', Math.max),
     items: joined('items', (x, y) => (x[1] > y[1] || (x[1] === y[1] && x[0] <= y[0]) ? x : y)),
   };
 }
@@ -171,6 +173,15 @@ export function rightAnswers(data, progress, topics = allSets(data).map(({ id })
     });
   }
   return sum;
+}
+
+export function saveTalk(id, right, asked) {
+  const xp = LESSON_XP + right;
+  change(progress => {
+    progress.talks[id] = Math.max(Math.round(100 * right / asked), progress.talks[id] ?? 0);
+    today(progress).xp += xp;
+  });
+  return xp;
 }
 
 // For practice, which has no lesson to finish.

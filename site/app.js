@@ -3,6 +3,7 @@ import { openRoom, joinRoom, cleanCode, warmUp, CODE_LENGTH } from './net.js';
 import { $, el, store, chosen, nameOf, setsIn, amountIn, show, choices, card, listenButton, stopSound, inLearningOrder, groupsOf, scriptNames, scriptOfSet } from './page.js';
 import { scripts, languagesToLearn } from './kana.js';
 import { setUpLearning, openTopic, drawToday } from './learn.js';
+import { setUpTalking, openTalk, talksIn } from './talk.js';
 import { load, setNickname } from './progress.js';
 import { setUpNews } from './news.js';
 import { setUpAccounts, needsGoal, isSignedIn, userName, changeUserName } from './admin.js';
@@ -122,14 +123,16 @@ function leave() {
 
 // Quiz or learning: the same page, with another job for the big button.
 function drawMode() {
-  const learning = chosen('mode') === 'learn';
-  store.set('mode', chosen('mode'));
-  $('modeLead').textContent = t(learning ? 'learnLead' : 'quizLead');
+  const mode = chosen('mode');
+  const learning = mode !== 'quiz';
+  store.set('mode', mode);
+  $('modeLead').textContent = t({ learn: 'learnLead', talk: 'talkLead', quiz: 'quizLead' }[mode]);
   $('joinForm').hidden = learning;
   $('pickScript').hidden = $('topics').hidden = $('learnStatus').hidden = !learning;
   $('home').classList.toggle('learning', learning);
-  $('homeTitle').textContent = learning ? t('learningTitle', scriptNames[chosen('script')]) : data.title[language];
-  const label = learning ? 'startLearning' : 'createRoom';
+  $('scripts').hidden = mode === 'talk' || languagesToLearn[chosen('learning')].length < 2;
+  $('homeTitle').textContent = mode === 'learn' ? t('learningTitle', scriptNames[chosen('script')]) : mode === 'talk' ? t('talkTitle', t(chosen('learning'))) : data.title[language];
+  const label = { learn: 'startLearning', talk: 'startTalking', quiz: 'createRoom' }[mode];
   $('buzzer').ariaLabel = t(label);
   $('buzzer1').textContent = t(`${label}1`);
   $('buzzer2').textContent = t(`${label}2`);
@@ -138,23 +141,32 @@ function drawMode() {
 // Japanese or Chinese: its scripts, unless it has only one.
 function drawLanguage() {
   const own = languagesToLearn[chosen('learning')];
-  $('scripts').hidden = own.length < 2;
   $('scripts').replaceChildren(el('legend', t('script')), ...choices('script', own.map(id => ({ id, name: scriptNames[id] })), own.includes(store.get('script')) ? store.get('script') : own[0]));
   drawScript();
 }
 
-// A script: its topics, with the first one chosen.
+// A script: its topics, or the conversations in its language, with the first one chosen.
 function drawScript() {
   const script = chosen('script');
   store.set('script', script);
-  $('topics').replaceChildren(...groupsOf(script).map(({ id, title }) => {
+  const groups = chosen('mode') === 'talk' ? [{ title: t('talkScenes'), list: talksIn(chosen('learning')) }]
+    : groupsOf(script).map(({ id, title }) => ({ title, list: setsIn(data, id).map(set => ({ ...set, note: amountIn(data, set.id) })) }));
+  $('topics').replaceChildren(...groups.map(({ title, list }) => {
     const group = el('fieldset');
-    group.append(el('legend', title), ...choices('topic', setsIn(data, id).map(set => ({ ...set, note: amountIn(data, set.id) }))));
+    group.append(el('legend', title), ...choices('topic', list));
     return group;
   }));
   $('topics').querySelector('input').checked = true;
   $('topics').scrollTop = 0;
   drawMode();
+}
+
+// A finished conversation gets its mark.
+function backFromTalk() {
+  const topic = chosen('topic');
+  drawScript();
+  $(`topic-${topic}`).checked = true;
+  showHome();
 }
 
 // The page starts again in the other language, and keeps what was typed.
@@ -556,7 +568,7 @@ async function checkForUpdate() {
     latest = (await response.text()).trim();
   } catch { return; } // offline: try again next time
   const typing = document.activeElement?.matches('input') && document.activeElement.value;
-  if (!latest || latest === VERSION || room || game || typing || ['topic', 'lesson', 'account', 'admin', 'myProgress', 'settings'].some(id => !$(id).hidden)) return;
+  if (!latest || latest === VERSION || room || game || typing || ['topic', 'lesson', 'talk', 'account', 'admin', 'myProgress', 'settings'].some(id => !$(id).hidden)) return;
   try {
     // Once per version, in case the browser is still given the old page.
     if (sessionStorage.getItem('quiz-updated-to') === latest) return;
@@ -572,10 +584,11 @@ async function boot() {
     if (!response.ok) throw new Error(`${response.url} returned ${response.status}`);
     return response.json();
   };
-  const [japanese, chinese, trivia] = await Promise.all([
+  const [japanese, chinese, trivia, talks] = await Promise.all([
     fetch('japanese.json', { cache: 'no-cache' }).then(read),
     fetch('chinese.json', { cache: 'no-cache' }).then(read),
     fetch('trivia.json', { cache: 'no-cache' }).then(read),
+    fetch('talks.json', { cache: 'no-cache' }).then(read),
   ]);
   data = { ...japanese, sets: [...japanese.sets, ...chinese.sets], trivia };
   document.title = data.title[language];
@@ -596,12 +609,13 @@ async function boot() {
   $('times').append(...choices('seconds', data.timeChoices.map(n => ({ id: n, name: n ? t('sec', n) : t('noTimer') })), data.secondsPerQuestion));
   $('pauses').append(...choices('pause', data.pauseChoices.map(n => ({ id: n, name: n ? t('sec', n) : t('manual') })), data.secondsBetweenQuestions));
 
-  $('modes').append(...choices('mode', [{ id: 'quiz', name: t('modeQuiz') }, { id: 'learn', name: t('modeLearn') }], store.get('mode') === 'learn' ? 'learn' : 'quiz'));
+  $('modes').append(...choices('mode', [{ id: 'quiz', name: t('modeQuiz') }, { id: 'learn', name: t('modeLearn') }, { id: 'talk', name: t('modeTalk') }], ['learn', 'talk'].includes(store.get('mode')) ? store.get('mode') : 'quiz'));
   $('learnLanguages').append(...choices('learning', Object.keys(languagesToLearn).map(id => ({ id, name: t(id) })), store.get('script') === 'chinese' ? 'chinese' : 'japanese'));
   setUpLearning(data, {
     onBack: () => showHome(),
     onQuiz: topic => { tickTopics(data.sets.filter(({ id, group }) => id === topic || `all-${group}` === topic).map(({ id }) => id)); host(); },
   });
+  setUpTalking(talks, { onBack: backFromTalk, myName: () => myName });
   drawLanguage();
   setUpNews(() => showHome());
   setUpSettings(() => showHome(), { nickname: () => myName, userName, changeNickname: setMyName, changeUserName, changeLanguage });
@@ -630,10 +644,10 @@ async function boot() {
   const on = (id, type, handler) => $(id).addEventListener(type, handler);
   on('nameForm', 'submit', submitName);
   on('playerName', 'input', drawMyPlate);
-  on('modes', 'change', drawMode);
+  on('modes', 'change', drawScript);
   on('scripts', 'change', drawScript);
   on('learnLanguages', 'change', drawLanguage);
-  on('buzzer', 'click', () => (chosen('mode') === 'learn' ? openTopic(chosen('topic')) : host()));
+  on('buzzer', 'click', () => ({ learn: () => openTopic(chosen('topic')), talk: () => openTalk(chosen('topic')), quiz: () => host() })[chosen('mode')]());
   on('joinForm', 'submit', event => { event.preventDefault(); enterCode(); });
   on('joinCode', 'input', () => { $('joinCode').value = cleanCode($('joinCode').value).slice(0, CODE_LENGTH); });
   on('retry', 'click', () => host());

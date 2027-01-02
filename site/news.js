@@ -5,6 +5,11 @@ import { t, language } from './text.js';
 // version, day, and what changed: [Indonesian, English]. The three numbers of a version (Cliff's rule):
 // the first goes up for a big change, such as a new menu, the second for a small feature, the third for fixed mistakes.
 const UPDATES = [
+  ['8.0.0', '2027-01-02', [
+    ['Menu baru: Bicara. Mengobrol dengan seseorang dalam bahasa Jepang atau Mandarin: mereka berbicara, kamu menjawab dengan suaramu, dan jawabanmu menentukan kelanjutannya.', 'New menu: Talk. Have a conversation with someone in Japanese or Chinese: they talk, you answer with your voice, and what you say decides how it goes on.'],
+    ['Ada 6 situasi untuk setiap bahasa: teman baru, di restoran, belanja, bertanya jalan, di hotel, dan menelepon teman.', 'There are 6 situations in each language: a new friend, at the restaurant, shopping, asking the way, at the hotel, and a phone call.'],
+    ['Mikrofon menyala sendiri saat giliranmu, dan berhenti sendiri setelah kamu selesai berbicara. Matikan Bantuan untuk mencoba tanpa melihat teks jawabannya.', "The microphone turns on by itself when it's your turn, and stops when you have finished talking. Turn Hints off to try without seeing how the answers are said."],
+  ]],
   ['7.2.2', '2027-01-02', [
     ['Di halaman Belajar, daftar topik sekarang bisa digulir sendiri, sehingga tombol Mulai Belajar tetap dekat dan tidak perlu menggulir kembali ke atas.', 'On the Learn page, the list of topics now scrolls by itself, so the Start Learning button stays close and you no longer have to scroll back up.'],
   ]],
