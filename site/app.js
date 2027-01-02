@@ -105,6 +105,8 @@ function showHome(message = '') {
   if (needsGoal()) { askGoal(() => showHome()); return; }
   drawToday();
   show('home');
+  $('topics').querySelector(':checked')?.scrollIntoView({ block: 'nearest' }); // the list forgets where it was when hidden
+  scrollTo(0, 0);
 }
 
 function leaveRoom() {
@@ -151,6 +153,7 @@ function drawScript() {
     return group;
   }));
   $('topics').querySelector('input').checked = true;
+  $('topics').scrollTop = 0;
   drawMode();
 }
 

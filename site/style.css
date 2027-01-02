@@ -462,11 +462,15 @@ header{display:flex;margin-bottom:22px;align-items:center;justify-content:space-
   #pickScript{margin-top:22px}
 }
 @media(min-width:641px){
-  #home.learning{grid-template-rows:auto auto auto auto}
+  #home.learning{align-self:stretch;grid-template-rows:auto auto auto minmax(300px,1fr)}
   #home.learning #pickScript{grid-column:1;grid-row:3}
-  #home.learning #topics{grid-row:4}
+  #home.learning #topics{grid-row:4;align-self:stretch;contain:size}
   #home.learning #buzzer{grid-row:3/5}
 }
+/* The topics scroll by themselves, so that the button to start stays in view. */
+#topics{position:relative;overflow-y:auto;align-content:start;padding:14px;border:2px solid var(--ink);border-radius:14px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent}
+#topics fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:640px){#topics{max-height:max(280px,45vh)}}
 /* Kanji are drawn large, so that their strokes can be seen. */
 .phrase#card b.kanji,.phrase.kanji #asked:not(.study) b,.phrase.kanji #prompt{font-size:clamp(72px,14vw,112px);line-height:1.2}
 .wordRows b.kanji{font-size:34px;line-height:1.3}
